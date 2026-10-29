@@ -11,6 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.2.0] — 2026-10-29
+
+Una sola guía de conexión de IAs para todas las apps DBV, y los agentes por suscripción probados uno a uno (Claude Code, Codex, Google Antigravity, GitHub Copilot) en `dbv-tauri-starter`. **Retrocompatible:** solo cambian plantillas y documentación del framework; los ficheros del proyecto no se tocan.
+
+### Changed
+- **Guía de usuario de IA única para todas las apps DBV** (`docs/templates/IA.template.md` e `IA.en.template.md`). Reescrita a partir de la guía completa de `dbv-tauri-starter`, sin nada propio de ninguna app: IA local (Ollama, LM Studio, servidor propio y cómo averiguar los datos del formulario), nube con clave de API y agentes por suscripción. Termina en la marca `<!-- dbv-ia:fin-guia-comun`: lo de arriba es idéntico en todas las apps y lo genera `scripts/sync-ai.mjs` de `dbv-tauri-starter`; lo de debajo es propio de cada app.
+- **La guía, dentro de cada app:** `dbv-tauri-starter` la muestra en una ventana (`src/ai/guide.js`, sin conexión, con botón *Copiar* en cada bloque de órdenes) desde *Conectar una IA*; los botones *Cómo instalarlo* de Antigravity y Copilot saltan a su sección. Sustituye a las ayudas de IA escritas a mano en cada app.
+- **Google Antigravity** como agente por suscripción: la CLI `agy` no habla ACP; se conecta con su servidor oficial `agy_acp_server` (registro ACP), con instrucciones de instalación por sistema.
+- **Codex**: adaptador `@agentclientprotocol/codex-acp` (el del registro ACP). El antiguo `@zed-industries/codex-acp` se quedó en la 0.16.0 y responde *Internal error* con los modelos actuales.
+- **Gemini CLI**: `gemini --acp` (antes `--experimental-acp`).
+- **GitHub Copilot**: el comando `copilot` que VS Code pone en el `PATH` es solo un lanzador; sin la CLI detrás, la app muestra Copilot como no instalado y la guía explica cómo instalar la CLI (WinGet, Homebrew o npm).
+- **Inicio de sesión ACP** (`authenticate`), **⚙️ modelo y razonamiento** por agente y la regla de no pasar nunca flags desconocidos a un agente, en la guía y en `AI_DESKTOP_ARCHITECTURE.md`. `MASTER_PROMPT.md` (`/ship`) indica que la parte común de `docs/IA.md` no se edita a mano.
+
+---
+
 ## [3.1.0] — 2026-10-16
 
 Grafo de fases y Rejection Memory, adaptados de [*Procedural Graphs: Self-Evolving Execution Structures for LLM Agents*](https://arxiv.org/abs/2609.09153) (Lu et al., Google, arXiv:2609.09153). Se adopta lo que funciona sin la infraestructura del paper, se verifica de forma determinista y no se promete ninguna de sus cifras. **Retrocompatible:** la actualización no toca `memory.md` ni los ficheros del proyecto.

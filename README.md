@@ -4,7 +4,7 @@
 
 <p align="right">🇪🇸 Español · <a href="./README.en.md">🇬🇧 Read in English</a></p>
 
-![Version](https://img.shields.io/badge/version-3.1.0-blue)
+![Version](https://img.shields.io/badge/version-3.2.0-blue)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
 ---
@@ -354,7 +354,7 @@ Listo. La IA detecta tu versión actual, calcula qué hay que actualizar y aplic
 - ✅ Añadir ficheros nuevos opcionales si faltan (ej: `dbv-specs-ops/docs/DESIGN.md` para proyectos con UI)
 - ✅ Mostrarte un resumen completo de todo lo que se aplicó
 
-> **Actualizar a la v3.1.0 no rompe nada de lo que ya tienes.** Tus especificaciones, tu backlog, tu `memory.md` y tu código no se tocan. Los requisitos sin ID siguen funcionando, y los IDs `REQ-NN` solo son obligatorios para lo que escribas a partir de ahora. La sección *Rejection Memory* la crea la IA en tu `memory.md` la primera vez que tenga algo que registrar.
+> **Actualizar a la v3.2.0 no rompe nada de lo que ya tienes.** Tus especificaciones, tu backlog, tu `memory.md` y tu código no se tocan. Los requisitos sin ID siguen funcionando, y los IDs `REQ-NN` solo son obligatorios para lo que escribas a partir de ahora. La sección *Rejection Memory* la crea la IA en tu `memory.md` la primera vez que tenga algo que registrar.
 
 #### Qué NO tocará nunca
 
@@ -429,7 +429,7 @@ Realiza un Fork del repositorio, crea una rama descriptiva y abre una Pull Reque
 <a name="status"></a>
 ## 🛠 Estado
 
-* **Versión:** 3.1.0
+* **Versión:** 3.2.0
 * **Metodología:** Spec-Driven Development (SDD)
 * **Objetivo:** Plantilla universal de desarrollo asistido por IA para cualquier plataforma y asistente.
 
