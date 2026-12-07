@@ -76,6 +76,7 @@ Prefer to do it yourself? See the [manual installation](#manual).
 - [FAQ](#faq)
 - [Contributing](#contributing)
 - [Status](#status)
+- [Support the project](#support)
 - [Authors & Credits](#credits)
 - [Inspiration & References](#references)
 
@@ -431,6 +432,17 @@ Fork, create a descriptive branch, and open a Pull Request. See the Contributing
 * **Version:** 3.2.0
 * **Methodology:** Spec-Driven Development (SDD)
 * **Goal:** Universal AI-assisted development template for any platform and assistant.
+
+---
+
+<a name="support"></a>
+## ☕ Did this framework save you hours of work?
+
+This framework is and will always remain **100% free and open source**. If you found it useful, you help a ton by leaving a **⭐ star on GitHub** or sharing it with someone who could use it.
+
+And if you feel you've found the SDD framework of your life for working with AI assistants, it's saving you hours of work, you can't wait to thank the author… and simply can't resist clicking it 😄:
+
+[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=flat&logo=paypal&logoColor=white)](https://www.paypal.com/donate?hosted_button_id=J5DXQN5VCBTVE)
 
 ---
 

@@ -76,6 +76,7 @@ La IA descarga el framework en la subcarpeta `dbv-specs-ops/`, prepara los fiche
 - [FAQ / Preguntas Frecuentes](#faq)
 - [Contribuir](#contributing)
 - [Estado](#status)
+- [Apoyar el proyecto](#support)
 - [Autores y Créditos](#credits)
 - [Inspiración y Referencias](#references)
 
@@ -432,6 +433,17 @@ Realiza un Fork del repositorio, crea una rama descriptiva y abre una Pull Reque
 * **Versión:** 3.2.0
 * **Metodología:** Spec-Driven Development (SDD)
 * **Objetivo:** Plantilla universal de desarrollo asistido por IA para cualquier plataforma y asistente.
+
+---
+
+<a name="support"></a>
+## ☕ ¿Te ha ahorrado horas de trabajo?
+
+Este framework es y seguirá siendo **100 % gratuito y de código abierto**. Si te ha resultado útil, ayudas muchísimo dejando una **⭐ estrella en GitHub** o compartiéndolo con alguien a quien le venga bien.
+
+Y si sientes que has encontrado el framework SDD de tu vida para trabajar con asistentes de IA, te está ahorrando muchas horas de trabajo, estás deseando agradecérselo al autor… y no puedes evitar pulsarlo 😄:
+
+[![Donar con PayPal](https://img.shields.io/badge/Donar-PayPal-00457C?style=flat&logo=paypal&logoColor=white)](https://www.paypal.com/donate?hosted_button_id=J5DXQN5VCBTVE)
 
 ---
 
