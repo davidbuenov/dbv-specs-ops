@@ -228,19 +228,37 @@ silencio o con un error que no apunta a la causa real.
    tabla de diferencias de motores (WebView2/WebKitGTK/WKWebView) contra cada API nueva que uses, no solo al
    final.
 
-10. **Tauri v2 no trae menú de aplicación por defecto en macOS — sin uno propio, la app no se siente
-    nativa** (falta `Cmd+Q`, `Cmd+H`, el `Edit` con Cortar/Copiar/Pegar del sistema, etc.). Windows/Linux no
-    lo necesitan (ya tienen su propia UI de ventana para esas acciones), así que se construye solo bajo
-    `#[cfg(target_os = "macos")]`. Se monta con `tauri::menu::{Menu, Submenu, MenuItem, PredefinedMenuItem}`
-    en un módulo dedicado, registrado en `.setup()` con `app.handle().set_menu(menu)?` — no en `.plugin()` ni
-    en `Builder::default()` directamente. Los ítems predefinidos (`PredefinedMenuItem::cut/copy/paste/...`)
-    los localiza el propio sistema operativo según su idioma; los ítems propios (p. ej. "Abrir archivo…") no
-    tienen esa magia gratis — hay que localizarlos a mano (`sys-locale` para detectar el idioma del sistema)
-    o quedan en un idioma fijo aunque el resto del menú cambie con el idioma del Mac. Las acciones del menú
-    (`MenuItem::with_id`) llegan al frontend vía `.on_menu_event()` reemitiendo un evento normal
-    (`window.emit("menu-open-file", ())`) que el frontend escucha con `listen()` — no hace falta reimplementar
-    la lógica de esas acciones en Rust, solo avisar a la ventana del clic. Patrón de referencia:
-    modularizar el menú bajo `#[cfg(target_os = "macos")] mod macos_menu` en `src-tauri/src/lib.rs`, con `sys-locale = "0.3"` como dependencia ligera para detectar el idioma del sistema.
+10. **En macOS, los menús de cabecera (`Archivo`, `Herramientas`, `Preferencias`) DEBEN vivir en la barra de
+    menús del sistema y OCULTARSE dentro de la ventana — nunca duplicarse en la cabecera HTML.** Tauri v2 no
+    trae menú de aplicación por defecto en macOS (falta `Cmd+Q`, `Cmd+H`, `Ajustes… ⌘,` y el `Edit` del
+    sistema). Pero limitarse a crear un `macos_menu.rs` estático **no basta**: si se dejan los botones
+    `.header-menu` visibles dentro de la ventana en macOS, la app rompe las guías de interfaz de Apple y
+    duplica menús (un fallo frecuente al desarrollar desde Windows). **Patrón obligatorio de la familia DBV**
+    (validado en `dbv-md-reader` RF-65, `dbv-typst-editor` RF-125 y `dbv-combinar-correspondencia` REQ-13):
+    - **Fuente única de verdad en el DOM:** los paneles HTML (`#file-menu`, `#tools-menu`, `#prefs-menu`) siguen
+      existiendo en el DOM con sus botones (`id`, `data-i18n`, `data-accel`, estado `disabled`/`hidden`), porque
+      en Windows y Linux son la UI visible.
+    - **Ocultación en macOS:** un puente frontend (`nativeMenu.js`) detecta macOS dentro de Tauri, añade la clase
+      `body.native-menus` (con CSS `body.native-menus .header-menu { display: none !important; }`), observa el
+      DOM con `MutationObserver` + evento `dbv-lang-changed` y publica la estructura saneada al comando Rust
+      `set_native_menu`.
+    - **Backend en dos módulos:** `src-tauri/src/native_menu.rs` (multiplataforma puro: tipos, saneado, huella de
+      estructura y `#[tauri::command] set_native_menu`, no-op fuera de macOS) + `src-tauri/src/macos_menu.rs`
+      (`#[cfg(target_os = "macos")]` con `sys-locale = "0.3"`): instala un menú de respaldo en `.setup()`,
+      reemplaza/actualiza en sitio los submenús `Archivo`, `Herramientas` y `Preferencias` al recibir
+      `set_native_menu`, conecta `Ajustes… ⌘,` (`popup_menu` de Preferencias) y, al hacer clic en cualquier ítem
+      `nm:<id>`, emite `menu-item` a la ventana `main` para que el frontend haga `.click()` en el botón original.
+    - **Sin sufijos redundantes:** al leer etiquetas del DOM para macOS, elimina sufijos `(Ctrl+…)` para que no
+      aparezcan junto al acelerador nativo `⌘…`.
+
+10bis. **Documentar `xattr -cr` en las instrucciones de instalación de macOS para binarios sin firma de Apple.**
+    Mientras la app no esté firmada y notarizada con una cuenta de pago del Apple Developer Program, macOS
+    (Gatekeeper) bloqueará la `.app` instalada tanto por Homebrew como desde el `.dmg` manual. Toda app Tauri
+    con release en macOS DEBE incluir explícitamente en `README.md`, `README.en.md` y su página de descarga el
+    paso final de cuarentena con el `productName` exacto de `tauri.conf.json`:
+    ```bash
+    xattr -cr "/Applications/<ProductName>.app"
+    ```
 
 11. **Tauri v2 desactiva el zoom del WebView por defecto.** `Ctrl`+rueda y `Ctrl`+`+`/`-` no hacen nada en
     una app recién generada, aunque funcionen perfectamente con el mismo frontend en un navegador. No es un
@@ -274,6 +292,22 @@ silencio o con un error que no apunta a la causa real.
     reconstruir, y verifica el resultado sobre el binario real (extrayendo el icono), no sobre la carpeta de
     assets.
 
+15. **`core:window:allow-close` es distinto de `core:window:allow-destroy` (y cierre de ventanas secundarias).**
+    Llamar a `currentWindow.close()` desde un menú *Archivo → Salir* (para que dispare `onCloseRequested` y
+    avise de cambios sin guardar) falla con `Command plugin:window|close not allowed by ACL` si `capabilities/*.json`
+    solo declara `core:window:allow-destroy`: hay que declarar **ambos**. Además, si la app abre ventanas
+    auxiliares dinámicas (`WebviewWindowBuilder`), destruirlas desde `.on_window_event(...)` cuando la ventana
+    principal (`window.label() == "main"`) reciba `WindowEvent::Destroyed` — nunca en `CloseRequested`, para no
+    cerrarlas si el usuario cancela el diálogo de cambios sin guardar.
+
+16. **En Windows Microsoft Store (MSIX), nunca pases rutas virtuales de `AppData`/`%TEMP%` a subprocesos
+    externos sin resolver su ruta física real.** MSIX redirige `AppData\Roaming`, `AppData\Local` y `%TEMP%` a
+    `LocalCache\...`, lo que provoca `input file not found` al lanzar CLIs externos (`typst`, `pandoc`, `ffmpeg`,
+    etc.). Pasa la entrada por `stdin` cuando la herramienta lo soporte, resuelve directorios/rutas con
+    `std::fs::canonicalize` eliminando el prefijo `\\?\` (y `\\?\UNC\`), usa carpetas temporales únicas por
+    invocación con limpieza RAII (`Drop`), y aplica `CREATE_NO_WINDOW` (`0x0800_0000`) en Windows. Detalle
+    completo en `MARKETPLACE_PUBLISHING.md §7.1`.
+
 ## 7. Definición de Hecho (DoD) de Experiencia de Escritorio
 
 Una app compilada con Tauri no es todavía una app de escritorio: es una web dentro de un marco. La
@@ -288,8 +322,10 @@ por eso se tratan como **criterios de aceptación obligatorios**, no como pulido
    icono por defecto de Tauri en la barra de tareas es el fallo más visible que existe.
 3. **Atajos de teclado universales** (`Ctrl/⌘+S`, `Ctrl/⌘+O`, `Ctrl/⌘+Enter`, `Escape`) funcionando
    **también con el foco dentro de un input** — el caso que más se olvida y el que más se usa.
-4. **Menú de aplicación nativo en macOS** (ver punto 10 de §6). Sin él no hay `Cmd+Q`, `Cmd+H` ni el menú
-   `Edit` del sistema.
+4. **Menú de aplicación nativo en macOS sin duplicados en la cabecera** (ver punto 10 de §6): `Archivo`,
+   `Herramientas` y `Preferencias` publicados a la barra del sistema (`native_menu.rs` + `macos_menu.rs` +
+   `nativeMenu.js`) y `.header-menu` oculto vía `body.native-menus` en macOS, más `xattr -cr` documentado en
+   las instrucciones de instalación (punto 10bis de §6).
 5. **Scrollbars tematizadas** (`::-webkit-scrollbar`) y layout fluido al 100% de la ventana — sin anchos
    máximos heredados del diseño web, que dejan franjas vacías al maximizar.
 6. **Tooltips que anuncian los atajos** en los botones de la propia UI: en una web nadie espera atajos, en

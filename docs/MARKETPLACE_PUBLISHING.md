@@ -156,6 +156,31 @@ paquete distinto al que produce el compilador:
   simple y de menor riesgo que forzar el manifiesto a usar el nombre comercial completo si eso rompe otro
   canal de distribución ya publicado con el nombre técnico.
 
+### 7.1. Virtualización de ficheros MSIX (VFS) y subprocesos externos (`file not found` en Store)
+
+En Windows, un paquete MSIX redirige de forma transparente las escrituras en `AppData\Roaming`, `AppData\Local`
+y `%TEMP%` hacia el almacenamiento virtualizado del paquete:
+`%LOCALAPPDATA%\Packages\<PackageFamilyName>\LocalCache\...`.
+
+Este desvío **no aparece en `tauri dev` ni en el instalador NSIS**, pero rompe en producción (Microsoft Store)
+cualquier flujo en el que la app escriba un fichero temporal y pase esa ruta a un proceso externo (`typst`,
+`pandoc`, `ffmpeg`, `python`, etc.): el subproceso puede buscar en el `AppData\Roaming` físico (donde el
+fichero no existe) o resolver `--root` y el fichero de entrada a rutas distintas, provocando errores tipo
+`input file not found`.
+
+**Reglas obligatorias para apps Tauri que lancen procesos externos:**
+1. **Preferir `stdin` (`-`) en lugar de ficheros temporales de entrada** siempre que la herramienta externa lo
+   admita (p. ej. `typst compile - <salida>`): elimina el fichero temporal y la superficie de fallo VFS.
+2. **Resolver la ruta física real en disco tras crear cualquier directorio o fichero que vaya a usar un
+   subproceso:** llamar a `std::fs::canonicalize(&ruta)` y eliminar el prefijo verbatim de Windows (`\\?\` y
+   `\\?\UNC\`). Bajo MSIX, `GetFinalPathNameByHandleW` devuelve la ruta física real (`LocalCache\...`), que
+   tanto la app como cualquier binario externo ven de forma idéntica y coherente con `--root`.
+3. **Nunca usar nombres de archivo o carpeta temporal fijos** (p. ej. `.tmp` o `preview/`): usar un nombre
+   único por invocación (`<prefijo>-<pid>-<contador_atómico>`) con limpieza RAII (`Drop`) para evitar carreras
+   entre compilaciones concurrentes.
+4. **No asumir que mover el temporal a `AppData\Local` o `%TEMP%` lo evita:** MSIX virtualiza también esas
+   rutas.
+
 ## 8. Checklist de envío (genérico, adaptar por tienda)
 
 1. Reservar/verificar el nombre e identidad del producto en la consola de la tienda.
@@ -169,6 +194,9 @@ paquete distinto al que produce el compilador:
    reales de esa tienda**, no reutilizando sin revisar el texto de otra.
 6. Verificar todos los assets generados automáticamente (§3).
 7. (Recomendado) Pasar cualquier kit de certificación local que ofrezca la tienda antes de enviar.
-8. Enviar a certificación. Si es rechazado, leer la política citada literalmente antes de asumir la causa —
+8. (Obligatorio si la app escribe temporales o invoca CLIs externos en MSIX) Probar el **paquete MSIX instalado
+   real** (no solo `tauri dev`), preferiblemente en un equipo donde ya exista `AppData\Roaming\<id>`, para
+   confirmar que no hay fallos de virtualización VFS (§7.1).
+9. Enviar a certificación. Si es rechazado, leer la política citada literalmente antes de asumir la causa —
    la causa raíz puede no ser obvia desde la descripción del rechazo (en este proyecto, "tile con imagen por
    defecto" resultó ser un fallo silencioso de generación de assets, no una omisión de subida).
