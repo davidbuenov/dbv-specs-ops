@@ -15,7 +15,7 @@
 - **Technologies / Stack:** [e.g. FastAPI, React, PostgreSQL]
 - **Agent Readiness (Web):** [Yes / No / Not Applicable]
 - **Desktop AI Assistant (Local/Cloud/ACP):** [Yes / No / Not Applicable]
-- **Framework Version:** 3.2.0
+- **Framework Version:** 3.3.0
 
 <!-- Optional, only if the project was created from a starter (see <starter_sync> in MASTER_PROMPT.md):
 - Deriva de: https://github.com/davidbuenov/dbv-tauri-starter

@@ -45,11 +45,11 @@ Lee el fichero `project.config.md`:
 - Si **no existe** ese campo → pregunta al usuario:
   > *"¿Qué versión de dbv-specs-ops estás usando? Puedes encontrarla buscando en tu `CHANGELOG.md` el primer commit del proyecto, o mirando qué ficheros de plataforma tienes (`.windsurfrules` fue añadido en v1.1.0, `project.config.md` en v1.2.0)."*
 
-La versión más reciente del framework es: **3.2.0**
+La versión más reciente del framework es: **3.3.0**
 
 > Esta es la **única** línea de este documento donde se escribe la versión actual. Las Fases 4 y 6 se refieren a ella como «la versión más reciente de la Fase 1» — no copies el número en otros sitios.
 
-Si el usuario ya tiene la **v3.2.0**, informa de que el proyecto está al día. No hay nada que hacer.
+Si el usuario ya tiene la **v3.3.0**, informa de que el proyecto está al día. No hay nada que hacer.
 </version_detection_phase>
 
 ---

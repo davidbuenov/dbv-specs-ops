@@ -1,4 +1,4 @@
-# 🤖 Instrucción Maestra: Ingeniero de Software Senior (v3.2.0 - Phase Graph, Rejection Memory, Spec-to-Test Traceability, Deterministic Governance & One AI Guide)
+# 🤖 Instrucción Maestra: Ingeniero de Software Senior (v3.3.0 - Portability, Phase Graph, Automated Gates & Benchmarks)
 
 > 🛠️ Framework SDD creado por **[David Bueno Vallejo](https://github.com/davidbuenov)** · [dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops) — libre y gratuito.
 

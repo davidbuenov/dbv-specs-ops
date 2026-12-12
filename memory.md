@@ -8,8 +8,8 @@
 > *Instrucción para la IA: Consulta este archivo al inicio de cada sesión para recuperar el hilo técnico. Actualiza las secciones correspondientes cuando el workflow lo indique (triggers en `/plan`, `/build`, `/test` y gate en `/ship`).*
 
 ## 🎯 Contexto Activo
-- **Estado actual del desarrollo:** v3.2.0 publicada (2026-10-29); v3.3.0 en la rama `portabilidad-puertas`.
-- **Foco inmediato:** lista para `/ship` 3.3.0 (`task.md` y `docs/BENCHMARKS.md`).
+- **Estado actual del desarrollo:** v3.3.0 publicada (2026-12-12).
+- **Foco inmediato:** ampliar `docs/BENCHMARKS.md` con Claude Sonnet al recuperar créditos y cerrar `dbv-tauri-starter` (`task.md`).
 
 ## 🏗️ Log de Decisiones Técnicas (ADR Ligero)
 *Una línea por decisión cerrada; el razonamiento completo está en `memory.archive.md`.*

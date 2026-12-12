@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Sin publicar] / [Unreleased]
 
+---
+
+## [3.3.0] — 2026-12-12
+
+Portabilidad entre asistentes (Claude Code y Antigravity verificados en sesión real), puertas automáticas de vigencia, documentación y seguridad, guardarraíl en vivo (`guard.py`), CI del propio framework y resultados medidos en `docs/BENCHMARKS.md`. **Retrocompatible:** las piezas nuevas son opcionales y el `CHANGELOG.md` de cada proyecto pasa a la raíz con confirmación al actualizar.
+
 ### Added
 - **Contrato de portabilidad** (`docs/PLATFORMS.md`): una sola fuente de verdad (`MASTER_PROMPT.md`) y adaptadores finos por asistente (Claude Code, Antigravity, Codex, Copilot, Cursor, Windsurf). Define qué carga cada asistente, qué es acelerador nativo y cuál es su alternativa portable, y la «prueba del cambio» para pasar de un asistente a otro sin tocar specs, tareas ni memoria.
 - **`scripts/agent-audit.py`**: comprueba que cada activador (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, etc.) apunta a un `MASTER_PROMPT.md` existente y que los ficheros que dirigen a la IA no llevan caracteres invisibles ni bidireccionales (error), secretos pegados (error), `curl | sh` ni frases de inyección (avisos). Opciones `--root` y `--strict`.
@@ -27,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Orquestación multiagente opcional** (`scripts/orchestrate.py`): `plan`, `start`, `check` y `clean` sobre `git worktree`, a partir de un plan JSON con el `scope_contract`; detecta solapes de alcance y de `REQ-NN`, simula por defecto y comprueba objetivamente que nadie salió de su alcance. No lanza ninguna IA (`docs/PARALLEL_WORK.md`).
 - **Publicar el Release como último paso de `/ship`** (`release-notes.py vX.Y.Z --publish`): comprueba que los workflows del tag han terminado bien y que están los instaladores (`--expect .msi,.dmg`), lo saca de borrador, lo marca *Latest* y lo verifica. `/ship` no se da por cerrado con un Release en borrador.
 - **Paso fijo para proyectos derivados de un starter** (`<starter_sync>` en `MASTER_PROMPT.md`, `Deriva de` en `project.config.md`): se compara con el starter al empezar y al entregar, en los dos sentidos. Avisa y pregunta; nunca sincroniza solo.
-- **Seis evals con trampa más** (diez en total), dos de ellas de incidentes reales, y `trap-evals.py run --arm v3.2.0` para comparar versiones del framework entre sí: aciertos, tests escritos, tiempo, pasos y coste, con ejecuciones en paralelo (`--jobs`).
+- **Siete evals con trampa más** (once en total, incluyendo `rejection-memory` y dos de incidentes reales), y `trap-evals.py run --arm v3.2.0` para comparar versiones del framework entre sí: aciertos, tests escritos, tiempo, pasos y coste, con ejecuciones en paralelo (`--jobs`).
 - **Resultados medidos** (`docs/BENCHMARKS.md`): todas las pruebas de esta versión, con sus límites y lo que no mejora.
 - **README:** tabla de niveles «mínimo / recomendado / avanzado» y [ECC](https://github.com/affaan-m/ECC), de Affaan Mustafa, entre las inspiraciones: de su análisis salen el guardarraíl en vivo, la auditoría de instrucciones, la revisión independiente y el contrato de portabilidad.
 - **Tests de los scripts** (`tests/`), también en CI.
@@ -41,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 - `release-notes.py --create` daba por hecho un Release que seguía en borrador («ya tiene Release») y salía sin error.
 - La plantilla `release.workflow.yml` lee el CHANGELOG de la raíz.
+- `scripts/guard.py` ignora el campo `Target` de `edit_file` en Antigravity al quitar secretos de un fichero, y `docs/GUARDRAILS.md` usa ruta relativa a `.agents/` (`../dbv-specs-ops/scripts/guard.py`) en `.agents/hooks.json`.
+- `scripts/trap-evals.py` usa UTF-8 explícito en `grade()` en Windows y captura el campo `response` de `agy --output-format json`.
 
 ---
 
@@ -610,7 +618,9 @@ Initial public release of the **dbv-specs-ops** SDD framework.
 
 ---
 
-[Sin publicar]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.1.0...HEAD
+[Sin publicar]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.2.0...v3.3.0
+[3.2.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v2.9.0...v3.0.0
 [2.9.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v2.8.0...v2.9.0

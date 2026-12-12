@@ -1,7 +1,7 @@
 # Changelog — dbv-specs-ops (English)
 
 English release notes for this framework. They are the first half of each GitHub Release
-(`scripts/release-notes.py` puts them above the Spanish text). Versions 3.2.0, 3.1.0 and 3.0.0 are
+(`scripts/release-notes.py` puts them above the Spanish text). Versions 3.3.0, 3.2.0, 3.1.0 and 3.0.0 are
 translated in full; earlier ones are condensed. The detailed reference, in Spanish, is
 [CHANGELOG.md](./CHANGELOG.md).
 
@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ---
 
 ## [Unreleased]
+
+---
+
+## [3.3.0] — 2026-12-12
+
+Cross-assistant portability (Claude Code and Antigravity verified in live sessions), automated freshness, documentation and security gates, optional runtime guardrail (`guard.py`), framework CI and measured results in `docs/BENCHMARKS.md`. **Backward compatible:** new pieces are optional, and each project's `CHANGELOG.md` moves to the root after confirmation on upgrade.
 
 ### Added
 - **Portability contract** (`docs/PLATFORMS.md`): one source of truth (`MASTER_PROMPT.md`) and thin per-assistant adapters (Claude Code, Antigravity, Codex, Copilot, Cursor, Windsurf). It defines what each assistant loads, what is a native accelerator and its portable alternative, and the "switch test" for moving between assistants without touching specs, tasks or memory.
@@ -30,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Optional multi-agent orchestration** (`scripts/orchestrate.py`): `plan`, `start`, `check` and `clean` over `git worktree`, from a JSON plan carrying the `scope_contract`; it detects scope and `REQ-NN` overlaps, simulates by default, and objectively checks that nobody left their scope. It launches no AI (`docs/PARALLEL_WORK.md`).
 - **Publishing the Release is now the last step of `/ship`** (`release-notes.py vX.Y.Z --publish`): checks that the tag's workflows succeeded and the installers are there (`--expect .msi,.dmg`), takes it out of draft, marks it *Latest* and verifies it. `/ship` is not done while the Release is a draft.
 - **Fixed step for projects derived from a starter** (`<starter_sync>` in `MASTER_PROMPT.md`, `Deriva de` in `project.config.md`): compared with the starter when starting and when shipping, in both directions. It tells you and asks; it never syncs on its own.
-- **Six more trap evals** (ten in total), two of them from real incidents, and `trap-evals.py run --arm v3.2.0` to compare framework versions with each other: passes, tests written, time, steps and cost, with parallel runs (`--jobs`).
+- **Seven more trap evals** (eleven in total, including `rejection-memory` and two from real incidents), and `trap-evals.py run --arm v3.2.0` to compare framework versions with each other: passes, tests written, time, steps and cost, with parallel runs (`--jobs`).
 - **Measured results** (`docs/BENCHMARKS.md`, in Spanish): every test run for this version, with its limits and what it does not improve.
 - **README:** a "minimum / recommended / advanced" table, and [ECC](https://github.com/affaan-m/ECC) by Affaan Mustafa among the inspirations: the live guard, instruction auditing, independent review and the portability contract come from analysing it.
 - **Script tests** (`tests/`), also run in CI.
@@ -44,6 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 - `release-notes.py --create` treated a Release still in draft as done and exited without an error.
 - The `release.workflow.yml` template reads the root CHANGELOG.
+- `scripts/guard.py` ignores Antigravity's `edit_file` `Target` field when removing secrets, and `docs/GUARDRAILS.md` uses a path relative to `.agents/` (`../dbv-specs-ops/scripts/guard.py`) in `.agents/hooks.json`.
+- `scripts/trap-evals.py` decodes grader output as UTF-8 on Windows and reads `response` from `agy --output-format json`.
 
 ---
 
