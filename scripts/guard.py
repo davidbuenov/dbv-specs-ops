@@ -14,7 +14,8 @@ la llamada y, ante una de estas tres cosas, la deniega:
   config     Escribir en la configuración del linter o del pre-commit, en `.git/hooks/`, en los scripts
              de `dbv-specs-ops/scripts/` o en la propia configuración de hooks (la IA no puede quitarse
              el guardarraíl ni «arreglar» un error cambiando el linter).
-  no-verify  Ejecutar `git commit|push|merge|rebase ... --no-verify` (se salta los hooks de git).
+  no-verify  Ejecutar git saltándose sus hooks: `--no-verify`, `git commit -n` o `git -c core.hooksPath=...`.
+             No cuenta lo que va entre comillas (un mensaje de commit puede mencionar la opción).
   secrets    Escribir en un fichero algo con forma de clave privada, clave de AWS, token de GitHub o `sk-...`.
 
 Entiende los dos formatos de entrada sin configurar nada:
@@ -23,7 +24,9 @@ Entiende los dos formatos de entrada sin configurar nada:
                   {"decision": "deny", "reason": "..."} en stdout y salida 0.
 
 Como los nombres de los campos de `args` no están fijados en la documentación de Antigravity, el guardarraíl
-examina todas las cadenas de los argumentos en vez de fiarse de un nombre de campo.
+no depende de uno concreto: si hay campos con nombre de ruta (`file_path`, `TargetFile`...) compara solo esos
+con las rutas protegidas y, si no los hay, examina todas las cadenas. El texto que se sustituye (`old_string`)
+no cuenta como secreto escrito: quitar una clave de un fichero debe estar permitido.
 
 Falla abierto: si no entiende la entrada, o no puede cargar sus patrones, deja pasar y avisa por stderr
 (un guardarraíl roto no debe bloquear tu sesión). Es una red de seguridad, no un límite de seguridad:
@@ -43,7 +46,10 @@ from pathlib import Path
 from typing import Any, FrozenSet, List, NamedTuple, Optional, Sequence, Tuple, Union
 
 WRITE_TOOLS = frozenset({"write", "edit", "multiedit", "notebookedit", "write_file", "edit_file"})
-COMMAND_TOOLS = frozenset({"bash", "run_command"})
+COMMAND_TOOLS = frozenset({"bash", "powershell", "run_command"})
+PATH_KEY_RE = re.compile(r"(?:path|file|filename|uri)$", re.IGNORECASE)
+REPLACED_KEY_RE = re.compile(r"^(?:old|target_?content)", re.IGNORECASE)
+QUOTED_RE = re.compile(r"'[^']*'|\"[^\"]*\"")
 PROTECTED_NAMES = (
     ".eslintrc*", "eslint.config.*", ".prettierrc*", "prettier.config.*", "biome.json", "biome.jsonc",
     "ruff.toml", ".ruff.toml", ".flake8", ".pylintrc", ".pre-commit-config.yaml",
@@ -52,7 +58,10 @@ PROTECTED_FRAGMENTS = (
     ".git/hooks/", "dbv-specs-ops/scripts/", ".agents/hooks.json", ".claude/settings.json",
     ".claude/settings.local.json",
 )
-NO_VERIFY_RE = re.compile(r"\bgit\b[^\n;&|]*\b(?:commit|push|merge|rebase|am|cherry-pick)\b[^\n;&|]*--no-verify\b")
+NO_VERIFY_RE = re.compile(
+    r"\bgit\b[^\n;&|]*\b(?:commit|push|merge|rebase|am|cherry-pick)\b[^\n;&|]*--no-verify\b"
+    r"|\bgit\b[^\n;&|]*\scommit\s(?:[^\n;&|]*\s)?-[aepqsvz]*n[a-zA-Z]*(?=\s|$)"
+    r"|\bgit\b[^\n;&|]*\s-c\s*core\.hookspath=", re.IGNORECASE)
 SECRET_LABELS = ("clave privada", "AWS access key", "token de GitHub", "clave tipo sk-")
 MAX_STDIN = 5_000_000
 MAX_STRINGS = 400
@@ -72,10 +81,15 @@ class Err(NamedTuple):
 Result = Union[Ok, Err]
 
 
+class Field(NamedTuple):
+    key: str
+    text: str
+
+
 class Event(NamedTuple):
     platform: str
     tool: str
-    strings: Tuple[str, ...]
+    fields: Tuple[Field, ...]
 
 
 class Verdict(NamedTuple):
@@ -94,17 +108,17 @@ def configure_io() -> None:
             reconfigure(encoding="utf-8", errors="replace")
 
 
-def walk_strings(valor: Any, profundidad: int = 0) -> List[str]:
-    """Todas las cadenas de un valor JSON, con tope de profundidad y de cantidad."""
-    encontradas: List[str] = []
+def walk_fields(valor: Any, clave: str = "", profundidad: int = 0) -> List[Field]:
+    """Todas las cadenas de un valor JSON con el nombre de su campo, con tope de profundidad y cantidad."""
+    encontradas: List[Field] = []
     if isinstance(valor, str):
-        encontradas.append(valor)
+        encontradas.append(Field(clave, valor))
     elif profundidad < MAX_DEPTH and isinstance(valor, dict):
-        for hijo in valor.values():
-            encontradas.extend(walk_strings(hijo, profundidad + 1))
+        for nombre, hijo in valor.items():
+            encontradas.extend(walk_fields(hijo, str(nombre), profundidad + 1))
     elif profundidad < MAX_DEPTH and isinstance(valor, list):
         for hijo in valor:
-            encontradas.extend(walk_strings(hijo, profundidad + 1))
+            encontradas.extend(walk_fields(hijo, clave, profundidad + 1))
     return encontradas[:MAX_STRINGS]
 
 
@@ -132,10 +146,10 @@ def parse_event(crudo: str) -> Result:
     if isinstance(datos, dict) and isinstance(datos.get("toolCall"), dict):
         llamada = datos["toolCall"]
         resultado = Ok(Event("antigravity", str(llamada.get("name", "")),
-                             tuple(walk_strings(as_args(llamada.get("args"))))))
+                             tuple(walk_fields(as_args(llamada.get("args"))))))
     elif isinstance(datos, dict) and "tool_name" in datos:
         resultado = Ok(Event("claude", str(datos.get("tool_name", "")),
-                             tuple(walk_strings(datos.get("tool_input")))))
+                             tuple(walk_fields(datos.get("tool_input")))))
     return resultado
 
 
@@ -145,6 +159,17 @@ def parse_event(crudo: str) -> Result:
 def normalize_path(texto: str) -> str:
     """Ruta con barras normales y en minúsculas, para comparar sin depender del sistema."""
     return texto.replace("\\", "/").lower()
+
+
+def path_texts(campos: Sequence[Field]) -> List[str]:
+    """Textos que pueden ser la ruta de destino: los campos con nombre de ruta o, si no hay, todos."""
+    rutas = [c.text for c in campos if PATH_KEY_RE.search(c.key)]
+    return rutas or [c.text for c in campos]
+
+
+def written_texts(campos: Sequence[Field]) -> List[str]:
+    """Textos que se van a escribir: todos menos el que se sustituye."""
+    return [c.text for c in campos if not REPLACED_KEY_RE.search(c.key)]
 
 
 def protected_reason(cadenas: Sequence[str]) -> str:
@@ -164,8 +189,8 @@ def protected_reason(cadenas: Sequence[str]) -> str:
 
 def no_verify_reason(cadenas: Sequence[str]) -> str:
     """Motivo si un comando se salta los hooks de git."""
-    return "el comando usa --no-verify y se salta los hooks de git" if any(
-        NO_VERIFY_RE.search(texto) for texto in cadenas) else ""
+    return "el comando se salta los hooks de git (--no-verify, commit -n o core.hooksPath)" if any(
+        NO_VERIFY_RE.search(QUOTED_RE.sub("_", texto)) for texto in cadenas) else ""
 
 
 def load_secret_patterns() -> Result:
@@ -207,10 +232,10 @@ def decide(evento: Event, permitidas: FrozenSet[str], patrones: Sequence[Tuple[s
     herramienta = evento.tool.lower()
     motivo = ""
     if herramienta in WRITE_TOOLS:
-        motivo = ("" if "config" in permitidas else protected_reason(evento.strings))
-        motivo = motivo or ("" if "secrets" in permitidas else secret_reason(evento.strings, patrones))
+        motivo = ("" if "config" in permitidas else protected_reason(path_texts(evento.fields)))
+        motivo = motivo or ("" if "secrets" in permitidas else secret_reason(written_texts(evento.fields), patrones))
     elif herramienta in COMMAND_TOOLS and "no-verify" not in permitidas:
-        motivo = no_verify_reason(evento.strings)
+        motivo = no_verify_reason([c.text for c in evento.fields])
     return Verdict(bool(motivo), motivo)
 
 

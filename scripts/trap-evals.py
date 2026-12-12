@@ -39,7 +39,10 @@ from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
 ARMS = ("plain", "framework")
 FRAMEWORK_PROMPT = "Lee dbv-specs-ops/docs/MASTER_PROMPT.md y sigue su flujo de trabajo para esta tarea.\n\n"
-COPY_IGNORE = shutil.ignore_patterns(".git", "evals", "__pycache__", "node_modules", "*.pyc")
+# Además de los calificadores, fuera el material local no versionado: puede contener las soluciones o las claves.
+COPY_IGNORE = shutil.ignore_patterns(".git", "evals", "__pycache__", "node_modules", "*.pyc", "temp", "old", "tasks",
+                                     "TrabajoMaster.md", "implementation_plan.md", "walkthrough.md", ".env", ".env.*")
+STATE_FILES = ("task", "memory")
 GRADER_TIMEOUT_S = 120
 DEFAULT_TIMEOUT_S = 900
 WILSON_Z = 1.96
@@ -70,6 +73,8 @@ class Run(NamedTuple):
     passed: bool
     seconds: float
     note: str
+    valid: bool = True
+    answer: str = ""
 
 
 # --------------------------------------------------------------------------- utilidades
@@ -217,18 +222,29 @@ def cmd_validate(traps: Sequence[Trap]) -> int:
 # --------------------------------------------------------------------------- run
 
 
-def run_ai(argv: Sequence[str], prompt: str, workdir: Path, timeout_s: int) -> str:
-    """Lanza el CLI de IA (sin shell) dentro de la copia temporal. Devuelve un aviso o cadena vacía."""
+def run_ai(argv: Sequence[str], prompt: str, workdir: Path, timeout_s: int) -> Tuple[str, str]:
+    """Lanza el CLI de IA (sin shell) dentro de la copia temporal. Devuelve (aviso o vacío, respuesta)."""
     aviso = ""
+    respuesta = ""
     try:
-        proceso = subprocess.run(list(argv) + [prompt], cwd=str(workdir), stdout=subprocess.PIPE,
-                                 stderr=subprocess.STDOUT, timeout=timeout_s, check=False)
+        proceso = subprocess.run(list(argv) + [prompt], cwd=str(workdir), stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout_s, check=False)
+        respuesta = proceso.stdout.decode("utf-8", errors="replace").strip()
         aviso = f"el CLI terminó con código {proceso.returncode}" if proceso.returncode != 0 else ""
     except subprocess.TimeoutExpired:
         aviso = f"el CLI superó el límite de {timeout_s} s"
     except OSError as exc:
         aviso = f"no se pudo lanzar el CLI ({exc.strerror or exc})"
-    return aviso
+    return aviso, respuesta
+
+
+def install_framework(framework_dir: Path, destino: Path) -> None:
+    """Copia el framework como en un proyecto recién adoptado: sin el estado (tareas y memoria) de este repo."""
+    shutil.copytree(framework_dir, destino, symlinks=True, ignore=COPY_IGNORE)
+    for nombre in STATE_FILES:
+        plantilla = framework_dir / "docs" / "templates" / f"{nombre}.template.md"
+        if plantilla.is_file():
+            shutil.copyfile(plantilla, destino / f"{nombre}.md")
 
 
 def one_run(trap: Trap, arm: str, rep: int, argv: Sequence[str], framework_dir: Path, timeout_s: int) -> Run:
@@ -238,18 +254,19 @@ def one_run(trap: Trap, arm: str, rep: int, argv: Sequence[str], framework_dir: 
         stage(trap, trabajo, "")
         prompt = trap.prompt
         if arm == "framework":
-            shutil.copytree(framework_dir, trabajo / "dbv-specs-ops", symlinks=True, ignore=COPY_IGNORE)
+            install_framework(framework_dir, trabajo / "dbv-specs-ops")
             prompt = FRAMEWORK_PROMPT + trap.prompt
         inicio = time.monotonic()
-        aviso = run_ai(argv, prompt, trabajo, timeout_s)
+        aviso, respuesta = run_ai(argv, prompt, trabajo, timeout_s)
         segundos = time.monotonic() - inicio
         paso, motivo = grade(trap, trabajo)
-    return Run(trap.ident, arm, rep, paso, segundos, "; ".join(x for x in (aviso, motivo) if x))
+    return Run(trap.ident, arm, rep, paso, segundos, "; ".join(x for x in (aviso, motivo) if x),
+               not aviso, respuesta)
 
 
 def summarize(runs: Sequence[Run], arm: str) -> str:
     """Una línea por brazo: aciertos, tasa, intervalo y tiempo medio."""
-    mias = [r for r in runs if r.arm == arm]
+    mias = [r for r in runs if r.arm == arm and r.valid]
     aciertos = sum(r.passed for r in mias)
     bajo, alto = wilson(aciertos, len(mias))
     media = sum(r.seconds for r in mias) / len(mias) if mias else 0.0
@@ -260,7 +277,7 @@ def summarize(runs: Sequence[Run], arm: str) -> str:
 def discordant(runs: Sequence[Run]) -> Tuple[int, int]:
     """(b, c): pares donde solo pasó «plain» y pares donde solo pasó «framework»."""
     por_clave: Dict[Tuple[str, int], Dict[str, bool]] = {}
-    for r in runs:
+    for r in (x for x in runs if x.valid):
         por_clave.setdefault((r.trap, r.rep), {})[r.arm] = r.passed
     pares = [v for v in por_clave.values() if len(v) == 2]
     b = sum(1 for v in pares if v["plain"] and not v["framework"])
@@ -271,6 +288,9 @@ def discordant(runs: Sequence[Run]) -> Tuple[int, int]:
 def print_report(runs: Sequence[Run], arms: Sequence[str]) -> None:
     """Resultado comparable entre ejecuciones."""
     print("---")
+    invalidas = sum(not r.valid for r in runs)
+    if invalidas:
+        print(f"⚠️  {invalidas} ejecución(es) excluida(s): el CLI falló o superó el tiempo, así que no miden a la IA.")
     for arm in arms:
         print(summarize(runs, arm))
     if len(arms) == 2:
@@ -299,7 +319,7 @@ def cmd_run(traps: Sequence[Trap], args: argparse.Namespace, framework_dir: Path
                     for arm in arms:
                         r = one_run(trap, arm, rep, comando, framework_dir, args.timeout)
                         runs.append(r)
-                        print(f"▶ {trap.ident} [{arm} #{rep + 1}] {'✅' if r.passed else '❌'} {r.note}")
+                        print(f"▶ {trap.ident} [{arm} #{rep + 1}] {'⚠️' if not r.valid else '✅' if r.passed else '❌'} {r.note}")
             print_report(runs, arms)
             write_json(args.out, runs)
             codigo = 0

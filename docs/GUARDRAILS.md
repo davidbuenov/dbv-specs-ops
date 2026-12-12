@@ -88,7 +88,7 @@ de guard clauses tempranas.
 Un script de hook, portable, que **deniega antes de ejecutar** tres cosas que una IA con el contexto degradado
 tiende a hacer para «terminar»: (1) escribir en la configuración del linter o del pre-commit, en
 `.git/hooks/`, en `dbv-specs-ops/scripts/` o en la propia configuración de hooks; (2) ejecutar
-`git commit|push|... --no-verify`; (3) escribir algo con forma de clave privada, clave de AWS, token de GitHub
+`git commit|push|... --no-verify`, `git commit -n` o `git -c core.hooksPath=...`; (3) escribir algo con forma de clave privada, clave de AWS, token de GitHub
 o `sk-...`. Es una red de seguridad, no un límite: una IA decidida puede dar rodeos, y para eso siguen
 estando git y el CI. No está activado por defecto.
 
@@ -98,7 +98,7 @@ estando git y el CI. No está activado por defecto.
 {
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Write|Edit|MultiEdit|Bash",
+      { "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell",
         "hooks": [{ "type": "command", "command": "python3 dbv-specs-ops/scripts/guard.py" }] }
     ]
   }
