@@ -9,7 +9,7 @@
 
 ## 🎯 Contexto Activo
 - **Estado actual del desarrollo:** v3.3.0 publicada (2026-12-12).
-- **Foco inmediato:** ampliar `docs/BENCHMARKS.md` con Claude Sonnet al recuperar créditos y cerrar `dbv-tauri-starter` (`task.md`).
+- **Foco inmediato:** probar la actualización v3.2.0 → v3.3.0 de principio a fin y cerrar `dbv-tauri-starter` (`task.md`).
 
 ## 🏗️ Log de Decisiones Técnicas (ADR Ligero)
 *Una línea por decisión cerrada; el razonamiento completo está en `memory.archive.md`.*
@@ -47,7 +47,7 @@
 - **MSIX** (2026-12-10): la virtualización de `AppData` rompe los subprocesos externos, y falta `core:window:allow-close` para cerrar; ver `MARKETPLACE_PUBLISHING.md` §7.1 y `NATIVE_DESKTOP_APPS.md` §6.15-6.16.
 - **Release en borrador** (2026-12-10): `/ship` acaba con `release-notes.py vX.Y.Z --publish`, no con el push.
 - **La medición también se equivoca** (2026-12-12): el primer piloto daba suspensos falsos porque el framework copiado incluía la clave de la prueba, y porque la IA se paraba a pedir una aprobación que nadie podía darle. Lee las respuestas antes de creer el número.
-- **Qué demuestra (y qué no) el benchmark v3.3.0** (2026-12-12): en modelos frontier, el salto real medible en tareas pequeñas está en disciplina de tests (`1/11` → `11/11`, McNemar p = 0,00195), no en trampas de 1 fichero (11/11 en ambos); `v3.3.0` baja un 5,2 % el tiempo medio frente a `v3.2.0`. En modelos locales 2B–8B cuantizados el cuello de botella es el *tool-calling*, no el prompt (`docs/BENCHMARKS.md`).
+- **Qué demuestra (y qué no) el benchmark v3.3.0** (2026-12-12, Gemini, Sonnet y Haiku): el framework consigue que la IA deje tests (del 77 al 100 % de las tareas, frente a menos del 10 %), ya desde la v3.0.0. La v3.3.0 es la única sin suspensos con Claude (38/38; v3.2.0 tuvo 5), sobre todo por la regla de secretos en tests; indicio, no prueba (p = 0,06). El grafo de fases no muestra mejora en estas tareas, y la v3.3.0 no es más rápida que la v3.2.0. Con modelos locales 2B–8B falla la edición de ficheros, no el prompt (`docs/BENCHMARKS.md`).
 
 ## 🚫 Rejection Memory (Caminos Descartados)
 *Enfoques probados o evaluados y descartados. La IA la lee antes de proponer un enfoque en `/plan`, `/test`, `/code-simplify` y `/maintain` para no repetirlos (en este repo, al planificar cambios del framework). Es evidencia, no una orden: si el contexto cambia, se reabre explicándolo. El número es el máximo + 1 y nunca se reutiliza; una entrada que deja de aplicar se tacha y se anota por qué. Formato: `- **REJECTED-NN** (AAAA-MM-DD) · Ámbito: <dónde aplica> — Intento: <qué se probó> → Motivo: <evidencia del fallo> → En su lugar: <alternativa>`.*
