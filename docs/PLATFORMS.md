@@ -27,14 +27,14 @@
 | **Windsurf** | `.windsurfrules` (o `AGENTS.md`) | — |
 | **ChatGPT / Gemini web** | nada: adjunta `docs/MASTER_PROMPT.md` en el primer mensaje | — |
 
-Rutas de Antigravity según su documentación oficial de descubrimiento de personalizaciones (consultada el 2026-12-12): reglas en `.agents/rules/*.md` (con frontmatter `trigger`), skills en `.agents/skills/<nombre>/SKILL.md`, agentes propios en `.agents/agents/<nombre>.md`, y los *workflows* figuran como obsoletos en favor de los skills. Son datos de la documentación, no de una sesión real de este framework en Antigravity: compruébalo con la prueba de abajo.
+Rutas de Antigravity verificadas en sesión real el 2026-12-12: `AGENTS.md` y `GEMINI.md` se cargan automáticamente como reglas; las 7 skills de fase en `.agents/skills/dbv-*/SKILL.md` se descubren con carga progresiva; los 3 subagentes en `.agents/agents/dbv-*.md` se cargan y ejecutan con sus herramientas (`read_file`, y `run_command` en `sandbox` para el verificador); y `.agents/hooks.json` con `scripts/guard.py` intercepta y deniega llamadas en sesiones nuevas (ejecutándose con directorio de trabajo `.agents/`, por lo que la ruta al script es relativa a `.agents/`).
 
 ## Qué es idéntico en todos y qué tiene alternativa
 
 | Capacidad | Con aceleración nativa | Camino portable (funciona en cualquiera) |
 |---|---|---|
 | Comandos de fase `/spec`…`/ship` | `.claude/commands/` en Claude Code | Escribir el comando solo en el chat: `MASTER_PROMPT.md` ya obliga a ejecutarlo. `python dbv-specs-ops/scripts/pg-guide.py --node <fase>` imprime el contexto de la fase |
-| Skills por fase (autocompletado y carga bajo demanda) | `.agents/skills/dbv-<fase>/SKILL.md`, generadas desde el grafo; formato Agent Skills (`name` opcional, `description` obligatoria), verificado en la documentación oficial de Antigravity el 2026-12-12 | Lo mismo que los comandos: escribir la fase en el chat, o `pg-guide.py --node <fase>` |
+| Skills por fase (autocompletado y carga bajo demanda) | `.agents/skills/dbv-<fase>/SKILL.md`, generadas desde el grafo; formato Agent Skills (`name` opcional, `description` obligatoria), verificado en sesión real de Antigravity el 2026-12-12 | Lo mismo que los comandos: escribir la fase en el chat, o `pg-guide.py --node <fase>` |
 | Revisor con contexto limpio | `.claude/agents/dbv-revisor.md` | `python dbv-specs-ops/scripts/review-packet.py` y pegar el paquete en una sesión nueva de cualquier asistente (`docs/REVIEW.md`) |
 | Subagentes / tareas acotadas | Subagentes nativos | Plantillas de `docs/subtasks/` pegadas como mensaje (`docs/PARALLEL_WORK.md`) |
 | Guardarraíles | Un mismo `scripts/guard.py` como hook de Claude Code o de Antigravity (opcional) | git pre-commit y CI (`docs/GUARDRAILS.md`) |
@@ -64,7 +64,5 @@ Para comprobar que cambiar de asistente no rompe nada (hazla al adoptar uno nuev
 
 ## Pendiente de decisión
 
-- **Skills probadas en una sesión real.** El formato de las skills de fase sigue la documentación oficial de Antigravity, pero no se ha abierto una sesión real para ver que las lista y las carga. Compruébalo con `/skills` en su CLI o en su panel.
-- **Agentes de Antigravity en una sesión real.** El frontmatter de `.agents/agents/dbv-*.md` (`name`, `description`, `tools`, `mainAgent`, `subagent`, `model`, `commandExecutionPolicy`) y los nombres de herramienta (`read_file`, `run_command`) vienen de la documentación oficial de subagentes (consultada el 2026-12-12), que avisa de que un nombre de herramienta mal escrito puede dejar colgado al subagente. No se han abierto en una sesión real.
-- **Hook de Antigravity en una sesión real.** `scripts/guard.py` deniega con `{"decision":"deny"}` por la salida estándar, como describe su documentación de hooks. No se ha probado dentro de Antigravity, ni se sabe cómo nombra los campos de `args`: por eso examina todas las cadenas.
 - **CI en GitHub.** `.github/workflows/dbv-checks.yml` solo se ha ejecutado línea a línea en local; no se ha visto correr en GitHub Actions.
+- **Worktrees nativos en Antigravity.** `workspace: branch` al invocar un subagente no se ha probado todavía en una sesión real (`orchestrate.py` cubre el camino portable).

@@ -10,7 +10,7 @@ Detalle: [tasks/2026-12-12-v3.3.0.md](tasks/2026-12-12-v3.3.0.md). Regla para no
 - [x] Incidentes reales de `/ship`: Release en borrador y CHANGELOG mezclado, con tests en `tests/`.
 - [x] Recortar `MASTER_PROMPT.md`, compactar `task.md` y `memory.md`, y extender la regla de secretos a los tests.
 - [ ] **Medir** sin framework, v3.2.0 y v3.3.0, y publicar los resultados en `docs/BENCHMARKS.md`. Quitar lo que empeore.
-- [ ] **Antigravity:** probar skills de fase, agentes y `guard.py`; actualizar `docs/PLATFORMS.md`.
+- [x] **Antigravity:** probar skills de fase, agentes y `guard.py`; actualizar `docs/PLATFORMS.md` (verificados en sesión real; corregidos `Target` en `guard.py` y ruta `../` en `docs/GUARDRAILS.md`).
 - [ ] **GitHub Actions:** push de la rama y ver correr `dbv-checks.yml`.
 - [x] **README:** tabla «mínimo / recomendado / avanzado» y ECC en las referencias.
 - [ ] **`/ship` 3.3.0:** versión, tag y Release (el manifiesto de `docs/UPGRADE_PROMPT.md` ya está).

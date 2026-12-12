@@ -105,14 +105,14 @@ estando git y el CI. No está activado por defecto.
 }
 ```
 
-**Antigravity** — `.agents/hooks.json` (formato de su documentación oficial; en Windows usa `python` en vez de `python3`):
+**Antigravity** — `.agents/hooks.json` (el hook se ejecuta con directorio de trabajo `.agents/`, por eso la ruta empieza por `../`, y se carga al iniciar una sesión nueva; en Windows usa `python` en vez de `python3`):
 
 ```json
 {
   "dbv-guard": {
     "PreToolUse": [
       { "matcher": "write_file|edit_file|run_command",
-        "hooks": [{ "type": "command", "command": "python3 dbv-specs-ops/scripts/guard.py", "timeout": 10 }] }
+        "hooks": [{ "type": "command", "command": "python3 ../dbv-specs-ops/scripts/guard.py", "timeout": 10 }] }
     ]
   }
 }
@@ -121,7 +121,7 @@ estando git y el CI. No está activado por defecto.
 - Entiende los dos formatos de entrada sin configurar nada: Claude Code deniega con salida 2 y el motivo en `stderr`; Antigravity, con `{"decision":"deny","reason":...}` por la salida estándar.
 - **Falla abierto**: si no entiende la entrada o no carga sus patrones, deja pasar y avisa por `stderr`.
 - Para permitir algo a propósito, quien maneja el asistente define `DBV_GUARD_ALLOW=config,no-verify,secrets` (o `all`) en su entorno. La IA no debe poder hacerlo por sí misma: el motivo del bloqueo ya se lo dice.
-- Probado con 28 casos sintéticos de las dos plataformas; **no** probado dentro de una sesión real de ninguna de las dos (`docs/PLATFORMS.md`, «Pendiente de decisión»).
+- Verificado en sesiones reales de Claude Code y de Antigravity (2026-12-12), además de la batería de pruebas en `tests/test_guard.py`.
 
 ## Dónde declararlo
 

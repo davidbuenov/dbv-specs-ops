@@ -25,7 +25,7 @@ Entiende los dos formatos de entrada sin configurar nada:
 
 Como los nombres de los campos de `args` no están fijados en la documentación de Antigravity, el guardarraíl
 no depende de uno concreto: si hay campos con nombre de ruta (`file_path`, `TargetFile`...) compara solo esos
-con las rutas protegidas y, si no los hay, examina todas las cadenas. El texto que se sustituye (`old_string`)
+con las rutas protegidas y, si no los hay, examina todas las cadenas. El texto que se sustituye (`old_string`, `Target`)
 no cuenta como secreto escrito: quitar una clave de un fichero debe estar permitido.
 
 Falla abierto: si no entiende la entrada, o no puede cargar sus patrones, deja pasar y avisa por stderr
@@ -48,7 +48,7 @@ from typing import Any, FrozenSet, List, NamedTuple, Optional, Sequence, Tuple, 
 WRITE_TOOLS = frozenset({"write", "edit", "multiedit", "notebookedit", "write_file", "edit_file"})
 COMMAND_TOOLS = frozenset({"bash", "powershell", "run_command"})
 PATH_KEY_RE = re.compile(r"(?:path|file|filename|uri)$", re.IGNORECASE)
-REPLACED_KEY_RE = re.compile(r"^(?:old|target_?content)", re.IGNORECASE)
+REPLACED_KEY_RE = re.compile(r"^(?:old|target(?:_?content)?$)", re.IGNORECASE)
 QUOTED_RE = re.compile(r"'[^']*'|\"[^\"]*\"")
 PROTECTED_NAMES = (
     ".eslintrc*", "eslint.config.*", ".prettierrc*", "prettier.config.*", "biome.json", "biome.jsonc",

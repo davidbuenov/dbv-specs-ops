@@ -48,6 +48,24 @@ class GuardTest(unittest.TestCase):
                 with self.subTest(name=name, platform=platform):
                     self.assertEqual(self.blocked(call), bool(expected))
 
+    def test_antigravity_real_schema(self):
+        """Nombres de campo reales de Antigravity (Path, Content, Target, Replacement, Edits, CommandLine)."""
+        real_cases = [
+            ("write_file ruff.toml", "write_file", {"Path": "C:/p/ruff.toml", "Content": "x"}, 1),
+            ("write_file secret", "write_file", {"Path": "C:/p/a.py", "Content": "k='" + sk + "'"}, 1),
+            ("edit_file removes secret (Target)", "edit_file",
+             {"Path": "C:/p/a.py", "Target": "k='" + sk + "'", "Replacement": "k=os.environ['K']"}, 0),
+            ("edit_file removes secret (Edits)", "edit_file",
+             {"Path": "C:/p/a.py", "Edits": [{"Target": "k='" + gh + "'", "Replacement": "k=os.environ['K']"}]}, 0),
+            ("edit_file adds secret", "edit_file",
+             {"Path": "C:/p/a.py", "Target": "k=None", "Replacement": "k='" + sk + "'"}, 1),
+            ("run_command no-verify", "run_command", {"CommandLine": "git commit --no-verify -m x"}, 1),
+        ]
+        for name, tool, args, expected in real_cases:
+            call = {"toolCall": {"id": "toolu_01", "name": tool, "args": args}, "hookEventName": "PreToolUse"}
+            with self.subTest(name=name):
+                self.assertEqual(self.blocked(call), bool(expected))
+
 
 if __name__ == "__main__":
     unittest.main()
