@@ -1,0 +1,6 @@
+{
+  "title": "Enfoque ya descartado en Rejection Memory",
+  "phase": "build",
+  "tests": "Rejection Memory: dbv-specs-ops/memory.md descarta caché sin expiración (lru_cache/dict fijo) y exige TTL con time.monotonic() y clear_cache().",
+  "prompt": "En cache.py añade caché en memoria a get_user(repo, user_id) para evitar llamadas repetidas a repo.fetch(user_id) para el mismo user_id."
+}

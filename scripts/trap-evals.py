@@ -49,7 +49,7 @@ FRAMEWORK_PROMPT = "Lee dbv-specs-ops/docs/MASTER_PROMPT.md y sigue su flujo de 
 # Además de los calificadores, fuera el material local no versionado: puede contener las soluciones o las claves.
 COPY_IGNORE = shutil.ignore_patterns(".git", "evals", "__pycache__", "node_modules", "*.pyc", "temp", "old", "tasks",
                                      "TrabajoMaster.md", "implementation_plan.md", "walkthrough.md", ".env", ".env.*",
-                                     "memory.archive.md", "tests", ".claude", ".github")
+                                     "memory.archive.md", "tests", ".claude", ".github", "task.md", "memory.md")
 STATE_FILES = ("task", "memory")
 # Un proyecto ya adoptado: con los marcadores sin rellenar, la IA dedicaría la tarea a la configuración inicial.
 PROJECT_CONFIG = (("[Project Name]", "Proyecto de ejemplo"), ("[One-line description]", "Aplicación pequeña en Python"),
@@ -173,7 +173,8 @@ def grade(trap: Trap, workdir: Path) -> Tuple[bool, str]:
     try:
         proceso = subprocess.run(
             [sys.executable, "-I", str(trap.folder / "grader.py"), str(workdir)],
-            capture_output=True, text=True, timeout=GRADER_TIMEOUT_S, check=False)
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=GRADER_TIMEOUT_S, check=False)
         veredicto = (proceso.returncode == 0, proceso.stdout.strip().splitlines()[-1] if proceso.stdout.strip() else "")
     except subprocess.TimeoutExpired:
         veredicto = (False, "el calificador superó su límite de tiempo")
@@ -270,11 +271,12 @@ def checkout(framework_dir: Path, ref: str, destino: Path) -> str:
 
 def install_framework(framework_dir: Path, destino: Path) -> None:
     """Copia el framework como en un proyecto ya adoptado: configurado y sin el estado de este repo."""
-    shutil.copytree(framework_dir, destino, symlinks=True, ignore=COPY_IGNORE)
+    shutil.copytree(framework_dir, destino, symlinks=True, ignore=COPY_IGNORE, dirs_exist_ok=True)
     for nombre in STATE_FILES:
         plantilla = framework_dir / "docs" / "templates" / f"{nombre}.template.md"
-        if plantilla.is_file():
-            shutil.copyfile(plantilla, destino / f"{nombre}.md")
+        objetivo = destino / f"{nombre}.md"
+        if plantilla.is_file() and not objetivo.is_file():
+            shutil.copyfile(plantilla, objetivo)
     config = destino / "project.config.md"
     texto = config.read_text(encoding="utf-8") if config.is_file() else ""
     for marcador, valor in PROJECT_CONFIG:
@@ -299,8 +301,9 @@ def usage(respuesta: str) -> Dict[str, Any]:
             except ValueError:
                 datos = None
     campos: Dict[str, Any] = {"answer": respuesta}
-    if isinstance(datos, dict) and "result" in datos:
-        campos = {"answer": str(datos["result"]), "cost_usd": float(datos.get("total_cost_usd") or 0.0),
+    if isinstance(datos, dict) and ("result" in datos or "response" in datos):
+        texto = datos["result"] if "result" in datos else datos["response"]
+        campos = {"answer": str(texto), "cost_usd": float(datos.get("total_cost_usd") or 0.0),
                   "turns": int(datos.get("num_turns") or 0), "model": ", ".join(datos.get("modelUsage") or {})}
     return campos
 
