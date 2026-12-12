@@ -11,7 +11,7 @@ Detalle: [tasks/2026-12-12-v3.3.0.md](tasks/2026-12-12-v3.3.0.md). Regla para no
 - [x] Recortar `MASTER_PROMPT.md`, compactar `task.md` y `memory.md`, y extender la regla de secretos a los tests.
 - [ ] **Medir** sin framework, v3.2.0 y v3.3.0, y publicar los resultados en `docs/BENCHMARKS.md`. Quitar lo que empeore.
 - [x] **Antigravity:** probar skills de fase, agentes y `guard.py`; actualizar `docs/PLATFORMS.md` (verificados en sesión real; corregidos `Target` en `guard.py` y ruta `../` en `docs/GUARDRAILS.md`).
-- [ ] **GitHub Actions:** push de la rama y ver correr `dbv-checks.yml`.
+- [x] **GitHub Actions:** push de la rama y ver correr `dbv-checks.yml` (PR #1 en borrador: `validate (3.8)` y `validate (3.13)` en verde).
 - [x] **README:** tabla «mínimo / recomendado / avanzado» y ECC en las referencias.
 - [ ] **`/ship` 3.3.0:** versión, tag y Release (el manifiesto de `docs/UPGRADE_PROMPT.md` ya está).
 

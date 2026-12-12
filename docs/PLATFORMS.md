@@ -64,5 +64,6 @@ Para comprobar que cambiar de asistente no rompe nada (hazla al adoptar uno nuev
 
 ## Pendiente de decisión
 
-- **CI en GitHub.** `.github/workflows/dbv-checks.yml` solo se ha ejecutado línea a línea en local; no se ha visto correr en GitHub Actions.
 - **Worktrees nativos en Antigravity.** `workspace: branch` al invocar un subagente no se ha probado todavía en una sesión real (`orchestrate.py` cubre el camino portable).
+
+> Verificado en GitHub Actions el 2026-12-12 (PR #1): `.github/workflows/dbv-checks.yml` pasa en `ubuntu-22.04` con Python 3.8 y 3.13.
