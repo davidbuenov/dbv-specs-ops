@@ -8,8 +8,8 @@
 > *Instrucción para la IA: Consulta este archivo al inicio de cada sesión para recuperar el hilo técnico. Actualiza las secciones correspondientes cuando el workflow lo indique (triggers en `/plan`, `/build`, `/test` y gate en `/ship`).*
 
 ## 🎯 Contexto Activo
-- **Estado actual del desarrollo:** v3.3.0 publicada (2026-12-12).
-- **Foco inmediato:** probar la actualización v3.2.0 → v3.3.0 de principio a fin y cerrar `dbv-tauri-starter` (`task.md`).
+- **Estado actual del desarrollo:** v3.3.1 publicada (2026-12-12).
+- **Foco inmediato:** actualizar las apps derivadas a la v3.3.1 y cerrar `dbv-tauri-starter` (`task.md`).
 
 ## 🏗️ Log de Decisiones Técnicas (ADR Ligero)
 *Una línea por decisión cerrada; el razonamiento completo está en `memory.archive.md`.*

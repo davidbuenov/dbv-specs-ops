@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Sin publicar] / [Unreleased]
 
+### Changed
+- `docs/UPGRADE_PROMPT.md`: cómo resolver el choque del `subtree pull` tras borrar los ficheros propios del framework.
+
 ---
 
 ## [3.3.1] — 2026-12-12

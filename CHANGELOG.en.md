@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- `docs/UPGRADE_PROMPT.md`: how to resolve the `subtree pull` conflict after deleting the framework's own files.
+
 ---
 
 ## [3.3.1] — 2026-12-12
