@@ -1,6 +1,6 @@
 # 📊 BENCHMARKS.md — Resultados Medidos de `dbv-specs-ops`
 
-> Medir antes de afirmar. Este documento recoge las pruebas reales ejecutadas con [`scripts/trap-evals.py`](../scripts/trap-evals.py) sobre [`evals/traps/`](../evals/traps/) para validar la **v3.3.0**: qué mejora de forma demostrable, qué **no** mejora y cuánto cuesta en tiempo.
+> Medir antes de afirmar. Este documento recoge las pruebas reales ejecutadas con [`scripts/trap-evals.py`](https://github.com/davidbuenov/dbv-specs-ops/blob/master/scripts/trap-evals.py) sobre [`evals/traps/`](https://github.com/davidbuenov/dbv-specs-ops/tree/master/evals/traps) para validar la **v3.3.0**: qué mejora de forma demostrable, qué **no** mejora y cuánto cuesta en tiempo.
 
 ---
 

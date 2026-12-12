@@ -126,6 +126,19 @@ class OwnershipTest(unittest.TestCase):
             messages = [f.message for f in audit.check_ownership(Path(tmp))]
         return messages
 
+    def test_broken_links_only_block_in_project_files(self):
+        """Un enlace roto del framework instalado avisa; en un fichero del proyecto, falla."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs = root / "dbv-specs-ops" / "docs"
+            docs.mkdir(parents=True)
+            (docs / "MASTER_PROMPT.md").write_text("# Reglas\n", encoding="utf-8")
+            casos = {docs / "BENCHMARKS.md": "warn", docs / "SPECIFICATIONS.md": "error", root / "README.md": "error"}
+            for ruta, nivel in casos.items():
+                ruta.write_text("[x](./no-existe.md)\n", encoding="utf-8")
+                with self.subTest(ruta=ruta.name):
+                    self.assertEqual([h.level for h in audit.check_links([ruta], root)], [nivel])
+
     def test_separated_is_fine(self):
         self.assertEqual(self.warnings({"CHANGELOG.md": self.APP, "dbv-specs-ops/CHANGELOG.md": self.FRAMEWORK,
                                         "README.md": "# Mi App\n"}), [])

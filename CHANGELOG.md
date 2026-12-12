@@ -11,6 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.3.1] — 2026-12-12
+
+Correcciones tras las primeras actualizaciones reales a la 3.3.0. **Retrocompatible.**
+
+### Fixed
+- **La actualización se saltaba la pregunta del nivel de comprobaciones** (mínimo, recomendado o avanzado): era una línea más del resumen final. Ahora es un paso propio de `docs/UPGRADE_PROMPT.md`, la IA espera la respuesta y la anota en `project.config.md` (`Nivel de comprobaciones`).
+- **`doc-audit.py` fallaba en proyectos con el nivel Recomendado** por enlaces rotos de ficheros del framework. Ahora esos enlaces solo avisan; los del proyecto siguen siendo un error.
+
+### Changed
+- `docs/UPGRADE_PROMPT.md` explica cómo actualizar los proyectos que traen el framework con `git subtree`.
+- `docs/BENCHMARKS.md` añade los resultados con Claude Sonnet y Haiku, comparando la v3.0.0, la v3.2.0 y la v3.3.0.
+
+---
+
 ## [3.3.0] — 2026-12-12
 
 Portabilidad entre asistentes (Claude Code y Antigravity verificados en sesión real), puertas automáticas de vigencia, documentación y seguridad, guardarraíl en vivo (`guard.py`), CI del propio framework y resultados medidos en `docs/BENCHMARKS.md`. **Retrocompatible:** las piezas nuevas son opcionales y el `CHANGELOG.md` de cada proyecto pasa a la raíz con confirmación al actualizar.
@@ -618,7 +632,8 @@ Initial public release of the **dbv-specs-ops** SDD framework.
 
 ---
 
-[Sin publicar]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.3.0...HEAD
+[Sin publicar]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.3.1...HEAD
+[3.3.1]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.0.0...v3.1.0

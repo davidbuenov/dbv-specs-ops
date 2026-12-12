@@ -45,11 +45,11 @@ Lee el fichero `project.config.md`:
 - Si **no existe** ese campo → pregunta al usuario:
   > *"¿Qué versión de dbv-specs-ops estás usando? Puedes encontrarla buscando en tu `CHANGELOG.md` el primer commit del proyecto, o mirando qué ficheros de plataforma tienes (`.windsurfrules` fue añadido en v1.1.0, `project.config.md` en v1.2.0)."*
 
-La versión más reciente del framework es: **3.3.0**
+La versión más reciente del framework es: **3.3.1**
 
 > Esta es la **única** línea de este documento donde se escribe la versión actual. Las Fases 4 y 6 se refieren a ella como «la versión más reciente de la Fase 1» — no copies el número en otros sitios.
 
-Si el usuario ya tiene la **v3.3.0**, informa de que el proyecto está al día. No hay nada que hacer.
+Si el usuario ya tiene la **v3.3.1**, informa de que el proyecto está al día. No hay nada que hacer.
 </version_detection_phase>
 
 ---
@@ -337,6 +337,14 @@ Usa esta tabla para calcular qué hay que actualizar según la versión actual d
 | CAMPO AÑADIDO | `project.config.md` | ⚠️ No sobrescribir. Ver Fase 4: solo `Framework Version`. |
 | MODIFICADO | `docs/UPGRADE_PROMPT.md` | Este archivo actualizado con la versión v3.3.0. |
 
+### v3.3.1 (cambios desde v3.3.0)
+| Acción | Fichero | Nota |
+|---|---|---|
+| MODIFICADO | `docs/UPGRADE_PROMPT.md` | El nivel de comprobaciones es ahora un paso obligatorio de la Fase 6, y se explica cómo actualizar con `git subtree`. |
+| MODIFICADO | `scripts/doc-audit.py` | Un enlace roto en un fichero del framework avisa, pero ya no bloquea el commit ni la CI del proyecto. |
+| MODIFICADO | `docs/MASTER_PROMPT.md`, `docs/BENCHMARKS.md` | El nivel elegido se anota en `project.config.md`; resultados con Claude Sonnet y Haiku. |
+| CAMPO AÑADIDO | `project.config.md` | ⚠️ No sobrescribir. `Framework Version` (Fase 4) y, con la respuesta del usuario, `Nivel de comprobaciones` (Fase 6). |
+
 #### Mover el CHANGELOG a la raíz
 Es la única excepción a la protección de `CHANGELOG.md`. Enseña al usuario lo que vas a hacer y **espera su confirmación**; si dice que no, déjalo como está. Los cambios de contenido no hacen falta: solo se mueve.
 
@@ -356,6 +364,7 @@ Es la única excepción a la protección de `CHANGELOG.md`. Enseña al usuario l
 > - Los **activadores** (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `ANTIGRAVITY.md`, `.windsurfrules`, `.github/copilot-instructions.md`) y `.claude/commands/*.md` se actualizan en la **raíz** del proyecto. Si el usuario ha añadido contenido propio a un activador, **conserva ese contenido**: basta con que el activador apunte a `dbv-specs-ops/docs/MASTER_PROMPT.md` o incluya la «nota de rutas» de la versión nueva.
 > - Si el usuario copió el repositorio completo a `dbv-specs-ops/` (lo que indica el README), dentro de esa carpeta hay además **copias inertes** de los activadores (`CLAUDE.md`, `GEMINI.md`, `ANTIGRAVITY.md`, `.windsurfrules`, `.github/copilot-instructions.md`) y de `.claude/commands/`: ningún asistente las lee. No es una instalación rara: actualízalas como cualquier otro fichero del framework. Las que cuentan son las de la **raíz** (se actualizan conservando el contenido del usuario). Si el usuario usa Claude Code y no tiene `.claude/commands/` en la raíz, dilo en el resumen final.
 > - En macOS/Linux, tras descargar los scripts ejecuta `chmod +x dbv-specs-ops/scripts/dbv-lint.py dbv-specs-ops/scripts/pg-guide.py dbv-specs-ops/scripts/release-notes.py dbv-specs-ops/scripts/run-evals.sh`.
+> - **Si el proyecto trae el framework con `git subtree`** (hay commits `Squashed 'dbv-specs-ops/'` o un workflow de sincronización): haz el `subtree pull` en vez de descargar, pero **no termines ahí**. Comprueba que los ficheros protegidos siguen siendo los del proyecto, copia a la raíz lo que el manifiesto sitúa en la raíz y sigue con las Fases 4, 5 y 6. El subtree trae además ficheros propios del repositorio del framework (`tasks/`, `tests/`, `memory.archive.md`): si hablan del framework y no del proyecto, propón borrarlos de `dbv-specs-ops/`.
 
 ### Opción A: Descarga automática (si tienes acceso a red)
 
@@ -410,7 +419,7 @@ Para cada fichero marcado como NUEVO o MODIFICADO, descarga el contenido desde e
 | `scripts/pg-guide.py` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/scripts/pg-guide.py` *(NUEVO v3.1.0)* |
 | `scripts/release-notes.py` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/scripts/release-notes.py` *(NUEVO v3.1.0)* |
 | `docs/templates/release.workflow.yml` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/docs/templates/release.workflow.yml` *(NUEVO v3.1.0 · plantilla, no instalar)* |
-| Los demás ficheros del manifiesto v3.3.0 | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/<ruta>` *(la misma ruta que en el manifiesto; si hay `git`, es más rápido clonar el repo en una carpeta temporal con `--depth 1` y copiar de ahí, también `evals/traps/`)* |
+| Los demás ficheros de los manifiestos v3.3.0 y v3.3.1 | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/<ruta>` *(la misma ruta que en el manifiesto; si hay `git`, es más rápido clonar el repo en una carpeta temporal con `--depth 1` y copiar de ahí, también `evals/traps/`)* |
 | `CHANGELOG.en.md` | *(solo framework: no lo descargues en proyectos de usuario)* |
 
 > **Nota:** Si alguna descarga falla, muestra el link al usuario para que lo descargue manualmente.
@@ -525,9 +534,19 @@ Próximos pasos:
   [Si se creó scripts/dbv-lint.py] → Puedes validar tu código con `python dbv-specs-ops/scripts/dbv-lint.py --changed` (solo lo que tocas; tu código anterior no se reprocha). Desde ahora los requisitos NUEVOS de SPECIFICATIONS.md llevan un ID (`REQ-01`…) que el código y los tests citan con `@spec REQ-01`; tus requisitos actuales siguen valiendo tal cual (si quieres asignarles IDs, pídemelo).
   [Si se creó scripts/release-notes.py] → Si tu repositorio está en GitHub, la próxima vez que ejecutes `/ship` te preguntaré (una sola vez) si quieres que cada versión tenga su Release con las notas del CHANGELOG, de forma automática o manual. No he instalado ningún workflow.
   [Si se creó scripts/pg-guide.py] → Los comandos de fase llevan ahora el contexto de su fase (grafo de fases, docs/PROCEDURAL_GRAPHS.md). La IA registrará los enfoques descartados en una sección «🚫 Rejection Memory» de memory.md la primera vez que tenga algo que anotar; tu memory.md actual no se ha tocado.
-  [Si se actualizó a v3.3.0] → Sigues en el nivel **Mínimo** (las 6 fases, `task.md` y `memory.md`, sin activar nada extra por tu cuenta). Si quieres subir de nivel, dímelo ahora: **Recomendado** añade *pre-commit*/CI con `dbv-lint`, `doc-audit`, `dep-audit` y `agent-audit` (solo requiere Python 3.8+, y si no lo tienes te ayudo a instalarlo); **Avanzado** activa además `guard.py`, revisión independiente (`Revisión independiente: contexto-limpio`) o sesiones paralelas (`orchestrate.py`).
-  → Continúa con tu proyecto normalmente. El framework ya está al día.
+  → El framework ya está al día.
 ```
+
+3. **Pregunta el nivel de comprobaciones (obligatorio; no lo omitas ni lo des por respondido).** Si `project.config.md` no tiene el campo `Nivel de comprobaciones`, termina tu mensaje con esta pregunta, fuera del resumen, y **espera la respuesta**. Hazla también si el framework llegó por `git subtree` u otra vía:
+
+   > **¿Qué nivel de comprobaciones quieres en este proyecto?**
+   > 1. **Mínimo:** como hasta ahora. Las 6 fases, `task.md` y `memory.md`.
+   > 2. **Recomendado:** añade comprobaciones automáticas en cada commit y en la CI (`dbv-lint`, `doc-audit`, `dep-audit` y `agent-audit`). Solo necesita Python 3.8+.
+   > 3. **Avanzado:** además, las piezas que elijas entre guardarraíl en vivo (`guard.py`), revisión independiente y sesiones paralelas (`orchestrate.py`).
+
+   - No instales nada de los niveles 2 y 3 antes de que responda. No elijas tú el nivel, aunque uno te parezca mejor.
+   - Con la respuesta, añade `- **Nivel de comprobaciones:** Mínimo | Recomendado | Avanzado` a `project.config.md` y, si no es Mínimo, configúralo según `docs/GUARDRAILS.md`. Si una comprobación falla al activarla, enseña el fallo y pregunta antes de cambiar ficheros del proyecto para arreglarlo.
+   - Si el campo ya existe, respeta ese nivel y no vuelvas a preguntar.
 </closing_phase>
 
 ---

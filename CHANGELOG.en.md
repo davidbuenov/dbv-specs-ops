@@ -1,7 +1,7 @@
 # Changelog — dbv-specs-ops (English)
 
 English release notes for this framework. They are the first half of each GitHub Release
-(`scripts/release-notes.py` puts them above the Spanish text). Versions 3.3.0, 3.2.0, 3.1.0 and 3.0.0 are
+(`scripts/release-notes.py` puts them above the Spanish text). Versions 3.3.1, 3.3.0, 3.2.0, 3.1.0 and 3.0.0 are
 translated in full; earlier ones are condensed. The detailed reference, in Spanish, is
 [CHANGELOG.md](./CHANGELOG.md).
 
@@ -11,6 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ---
 
 ## [Unreleased]
+
+---
+
+## [3.3.1] — 2026-12-12
+
+Fixes after the first real upgrades to 3.3.0. **Backward compatible.**
+
+### Fixed
+- **The upgrade skipped the question about the level of checks** (minimum, recommended or advanced): it was just one more line in the closing summary. It is now a step of its own in `docs/UPGRADE_PROMPT.md`; the AI waits for the answer and records it in `project.config.md` (`Nivel de comprobaciones`).
+- **`doc-audit.py` failed in projects at the Recommended level** because of broken links in framework files. Those links now only warn; the project's own are still an error.
+
+### Changed
+- `docs/UPGRADE_PROMPT.md` explains how to upgrade projects that bring the framework in with `git subtree`.
+- `docs/BENCHMARKS.md` adds Claude Sonnet and Haiku results, comparing v3.0.0, v3.2.0 and v3.3.0.
 
 ---
 

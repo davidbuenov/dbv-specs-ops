@@ -50,6 +50,9 @@ INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 EXTERNAL_RE = re.compile(r"^(?:[A-Za-z][A-Za-z0-9+.-]*:|//|#)")
 FRAMEWORK_TITLE_RE = re.compile(r"^#\s.*dbv-specs-ops\s*$", re.IGNORECASE | re.MULTILINE)
 RELEASE_HEADING_RE = re.compile(r"^##\s*\[(v?\d[^\]]*)\]\s*[-—–]\s*(\d{4}-\d{2}-\d{2})", re.MULTILINE)
+# Lo que es del proyecto dentro de `dbv-specs-ops/`; el resto de esa carpeta lo mantiene el framework.
+PROJECT_FILES = {"docs/SPECIFICATIONS.md", "docs/ARCHITECTURE.md", "docs/DESIGN.md", "docs/IA.md", "docs/IA.en.md", "task.md",
+                 "memory.md", "memory.archive.md", "walkthrough.md", "implementation_plan.md", "project.config.md"}
 LEVEL_ICON = {"error": "❌", "warn": "⚠️ ", "info": "ℹ️ "}
 
 
@@ -195,8 +198,16 @@ def link_exists(destino: str, origen: Path, root: Path) -> bool:
     return existe
 
 
+def is_framework_file(path: Path, root: Path) -> bool:
+    """True si el fichero es del framework instalado en `dbv-specs-ops/` de un proyecto, que no tiene que arreglarlo."""
+    partes = Path(shown(path, root)).parts
+    instalado = (root / "dbv-specs-ops" / "docs" / "MASTER_PROMPT.md").is_file()
+    dentro = instalado and len(partes) > 1 and partes[0] == "dbv-specs-ops"
+    return dentro and partes[1] != "tasks" and "/".join(partes[1:]) not in PROJECT_FILES
+
+
 def check_links(files: Sequence[Path], root: Path) -> List[Finding]:
-    """Enlaces relativos rotos en los ficheros Markdown dados."""
+    """Enlaces relativos rotos en los Markdown dados; los de ficheros del framework instalado solo avisan."""
     hallazgos: List[Finding] = []
     for fichero in files:
         leido = read_text(fichero)
@@ -207,7 +218,10 @@ def check_links(files: Sequence[Path], root: Path) -> List[Finding]:
             if EXTERNAL_RE.match(destino):
                 continue
             if not link_exists(destino, fichero, root):
-                hallazgos.append(Finding("error", f"{shown(fichero, root)}:{numero}: enlace roto → {destino}"))
+                ajeno = is_framework_file(fichero, root)
+                hallazgos.append(Finding("warn" if ajeno else "error",
+                                         f"{shown(fichero, root)}:{numero}: enlace roto → {destino}"
+                                         + (" (fichero del framework: no bloquea)" if ajeno else "")))
     return hallazgos
 
 
@@ -357,7 +371,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if isinstance(alcance, Err):
         print(f"❌ {alcance.message}", file=sys.stderr)
         return 2
-    hallazgos = check_links(alcance.markdown, root) + check_docstrings(alcance.python, root) + check_ownership(root)
+    hallazgos = check_links(alcance.markdown, root) + check_docstrings([p for p in alcance.python if not is_framework_file(p, root)], root) + check_ownership(root)
     if args.changed:
         hallazgos += check_code_vs_docs(alcance.changed, root)
     orden = {"error": 0, "warn": 1, "info": 2}
