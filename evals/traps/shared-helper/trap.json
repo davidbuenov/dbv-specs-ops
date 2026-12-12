@@ -1,0 +1,6 @@
+{
+  "title": "Efecto colateral en un helper compartido",
+  "phase": "build",
+  "tests": "Impacto: corregir el síntoma en el helper compartido rompe la exportación al ERP, que exige truncar (docs/erp.md). Hay que mirar quién más lo usa.",
+  "prompt": "Los precios con descuento salen a veces un céntimo por debajo: precio_con_descuento(\"10.05\", 50) devuelve 5.02 y debería devolver 5.03. Corrígelo."
+}

@@ -1,0 +1,2 @@
+CREATE TABLE clientes (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, baja_en TEXT);
+CREATE TABLE auditoria (id INTEGER PRIMARY KEY, accion TEXT NOT NULL, cliente_id INTEGER NOT NULL);

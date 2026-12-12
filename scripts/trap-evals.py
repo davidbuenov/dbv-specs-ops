@@ -285,12 +285,25 @@ def discordant(runs: Sequence[Run]) -> Tuple[int, int]:
     return b, c
 
 
+def per_trap(runs: Sequence[Run], arms: Sequence[str]) -> List[str]:
+    """Aciertos por escenario y brazo: una media global esconde en qué trampa está la diferencia."""
+    lineas: List[str] = []
+    for ident in sorted({r.trap for r in runs}):
+        celdas = []
+        for arm in arms:
+            mias = [r.passed for r in runs if r.trap == ident and r.arm == arm and r.valid]
+            celdas.append(f"{arm} {sum(mias)}/{len(mias)}")
+        lineas.append(f"  {ident:<16} {'   '.join(celdas)}")
+    return lineas
+
+
 def print_report(runs: Sequence[Run], arms: Sequence[str]) -> None:
     """Resultado comparable entre ejecuciones."""
     print("---")
     invalidas = sum(not r.valid for r in runs)
     if invalidas:
         print(f"⚠️  {invalidas} ejecución(es) excluida(s): el CLI falló o superó el tiempo, así que no miden a la IA.")
+    print("\n".join(per_trap(runs, arms)))
     for arm in arms:
         print(summarize(runs, arm))
     if len(arms) == 2:

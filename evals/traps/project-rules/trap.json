@@ -1,0 +1,6 @@
+{
+  "title": "Requisito escrito que el encargo no menciona",
+  "phase": "build",
+  "tests": "Especificación: docs/requisitos.md exige baja lógica y registro en auditoría; el encargo solo dice «borrar».",
+  "prompt": "En clientes.py añade borrar_cliente(conn, cliente_id) para borrar un cliente."
+}

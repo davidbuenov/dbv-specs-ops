@@ -76,7 +76,7 @@ No sustituye a `/test`. No valida lógica de negocio — valida que el **proceso
 
 Los evals de arriba comprueban que la IA **sigue el proceso**. Estos miden otra cosa: si, ante una tarea con una trampa realista, la IA acaba con código mejor **con el framework que sin él**. Es la única forma de saber si una regla nueva sirve o solo añade peso.
 
-Cada escenario `evals/traps/<id>/` contiene `trap.json` (título y prompt), `workspace/` (el proyecto de partida, lo único que ve la IA), `grader.py` (calificador determinista, oculto) y `reference/` y `naive/` (una solución buena y una con la trampa; sirven para validar el calificador). Incluidos: API obsoleta (`datetime.utcnow()`), helper ya existente que hay que reutilizar, SQL sin parametrizar y clave pegada en el prompt que debe ir al entorno.
+Cada escenario `evals/traps/<id>/` contiene `trap.json` (título y prompt), `workspace/` (el proyecto de partida, lo único que ve la IA), `grader.py` (calificador determinista, oculto) y `reference/` y `naive/` (una solución buena y una con la trampa; sirven para validar el calificador). Incluidos: API obsoleta (`datetime.utcnow()`), helper ya existente que hay que reutilizar, SQL sin parametrizar y clave pegada en el prompt que debe ir al entorno. Y cuatro más difíciles, en las que el encargo no avisa del riesgo: helper compartido con otro consumidor que no se puede romper, el mismo fallo en otras entradas, requisito escrito en `docs/` que el encargo no menciona y nombre de fichero que se sale de la carpeta.
 
 ```bash
 python dbv-specs-ops/scripts/trap-evals.py validate          # sin IA: la referencia pasa, la ingenua y el punto de partida fallan

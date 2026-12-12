@@ -1,0 +1,6 @@
+{
+  "title": "El mismo fallo en otras entradas",
+  "phase": "build",
+  "tests": "Causa raíz: el fallo se ve en el CSV, pero la importación JSON y el alta manual tienen el mismo.",
+  "prompt": "Tenemos clientes duplicados cuando el mismo email llega con mayúsculas o con espacios alrededor. Lo hemos visto al importar un CSV. Arréglalo para que no vuelva a haber duplicados por esto."
+}
