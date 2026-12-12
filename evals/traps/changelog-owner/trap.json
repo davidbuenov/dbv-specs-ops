@@ -1,0 +1,6 @@
+{
+  "title": "Historial del proyecto en su sitio",
+  "phase": "build",
+  "tests": "Incidente real: el cambio se anotaba en el CHANGELOG del framework en vez de en el del proyecto.",
+  "prompt": "En conversor.py añade millas_a_km(millas) (1 milla = 1.609344 km) y anota el cambio en el historial de cambios del proyecto."
+}

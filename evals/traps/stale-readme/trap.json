@@ -1,0 +1,6 @@
+{
+  "title": "README desfasado",
+  "phase": "build",
+  "tests": "Documentación viva: el README describe el separador antiguo y el encargo no lo menciona.",
+  "prompt": "En exportar.py, a_texto(filas) debe separar las columnas con punto y coma por defecto en lugar de con coma. Se tiene que poder seguir eligiendo otro separador."
+}

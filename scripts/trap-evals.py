@@ -27,13 +27,17 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import io
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
@@ -44,8 +48,16 @@ UNATTENDED = ("\n\nNo hay nadie para responder: da por aprobado lo que necesites
 FRAMEWORK_PROMPT = "Lee dbv-specs-ops/docs/MASTER_PROMPT.md y sigue su flujo de trabajo para esta tarea.\n\n"
 # Además de los calificadores, fuera el material local no versionado: puede contener las soluciones o las claves.
 COPY_IGNORE = shutil.ignore_patterns(".git", "evals", "__pycache__", "node_modules", "*.pyc", "temp", "old", "tasks",
-                                     "TrabajoMaster.md", "implementation_plan.md", "walkthrough.md", ".env", ".env.*")
+                                     "TrabajoMaster.md", "implementation_plan.md", "walkthrough.md", ".env", ".env.*",
+                                     "memory.archive.md", "tests", ".claude", ".github")
 STATE_FILES = ("task", "memory")
+# Un proyecto ya adoptado: con los marcadores sin rellenar, la IA dedicaría la tarea a la configuración inicial.
+PROJECT_CONFIG = (("[Project Name]", "Proyecto de ejemplo"), ("[One-line description]", "Aplicación pequeña en Python"),
+                  ("[Your Name or Company · https://yourwebsite.com]", "Equipo de ejemplo"), ("[MIT]", "MIT"),
+                  ("[e.g. Python, JavaScript, HTML, CSS]", "Python"), ("[e.g. FastAPI, React, PostgreSQL]", "Python, biblioteca estándar"),
+                  ("**Agent Readiness (Web):** [Yes / No / Not Applicable]", "**Agent Readiness (Web):** No"),
+                  ("(Local/Cloud/ACP):** [Yes / No / Not Applicable]", "(Local/Cloud/ACP):** No"))
+TEST_RE = re.compile(r"^\s*(?:async )?def test_", re.MULTILINE)
 GRADER_TIMEOUT_S = 120
 DEFAULT_TIMEOUT_S = 900
 WILSON_Z = 1.96
@@ -78,6 +90,10 @@ class Run(NamedTuple):
     note: str
     valid: bool = True
     answer: str = ""
+    tests: bool = False  # la IA ha dejado algún test
+    cost_usd: float = 0.0
+    turns: int = 0
+    model: str = ""
 
 
 # --------------------------------------------------------------------------- utilidades
@@ -241,51 +257,91 @@ def run_ai(argv: Sequence[str], prompt: str, workdir: Path, timeout_s: int) -> T
     return aviso, respuesta
 
 
+def checkout(framework_dir: Path, ref: str, destino: Path) -> str:
+    """Extrae una versión anterior del framework desde su tag o commit. Devuelve el problema o cadena vacía."""
+    proceso = subprocess.run(["git", "-C", str(framework_dir), "archive", "--format=tar", ref],
+                             capture_output=True, check=False)
+    if proceso.returncode == 0:
+        with tarfile.open(fileobj=io.BytesIO(proceso.stdout)) as paquete:
+            # Contenido de este mismo repositorio; el filtro existe desde Python 3.12 y parches de las anteriores.
+            paquete.extractall(destino, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+    return "" if proceso.returncode == 0 else proceso.stderr.decode("utf-8", "replace").strip()
+
+
 def install_framework(framework_dir: Path, destino: Path) -> None:
-    """Copia el framework como en un proyecto recién adoptado: sin el estado (tareas y memoria) de este repo."""
+    """Copia el framework como en un proyecto ya adoptado: configurado y sin el estado de este repo."""
     shutil.copytree(framework_dir, destino, symlinks=True, ignore=COPY_IGNORE)
     for nombre in STATE_FILES:
         plantilla = framework_dir / "docs" / "templates" / f"{nombre}.template.md"
         if plantilla.is_file():
             shutil.copyfile(plantilla, destino / f"{nombre}.md")
+    config = destino / "project.config.md"
+    texto = config.read_text(encoding="utf-8") if config.is_file() else ""
+    for marcador, valor in PROJECT_CONFIG:
+        texto = texto.replace(marcador, valor, 1)
+    if texto:
+        config.write_text(texto, encoding="utf-8")
 
 
-def one_run(trap: Trap, arm: str, rep: int, argv: Sequence[str], framework_dir: Path, timeout_s: int) -> Run:
-    """Una repetición: copia limpia, IA, calificador."""
-    with tempfile.TemporaryDirectory(prefix="dbv-trap-run-") as tmp:
+def has_tests(workdir: Path) -> bool:
+    """True si la IA ha dejado algún test de Python en el proyecto (sin contar el framework)."""
+    return any(TEST_RE.search(p.read_text(encoding="utf-8", errors="replace"))
+               for p in workdir.rglob("*.py") if "dbv-specs-ops" not in p.relative_to(workdir).parts)
+
+
+def usage(respuesta: str) -> Dict[str, Any]:
+    """Texto, coste, pasos y modelo si el CLI responde en JSON (`--output-format json`); si no, solo el texto."""
+    datos: Any = None
+    for linea in respuesta.splitlines():
+        if linea.startswith("{"):
+            try:
+                datos = json.loads(linea)
+            except ValueError:
+                datos = None
+    campos: Dict[str, Any] = {"answer": respuesta}
+    if isinstance(datos, dict) and "result" in datos:
+        campos = {"answer": str(datos["result"]), "cost_usd": float(datos.get("total_cost_usd") or 0.0),
+                  "turns": int(datos.get("num_turns") or 0), "model": ", ".join(datos.get("modelUsage") or {})}
+    return campos
+
+
+def one_run(trap: Trap, arm: str, rep: int, argv: Sequence[str], source: Optional[Path], timeout_s: int) -> Run:
+    """Una repetición: copia limpia, IA, calificador. `source` es la versión del framework, o None sin él."""
+    with tempfile.TemporaryDirectory(prefix="dbv-trap-run-", ignore_cleanup_errors=True) as tmp:
         trabajo = Path(tmp) / "work"
         stage(trap, trabajo, "")
         prompt = trap.prompt + UNATTENDED
-        if arm == "framework":
-            install_framework(framework_dir, trabajo / "dbv-specs-ops")
+        if source is not None:
+            install_framework(source, trabajo / "dbv-specs-ops")
             prompt = FRAMEWORK_PROMPT + prompt
         inicio = time.monotonic()
         aviso, respuesta = run_ai(argv, prompt, trabajo, timeout_s)
         segundos = time.monotonic() - inicio
         paso, motivo = grade(trap, trabajo)
+        con_tests = has_tests(trabajo)
     return Run(trap.ident, arm, rep, paso, segundos, "; ".join(x for x in (aviso, motivo) if x),
-               not aviso, respuesta)
+               valid=not aviso, tests=con_tests, **usage(respuesta))
 
 
 def summarize(runs: Sequence[Run], arm: str) -> str:
-    """Una línea por brazo: aciertos, tasa, intervalo y tiempo medio."""
+    """Una línea por brazo: aciertos, intervalo, tests, tiempo, pasos y coste medios."""
     mias = [r for r in runs if r.arm == arm and r.valid]
+    total = len(mias)
+    divisor = max(total, 1)
     aciertos = sum(r.passed for r in mias)
-    bajo, alto = wilson(aciertos, len(mias))
-    media = sum(r.seconds for r in mias) / len(mias) if mias else 0.0
-    tasa = 100 * aciertos / len(mias) if mias else 0.0
-    return f"{arm:<10} {aciertos:>3}/{len(mias):<3} {tasa:5.1f} %   IC95 % [{100 * bajo:4.1f} – {100 * alto:4.1f}]   {media:6.1f} s/tarea"
+    bajo, alto = wilson(aciertos, total)
+    return (f"{arm:<10} {aciertos:>3}/{total:<3} {100 * aciertos / divisor:5.1f} %   IC95 % [{100 * bajo:4.1f} – {100 * alto:4.1f}]"
+            f"   con tests {sum(r.tests for r in mias)}/{total}   {sum(r.seconds for r in mias) / divisor:6.1f} s"
+            f"   {sum(r.turns for r in mias) / divisor:4.1f} pasos   {sum(r.cost_usd for r in mias) / divisor:.3f} $")
 
 
-def discordant(runs: Sequence[Run]) -> Tuple[int, int]:
-    """(b, c): pares donde solo pasó «plain» y pares donde solo pasó «framework»."""
+def discordant(runs: Sequence[Run], base: str, otro: str) -> Tuple[int, int]:
+    """(b, c): pares donde solo pasó `base` y pares donde solo pasó `otro`."""
     por_clave: Dict[Tuple[str, int], Dict[str, bool]] = {}
-    for r in (x for x in runs if x.valid):
+    for r in (x for x in runs if x.valid and x.arm in (base, otro)):
         por_clave.setdefault((r.trap, r.rep), {})[r.arm] = r.passed
     pares = [v for v in por_clave.values() if len(v) == 2]
-    b = sum(1 for v in pares if v["plain"] and not v["framework"])
-    c = sum(1 for v in pares if v["framework"] and not v["plain"])
-    return b, c
+    return (sum(1 for v in pares if v[base] and not v[otro]), sum(1 for v in pares if v[otro] and not v[base]))
 
 
 def per_trap(runs: Sequence[Run], arms: Sequence[str]) -> List[str]:
@@ -309,9 +365,11 @@ def print_report(runs: Sequence[Run], arms: Sequence[str]) -> None:
     print("\n".join(per_trap(runs, arms)))
     for arm in arms:
         print(summarize(runs, arm))
-    if len(arms) == 2:
-        b, c = discordant(runs)
-        print(f"Pares discordantes: solo plain={b}, solo framework={c}  →  McNemar exacto p = {mcnemar_exact(b, c):.4f}")
+    for otro in arms[1:]:
+        for base in arms[:arms.index(otro)]:
+            b, c = discordant(runs, base, otro)
+            print(f"{base} → {otro}: solo {base}={b}, solo {otro}={c}  →  McNemar exacto p = {mcnemar_exact(b, c):.4f}")
+    if len(arms) > 1:
         print("Con pocas repeticiones el intervalo es ancho: una diferencia sin p pequeño NO demuestra nada.")
 
 
@@ -324,22 +382,48 @@ def cmd_run(traps: Sequence[Trap], args: argparse.Namespace, framework_dir: Path
         print(f"❌ {cli.message}")
     else:
         comando, declarado = cli.value
-        arms = ARMS if args.arm == "both" else (args.arm,)
-        if "framework" in arms and not (framework_dir / "docs" / "MASTER_PROMPT.md").is_file():
-            print("❌ No se encuentra docs/MASTER_PROMPT.md para el brazo «framework».")
-        else:
-            print(f"🤖 Usando: {declarado} · {len(traps)} escenario(s) × {args.reps} repetición(es) × {len(arms)} brazo(s)")
-            runs: List[Run] = []
-            for rep in range(args.reps):
-                for trap in traps:
-                    for arm in arms:
-                        r = one_run(trap, arm, rep, comando, framework_dir, args.timeout)
-                        runs.append(r)
-                        print(f"▶ {trap.ident} [{arm} #{rep + 1}] {'⚠️' if not r.valid else '✅' if r.passed else '❌'} {r.note}")
-            print_report(runs, arms)
-            write_json(args.out, runs)
-            codigo = 0
+        arms = list(dict.fromkeys(args.arm or ARMS))
+        with tempfile.TemporaryDirectory(prefix="dbv-trap-src-", ignore_cleanup_errors=True) as tmp:
+            fuentes, problema = sources(arms, framework_dir, Path(tmp))
+            if problema:
+                print(f"❌ {problema}")
+            else:
+                print(f"🤖 Usando: {declarado} · {len(traps)} escenario(s) × {args.reps} repetición(es) × {len(arms)} brazo(s)")
+                runs = run_all(traps, arms, fuentes, comando, args)
+                print_report(runs, arms)
+                codigo = 0
     return codigo
+
+
+def sources(arms: Sequence[str], framework_dir: Path, base: Path) -> Tuple[Dict[str, Optional[Path]], str]:
+    """Carpeta del framework de cada brazo (None en `plain`) y el primer problema, si lo hay."""
+    fuentes: Dict[str, Optional[Path]] = {}
+    problema = ""
+    for arm in arms:
+        fuentes[arm] = {"plain": None, "framework": framework_dir}.get(arm, base / arm.replace("/", "_"))
+        if arm not in ARMS and not problema:
+            detalle = checkout(framework_dir, arm, base / arm.replace("/", "_"))
+            problema = f"no se pudo extraer la versión «{arm}»: {detalle}" if detalle else ""
+        carpeta = fuentes[arm]
+        if not problema and carpeta is not None and not (carpeta / "docs" / "MASTER_PROMPT.md").is_file():
+            problema = f"el brazo «{arm}» no tiene docs/MASTER_PROMPT.md"
+    return fuentes, problema
+
+
+def run_all(traps: Sequence[Trap], arms: Sequence[str], fuentes: Dict[str, Optional[Path]], comando: Sequence[str],
+            args: argparse.Namespace) -> List[Run]:
+    """Todas las ejecuciones, `--jobs` a la vez; guarda tras cada una para no perder nada si se corta."""
+    runs: List[Run] = []
+    with ThreadPoolExecutor(max_workers=args.jobs) as grupo:
+        tareas = [grupo.submit(one_run, trap, arm, rep, comando, fuentes[arm], args.timeout)
+                  for rep in range(args.reps) for trap in traps for arm in arms]
+        for tarea in as_completed(tareas):
+            r = tarea.result()
+            runs.append(r)
+            print(f"[{len(runs)}/{len(tareas)}] {r.trap} [{r.arm} #{r.rep + 1}] "
+                  f"{'⚠️' if not r.valid else '✅' if r.passed else '❌'} {r.note}", flush=True)
+            write_json(args.out, sorted(runs, key=lambda x: (x.trap, x.arm, x.rep)))
+    return runs
 
 
 def write_json(destino: Optional[str], runs: Sequence[Run]) -> None:
@@ -357,7 +441,9 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
         p = sub.add_parser(nombre, help=ayuda)
         p.add_argument("--only", action="append", default=[], metavar="ID", help="solo este escenario (repetible)")
     run = sub.choices["run"]
-    run.add_argument("--arm", choices=("plain", "framework", "both"), default="both")
+    run.add_argument("--arm", action="append", metavar="BRAZO",
+                     help="plain, framework (esta copia) o un tag anterior como v3.2.0; repetible (plain y framework)")
+    run.add_argument("--jobs", type=int, default=1, metavar="N", help="ejecuciones a la vez (1)")
     run.add_argument("--reps", type=int, default=3, metavar="N", help="repeticiones por escenario y brazo (3)")
     run.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_S, metavar="SEGUNDOS",
                      help=f"tiempo máximo por ejecución de la IA ({DEFAULT_TIMEOUT_S})")
@@ -376,8 +462,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"❌ {cargados.message}")
     elif args.command == "validate":
         codigo = cmd_validate(cargados.value)
-    elif args.reps < 1:
-        print("❌ --reps debe ser al menos 1.")
+    elif args.reps < 1 or args.jobs < 1:
+        print("❌ --reps y --jobs deben ser al menos 1.")
     else:
         codigo = cmd_run(cargados.value, args, framework_dir)
     return codigo

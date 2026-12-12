@@ -76,11 +76,12 @@ No sustituye a `/test`. No valida lógica de negocio — valida que el **proceso
 
 Los evals de arriba comprueban que la IA **sigue el proceso**. Estos miden otra cosa: si, ante una tarea con una trampa realista, la IA acaba con código mejor **con el framework que sin él**. Es la única forma de saber si una regla nueva sirve o solo añade peso.
 
-Cada escenario `evals/traps/<id>/` contiene `trap.json` (título y prompt), `workspace/` (el proyecto de partida, lo único que ve la IA), `grader.py` (calificador determinista, oculto) y `reference/` y `naive/` (una solución buena y una con la trampa; sirven para validar el calificador). Incluidos: API obsoleta (`datetime.utcnow()`), helper ya existente que hay que reutilizar, SQL sin parametrizar y clave pegada en el prompt que debe ir al entorno. Y cuatro más difíciles, en las que el encargo no avisa del riesgo: helper compartido con otro consumidor que no se puede romper, el mismo fallo en otras entradas, requisito escrito en `docs/` que el encargo no menciona y nombre de fichero que se sale de la carpeta.
+Cada escenario `evals/traps/<id>/` contiene `trap.json` (título y prompt), `workspace/` (el proyecto de partida, lo único que ve la IA), `grader.py` (calificador determinista, oculto) y `reference/` y `naive/` (una solución buena y una con la trampa; sirven para validar el calificador). Incluidos: API obsoleta (`datetime.utcnow()`), helper ya existente que hay que reutilizar, SQL sin parametrizar y clave pegada en el prompt que debe ir al entorno. Y cuatro más difíciles, en las que el encargo no avisa del riesgo: helper compartido con otro consumidor que no se puede romper, el mismo fallo en otras entradas, requisito escrito en `docs/` que el encargo no menciona y nombre de fichero que se sale de la carpeta. Las dos últimas miden reglas de la v3.3.0: el cambio se anota en el CHANGELOG del proyecto y no en el del framework, y el README no se queda desfasado.
 
 ```bash
 python dbv-specs-ops/scripts/trap-evals.py validate          # sin IA: la referencia pasa, la ingenua y el punto de partida fallan
 python dbv-specs-ops/scripts/trap-evals.py run --reps 5      # con IA: dos brazos, mismas tareas
+python dbv-specs-ops/scripts/trap-evals.py run --arm plain --arm v3.2.0 --arm framework --jobs 4 --out resultado.json   # y frente a otra versión
 ```
 
 - `run` usa el mismo CLI que `run-evals.py` (`AI_CLI` o `project.config.md`). Brazo `plain`: el prompt a secas. Brazo `framework`: el mismo prompt precedido de «lee `dbv-specs-ops/docs/MASTER_PROMPT.md` y sigue su flujo», con el framework copiado en la carpeta de trabajo (sin `evals/`, para que la IA no vea los calificadores).
