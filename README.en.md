@@ -141,7 +141,7 @@ You do not need all of it. Start at the minimum level and move up only when the 
 
 Other SDD frameworks such as [Spec Kit](https://github.com/github/spec-kit), [BMAD](https://github.com/bmad-code-org/BMAD-METHOD) or [Kiro](https://kiro.dev/) cover the specify → plan → implement flow very well. **dbv-specs-ops** shares that flow and adds the rest of the engineering and product delivery lifecycle, backed by deterministic checks:
 
-| Capability | **dbv-specs-ops (v3.1)** | [**GitHub Spec Kit**](https://github.com/github/spec-kit) | [**BMAD Method**](https://github.com/bmad-code-org/BMAD-METHOD) | [**Kiro (AWS)**](https://kiro.dev/) |
+| Capability | **dbv-specs-ops (v3.3.0)** | [**GitHub Spec Kit**](https://github.com/github/spec-kit) | [**BMAD Method**](https://github.com/bmad-code-org/BMAD-METHOD) | [**Kiro (AWS)**](https://kiro.dev/) |
 | :--- | :---: | :---: | :---: | :---: |
 | **Specify and plan before coding** | ✅ | ✅ | ✅ | ✅ |
 | **Specs as project files** | ✅ | ✅ | ✅ | ✅ |
@@ -149,14 +149,14 @@ Other SDD frameworks such as [Spec Kit](https://github.com/github/spec-kit), [BM
 | **One-sentence start (no CLI to install)** | ✅ | ❌ | ❌ | ⚠️ Web version |
 | **Automatic author headers in code** | ✅ | ❌ | ❌ | ❌ |
 | **Requirement → code and tests traceability (`@spec`)** | ✅ | ⚠️ | ⚠️ | ⚠️ |
-| **Own deterministic linter (0 deps)** | ✅ | ❌ | ❌ | ❌ |
+| **Own deterministic linter & gates (0 deps)** | ✅ | ❌ | ❌ | ❌ |
 | **Sites ready for GEO and Agents (`llms.txt`, MCP)** | ✅ | ➖ | ➖ | ➖ |
 | **Desktop apps (Win/Mac/Linux) + MS Store / Brew** | ✅ | ➖ | ➖ | ➖ |
 | **AI-Native architecture (Local, Cloud, ACP/MCP)** | ✅ | ➖ | ➖ | ➖ |
 | **Auto-generated cross-platform `start` / `stop` scripts** | ✅ | ➖ | ➖ | ➖ |
 | **Git, Changelog and `/ship` management** | ✅ | ⚠️ Partial | ⚠️ Partial | ⚠️ Partial |
 | **Adversarial review of plans and code** | ✅ | ⚠️ Quality gates | ⚠️ Adversarial lenses | ⚠️ Upfront analysis |
-| **Phase gates injected into each command (phase graph)** | ✅ | ⚠️ Optional quality gates | ⚠️ Gates inside some skills | ⚠️ Approval between phases |
+| **Phase gates (graph → commands and skills)** | ✅ | ⚠️ Optional quality gates | ⚠️ Gates inside some skills | ⚠️ Approval between phases |
 | **Memory of discarded approaches** | ✅ | ❌ | ⚠️ Observed pitfalls | ❌ |
 | **Community and maturity (GitHub ⭐, 2026-10-15)** | ❌ 29 ⭐ | ✅ 141 k ⭐ | ✅ 54 k ⭐ | ➖ AWS product |
 | **Ecosystem and extensibility** | ⚠️ | ✅ | ✅ | ✅ |
@@ -164,7 +164,7 @@ Other SDD frameworks such as [Spec Kit](https://github.com/github/spec-kit), [BM
 
 ✅ Yes · ⚠️ Partial or a different approach · ❌ Not stated in its official documentation · ➖ Out of scope. Checked against the official sites of [Spec Kit](https://github.com/github/spec-kit), [BMAD](https://github.com/bmad-code-org/BMAD-METHOD) and [Kiro](https://kiro.dev/) on 2026-10-15 (the phase-graph and discarded-approaches rows, on 2026-10-16). And yes: by stars, **dbv-specs-ops is the last of the three open-source projects**. The full comparison also spells out its limitations.
 
-👉 **[See the full, detailed technical comparison in `docs/COMPARISON.en.md`](docs/COMPARISON.en.md)**
+👉 **[See the full, detailed technical comparison in `docs/COMPARISON.en.md`](docs/COMPARISON.en.md)** · **[Measured results in `docs/BENCHMARKS.md` (ES)](docs/BENCHMARKS.md)**
 
 ---
 

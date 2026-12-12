@@ -141,7 +141,7 @@ No hace falta usarlo todo. Empieza por el nivel mínimo y sube solo cuando el pr
 
 Otros frameworks SDD como [Spec Kit](https://github.com/github/spec-kit), [BMAD](https://github.com/bmad-code-org/BMAD-METHOD) o [Kiro](https://kiro.dev/) cubren muy bien el flujo especificar → planificar → implementar. **dbv-specs-ops** comparte ese flujo y añade el resto del ciclo de ingeniería y entrega de producto, con comprobaciones deterministas:
 
-| Capacidad | **dbv-specs-ops (v3.1)** | [**GitHub Spec Kit**](https://github.com/github/spec-kit) | [**BMAD Method**](https://github.com/bmad-code-org/BMAD-METHOD) | [**Kiro (AWS)**](https://kiro.dev/) |
+| Capacidad | **dbv-specs-ops (v3.3.0)** | [**GitHub Spec Kit**](https://github.com/github/spec-kit) | [**BMAD Method**](https://github.com/bmad-code-org/BMAD-METHOD) | [**Kiro (AWS)**](https://kiro.dev/) |
 | :--- | :---: | :---: | :---: | :---: |
 | **Especificar y planificar antes de codificar** | ✅ | ✅ | ✅ | ✅ |
 | **Specs como ficheros del proyecto** | ✅ | ✅ | ✅ | ✅ |
@@ -149,14 +149,14 @@ Otros frameworks SDD como [Spec Kit](https://github.com/github/spec-kit), [BMAD]
 | **Arranque en 1 frase (Sin instalar CLI)** | ✅ | ❌ | ❌ | ⚠️ Versión web |
 | **Cabeceras de autor automáticas en código** | ✅ | ❌ | ❌ | ❌ |
 | **Trazabilidad requisito → código y tests (`@spec`)** | ✅ | ⚠️ | ⚠️ | ⚠️ |
-| **Linter determinista propio (0 deps)** | ✅ | ❌ | ❌ | ❌ |
+| **Linter y puertas deterministas propias (0 deps)** | ✅ | ❌ | ❌ | ❌ |
 | **Webs listas para GEO y Agentes (`llms.txt`, MCP)** | ✅ | ➖ | ➖ | ➖ |
 | **Apps Desktop (Win/Mac/Linux) + MS Store / Brew** | ✅ | ➖ | ➖ | ➖ |
 | **Arquitectura AI-Native (Local, Cloud, ACP/MCP)** | ✅ | ➖ | ➖ | ➖ |
 | **Scripts `start` / `stop` multiplataforma autogenerados** | ✅ | ➖ | ➖ | ➖ |
 | **Gestión de Git, Changelog y `/ship`** | ✅ | ⚠️ Parcial | ⚠️ Parcial | ⚠️ Parcial |
 | **Revisión adversarial de planes y código** | ✅ | ⚠️ Puertas de calidad | ⚠️ Lentes adversariales | ⚠️ Análisis previo |
-| **Puertas entre fases inyectadas en cada comando (grafo de fases)** | ✅ | ⚠️ Puertas de calidad opcionales | ⚠️ Puertas dentro de algunas skills | ⚠️ Aprobación entre fases |
+| **Puertas entre fases (grafo → comandos y skills)** | ✅ | ⚠️ Puertas de calidad opcionales | ⚠️ Puertas dentro de algunas skills | ⚠️ Aprobación entre fases |
 | **Memoria de enfoques descartados** | ✅ | ❌ | ⚠️ Errores observados | ❌ |
 | **Comunidad y madurez (⭐ en GitHub, 15/10/2026)** | ❌ 29 ⭐ | ✅ 141 k ⭐ | ✅ 54 k ⭐ | ➖ Producto de AWS |
 | **Ecosistema y extensibilidad** | ⚠️ | ✅ | ✅ | ✅ |
@@ -164,7 +164,7 @@ Otros frameworks SDD como [Spec Kit](https://github.com/github/spec-kit), [BMAD]
 
 ✅ Sí · ⚠️ Parcial o con otro enfoque · ❌ No consta en su documentación oficial · ➖ Fuera de su alcance. Contrastado con las webs oficiales de [Spec Kit](https://github.com/github/spec-kit), [BMAD](https://github.com/bmad-code-org/BMAD-METHOD) y [Kiro](https://kiro.dev/) el 15/10/2026 (las dos filas del grafo de fases y de la memoria de descartes, el 16/10/2026). Y sí: en estrellas, **dbv-specs-ops es el último de los tres proyectos de código abierto**. La comparativa completa también explica sus limitaciones.
 
-👉 **[Ver la comparativa técnica completa y detallada en `docs/COMPARISON.md`](docs/COMPARISON.md)**
+👉 **[Ver la comparativa técnica completa y detallada en `docs/COMPARISON.md`](docs/COMPARISON.md)** · **[Resultados medidos en `docs/BENCHMARKS.md`](docs/BENCHMARKS.md)**
 
 ---
 
