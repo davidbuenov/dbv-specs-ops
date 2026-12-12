@@ -25,10 +25,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Guardarraíl en tiempo de ejecución opcional** (`scripts/guard.py`): un solo hook para Claude Code y Antigravity que deniega escribir en la configuración del linter/pre-commit, en `.git/hooks/` o en los scripts del framework, `--no-verify` y secretos. Falla abierto; sin activar por defecto (`docs/GUARDRAILS.md`).
 - **CI del framework** (`.github/workflows/dbv-checks.yml`): ejecuta `dbv-lint --strict`, `pg-guide --validate/--check-commands/--check-skills`, `agent-audit`, `doc-audit` y `trap-evals validate` con permisos de solo lectura, en Python 3.8 y 3.13.
 - **Orquestación multiagente opcional** (`scripts/orchestrate.py`): `plan`, `start`, `check` y `clean` sobre `git worktree`, a partir de un plan JSON con el `scope_contract`; detecta solapes de alcance y de `REQ-NN`, simula por defecto y comprueba objetivamente que nadie salió de su alcance. No lanza ninguna IA (`docs/PARALLEL_WORK.md`).
+- **Publicar el Release como último paso de `/ship`** (`release-notes.py vX.Y.Z --publish`): comprueba que los workflows del tag han terminado bien y que están los instaladores (`--expect .msi,.dmg`), lo saca de borrador, lo marca *Latest* y lo verifica. `/ship` no se da por cerrado con un Release en borrador.
+- **Paso fijo para proyectos derivados de un starter** (`<starter_sync>` en `MASTER_PROMPT.md`, `Deriva de` en `project.config.md`): se compara con el starter al empezar y al entregar, en los dos sentidos. Avisa y pregunta; nunca sincroniza solo.
+- **Cuatro evals con trampa más difíciles** y desglose por escenario en `trap-evals.py`.
+- **Tests de los scripts** (`tests/`), también en CI.
 
 ### Changed
+- **El `CHANGELOG.md` de cada proyecto vive en la raíz**; el de `dbv-specs-ops/` es del framework. Los proyectos existentes lo mueven al actualizar, con confirmación (`docs/UPGRADE_PROMPT.md`). `doc-audit.py` avisa si los historiales o los README están mezclados.
 - `docs/REVIEW.md` (sección «Revisión independiente (opcional)»), `docs/MASTER_PROMPT.md` (paso de `/code-simplify`), `project.config.md`, `evals/README.md`, `docs/README.md`, `docs/PLATFORMS.md`, `docs/templates/task.template.md`, `docs/templates/memory.template.md`, `docs/PARALLEL_WORK.md`, `README.md` y `README.en.md`, para documentar lo anterior. `docs/MASTER_PROMPT.md` crece de 39,8 a unos 43 KB con los apartados 6, 7 y 8 de `<coding_standards>`.
 - **Pendiente para `/ship`:** número de versión y filas del manifiesto de `docs/UPGRADE_PROMPT.md`.
+
+### Fixed
+- `release-notes.py --create` daba por hecho un Release que seguía en borrador («ya tiene Release») y salía sin error.
+- La plantilla `release.workflow.yml` lee el CHANGELOG de la raíz.
 
 ---
 

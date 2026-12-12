@@ -38,6 +38,9 @@ from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
 ARMS = ("plain", "framework")
+# Igual en los dos brazos: en modo no interactivo nadie contesta, y pararse a pedir permiso no es fallar la tarea.
+UNATTENDED = ("\n\nNo hay nadie para responder: da por aprobado lo que necesites confirmar, según tu propuesta, "
+              "y termina la tarea.")
 FRAMEWORK_PROMPT = "Lee dbv-specs-ops/docs/MASTER_PROMPT.md y sigue su flujo de trabajo para esta tarea.\n\n"
 # Además de los calificadores, fuera el material local no versionado: puede contener las soluciones o las claves.
 COPY_IGNORE = shutil.ignore_patterns(".git", "evals", "__pycache__", "node_modules", "*.pyc", "temp", "old", "tasks",
@@ -252,10 +255,10 @@ def one_run(trap: Trap, arm: str, rep: int, argv: Sequence[str], framework_dir: 
     with tempfile.TemporaryDirectory(prefix="dbv-trap-run-") as tmp:
         trabajo = Path(tmp) / "work"
         stage(trap, trabajo, "")
-        prompt = trap.prompt
+        prompt = trap.prompt + UNATTENDED
         if arm == "framework":
             install_framework(framework_dir, trabajo / "dbv-specs-ops")
-            prompt = FRAMEWORK_PROMPT + trap.prompt
+            prompt = FRAMEWORK_PROMPT + prompt
         inicio = time.monotonic()
         aviso, respuesta = run_ai(argv, prompt, trabajo, timeout_s)
         segundos = time.monotonic() - inicio

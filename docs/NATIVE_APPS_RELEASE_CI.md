@@ -20,7 +20,16 @@ actualizador) y otras se automatizan por CI, el patrón que funciona bien es:
   (`releaseDraft: true`) de GitHub Release para el tag correspondiente — si el borrador no existe, la
   acción de release lo crea; si ya existe, añade los artefactos nuevos sin tocar los existentes.
 - El mantenedor completa ese mismo borrador subiendo a mano los artefactos de la plataforma no automatizada,
-  y pulsa "Publish" cuando están todos.
+  y lo **publica** cuando están todos. Este paso es el que más se olvida: el CI termina en verde y el Release
+  sigue siendo invisible para los usuarios (y para el actualizador de la app). Por eso `/ship` no se cierra hasta
+  ejecutarlo:
+
+  ```bash
+  python dbv-specs-ops/scripts/release-notes.py vX.Y.Z --publish --expect .msi,.dmg,.AppImage
+  ```
+
+  No publica si un workflow del tag ha fallado o sigue en marcha, o si falta un instalador; después comprueba que
+  ha quedado como *Latest*. Con `--keep-notes` respeta las notas escritas a mano en el borrador.
 - Soportar también `workflow_dispatch` con un input `draft` (`true`/`false`) para poder re-lanzar el
   workflow **después** de que la Release ya esté publicada (p. ej. añadir macOS más tarde a una versión que
   ya salió solo con Windows+Linux) — la acción de release típica **falla** si le pides `draft: true` y solo

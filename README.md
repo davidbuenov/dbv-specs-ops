@@ -389,7 +389,7 @@ Listo. La IA detecta tu versión actual, calcula qué hay que actualizar y aplic
 | `dbv-specs-ops/docs/SPECIFICATIONS.md` | Tus requisitos del proyecto |
 | `dbv-specs-ops/docs/ARCHITECTURE.md` | Tus decisiones técnicas |
 | `dbv-specs-ops/task.md` y `dbv-specs-ops/memory.md` | Tu backlog, estado y decisiones del proyecto |
-| `dbv-specs-ops/CHANGELOG.md` | Tu historial de versiones |
+| `CHANGELOG.md` (raíz) | Tu historial de versiones (el de `dbv-specs-ops/` es el del framework) |
 | `README.md` | Tu documentación del proyecto |
 | Todo el código fuente | Tu aplicación |
 

@@ -205,10 +205,9 @@ stop.cmd
 ├── src/              # Application source code
 ├── tests/            # Unit and integration tests
 ├── docs/             # User-facing documentation of the project
-├── dbv-specs-ops/    # SDD files: specs, architecture, task.md, memory.md, CHANGELOG.md...
+├── dbv-specs-ops/    # SDD files: specs, architecture, task.md, memory.md...
 │   ├── docs/         #   SPECIFICATIONS.md, ARCHITECTURE.md, MASTER_PROMPT.md...
 │   ├── project.config.md  # Project identity and file header config
-│   └── CHANGELOG.md  #   Version history
 ├── start.cmd         # Windows startup script (servers / APIs only)
 ├── start.sh          # macOS/Linux startup script (servers / APIs only)
 ├── stop.cmd          # Windows stop script (servers / APIs only)
@@ -221,7 +220,7 @@ stop.cmd
 <a name="changelog"></a>
 ## 📋 Changelog
 
-See [CHANGELOG.md](./dbv-specs-ops/CHANGELOG.md) for the full version history.
+See [CHANGELOG.md](./CHANGELOG.md) for the full version history.
 
 ---
 

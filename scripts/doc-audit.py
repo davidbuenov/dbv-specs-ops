@@ -17,6 +17,8 @@ puede comprobar sin criterio; que lo escrito sea correcto lo revisa la IA en `/s
   2. Funciones y clases públicas de Python sin docstring (con `ast`; se omiten los tests).    → aviso
   3. Con `--changed`: cambios de código sin ningún cambio en documentación (CHANGELOG, README
      o `docs/`). Es una heurística: avisa, no decide.                                         → aviso
+  4. En un proyecto con el framework en `dbv-specs-ops/`: el CHANGELOG y el README de la raíz son
+     del proyecto y los de `dbv-specs-ops/`, del framework. Avisa si están mezclados.          → aviso
 
 Se omiten `node_modules`, `.git`, `target`, `dist`, entornos virtuales y las plantillas
 (`templates/`, `*.template.md`), cuyos enlaces son marcadores.
@@ -46,6 +48,8 @@ REFERENCE_LINK_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$")
 FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 EXTERNAL_RE = re.compile(r"^(?:[A-Za-z][A-Za-z0-9+.-]*:|//|#)")
+FRAMEWORK_TITLE_RE = re.compile(r"^#\s.*dbv-specs-ops\s*$", re.IGNORECASE | re.MULTILINE)
+RELEASE_HEADING_RE = re.compile(r"^##\s*\[(v?\d[^\]]*)\]\s*[-—–]\s*(\d{4}-\d{2}-\d{2})", re.MULTILINE)
 LEVEL_ICON = {"error": "❌", "warn": "⚠️ ", "info": "ℹ️ "}
 
 
@@ -270,6 +274,41 @@ def check_code_vs_docs(changed: Sequence[Path], root: Path) -> List[Finding]:
     return hallazgos
 
 
+# --------------------------------------------------------------------------- 4. proyecto y framework separados
+
+
+def text_or_empty(path: Path) -> str:
+    """Contenido del fichero, o cadena vacía si no existe o no se puede leer."""
+    leido = read_text(path) if path.is_file() else Err("")
+    return leido.value if isinstance(leido, Ok) else ""
+
+
+def is_framework_title(texto: str) -> bool:
+    """True si el primer título de nivel 1 es el del propio framework."""
+    titulo = next((linea for linea in texto.splitlines() if linea.startswith("# ")), "")
+    return bool(FRAMEWORK_TITLE_RE.match(titulo))
+
+
+def check_ownership(root: Path) -> List[Finding]:
+    """La raíz es del proyecto y `dbv-specs-ops/` del framework: avisa si sus CHANGELOG o README se mezclan."""
+    carpeta = root / "dbv-specs-ops"
+    hallazgos: List[Finding] = []
+    if (carpeta / "docs" / "MASTER_PROMPT.md").is_file():
+        interno, propio = text_or_empty(carpeta / "CHANGELOG.md"), text_or_empty(root / "CHANGELOG.md")
+        if interno and not is_framework_title(interno):
+            hallazgos.append(Finding("warn", "dbv-specs-ops/CHANGELOG.md es el historial de tu proyecto: su sitio es "
+                                             "CHANGELOG.md en la raíz (docs/UPGRADE_PROMPT.md, v3.3.0)."))
+        comunes = sorted(set(RELEASE_HEADING_RE.findall(interno)) & set(RELEASE_HEADING_RE.findall(propio)))
+        if comunes:
+            versiones = ", ".join(version for version, _ in comunes[:5])
+            hallazgos.append(Finding("warn", f"La misma versión ({versiones}) está en CHANGELOG.md y en "
+                                             "dbv-specs-ops/CHANGELOG.md: se han mezclado los dos historiales."))
+        for nombre in ("CHANGELOG.md", "README.md"):
+            if is_framework_title(text_or_empty(root / nombre)):
+                hallazgos.append(Finding("warn", f"{nombre} de la raíz es el de dbv-specs-ops, no el de tu proyecto."))
+    return hallazgos
+
+
 # --------------------------------------------------------------------------- main
 
 
@@ -318,7 +357,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if isinstance(alcance, Err):
         print(f"❌ {alcance.message}", file=sys.stderr)
         return 2
-    hallazgos = check_links(alcance.markdown, root) + check_docstrings(alcance.python, root)
+    hallazgos = check_links(alcance.markdown, root) + check_docstrings(alcance.python, root) + check_ownership(root)
     if args.changed:
         hallazgos += check_code_vs_docs(alcance.changed, root)
     orden = {"error": 0, "warn": 1, "info": 2}

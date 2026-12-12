@@ -21,4 +21,4 @@ jobs:
       - name: Crear el Release con las notas del CHANGELOG
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 dbv-specs-ops/scripts/release-notes.py "${GITHUB_REF_NAME}" --create --changelog dbv-specs-ops/CHANGELOG.md
+        run: python3 dbv-specs-ops/scripts/release-notes.py "${GITHUB_REF_NAME}" --create

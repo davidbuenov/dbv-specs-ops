@@ -80,7 +80,7 @@
       "relation": "LEADS_TO",
       "target": "Spec",
       "condition": "project.config.md ya está configurado y el usuario pide una funcionalidad o un cambio de requisitos.",
-      "guidance": "Lee project.config.md, SPECIFICATIONS.md, memory.md (incluida la Rejection Memory) y task.md. Da a cada requisito nuevo o modificado el siguiente ID libre (máximo + 1).",
+      "guidance": "Lee project.config.md, SPECIFICATIONS.md, memory.md (incluida la Rejection Memory) y task.md. Si project.config.md declara «Deriva de», compara con el starter (<starter_sync>) y avisa si la app va por detrás. Da a cada requisito nuevo o modificado el siguiente ID libre (máximo + 1).",
       "pitfalls": "No escribas código en esta fase. No inventes requisitos ambiguos: pregunta. No renumeres ni reutilices IDs."
     },
     {
@@ -120,7 +120,7 @@
       "relation": "PROVIDES_INPUT_FOR",
       "target": "Build",
       "condition": "El plan ha superado el Architect Review y el usuario lo ha aprobado explícitamente.",
-      "guidance": "Implementa una porción cada vez. Cabecera de project.config.md en cada fichero nuevo, @spec REQ-NN en las funciones que implementan un requisito y entrada en CHANGELOG.md [Sin publicar]. Si contradices ARCHITECTURE.md, regístralo ya en memory.md.",
+      "guidance": "Implementa una porción cada vez. Cabecera de project.config.md en cada fichero nuevo, @spec REQ-NN en las funciones que implementan un requisito y entrada en el CHANGELOG.md de la raíz [Sin publicar]. Si contradices ARCHITECTURE.md, regístralo ya en memory.md.",
       "pitfalls": "Varios return fuera de las Guard Clauses iniciales (un solo return final); excepciones o None donde toca el patrón Result; any en TypeScript; .unwrap()/.expect() en comandos IPC de Rust; todo el React en App.tsx; en Tauri sin bundler, ES modules o una constante isTauri (usa IIFE y runningInTauri)."
     },
     {
@@ -160,8 +160,8 @@
       "relation": "CONVERGES_TO",
       "target": "Ship",
       "condition": "Cero hallazgos Crítico, dbv-lint.py sin errores (si aplica) y tests en verde tras el refactor.",
-      "guidance": "Imprime <memory_update_proposal>. Actualiza README.md de la raíz (ningún cambio de comportamiento sin su documentación; ejecuta python dbv-specs-ops/scripts/doc-audit.py --changed y corrige los enlaces rotos), sincroniza DESIGN.md derivado si existe, completa walkthrough.md, pregunta el tipo de versión, publica CHANGELOG.md y propone commit + tag.",
-      "pitfalls": "No ejecutes git push (solo sugiérelo). No cierres sin <memory_update_proposal>. No generes start/stop en apps de escritorio, librerías o CLIs."
+      "guidance": "Imprime <memory_update_proposal>. Actualiza README.md de la raíz (ningún cambio de comportamiento sin su documentación; ejecuta python dbv-specs-ops/scripts/doc-audit.py --changed y corrige los enlaces rotos), sincroniza DESIGN.md derivado si existe, completa walkthrough.md, pregunta el tipo de versión, publica el CHANGELOG.md de la raíz y propone commit + tag. Si el CI crea el Release como borrador, deja anotado en task.md que falta publicarlo.",
+      "pitfalls": "No ejecutes git push (solo sugiérelo). No cierres sin <memory_update_proposal>. No escribas en el CHANGELOG.md ni en el README.md de dbv-specs-ops/: son del framework. No generes start/stop en apps de escritorio, librerías o CLIs."
     },
     {
       "source": "Ship",
@@ -175,8 +175,8 @@
       "source": "Ship",
       "relation": "LEADS_TO",
       "target": "End",
-      "condition": "Versión elegida por el usuario, CHANGELOG.md publicado, commit y tag propuestos.",
-      "guidance": "Guarda el Snapshot de Contexto en task.md y resume al usuario lo entregado.",
+      "condition": "Versión elegida por el usuario, CHANGELOG.md publicado, commit y tag propuestos y, si se ha subido el tag, el Release publicado como Latest (no en borrador).",
+      "guidance": "Si el Release está en borrador, publícalo con python dbv-specs-ops/scripts/release-notes.py vX.Y.Z --publish cuando acabe el CI y el usuario confirme. Guarda el Snapshot de Contexto en task.md y resume al usuario lo entregado.",
       "pitfalls": "No dejes ficheros temporales ni cambios sin reflejar en task.md."
     },
     {

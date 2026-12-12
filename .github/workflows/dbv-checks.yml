@@ -43,3 +43,5 @@ jobs:
         run: python -I scripts/doc-audit.py
       - name: Los calificadores de los evals con trampa discriminan
         run: python -I scripts/trap-evals.py validate
+      - name: Tests de los scripts
+        run: python -m unittest discover -s tests

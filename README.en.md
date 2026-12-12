@@ -388,7 +388,7 @@ That's it. The AI detects your current version, calculates what needs updating, 
 | `dbv-specs-ops/docs/SPECIFICATIONS.md` | Your project requirements |
 | `dbv-specs-ops/docs/ARCHITECTURE.md` | Your technical decisions |
 | `dbv-specs-ops/task.md` and `dbv-specs-ops/memory.md` | Your backlog, state and decisions |
-| `dbv-specs-ops/CHANGELOG.md` | Your version history |
+| `CHANGELOG.md` (root) | Your version history (the one in `dbv-specs-ops/` is the framework's) |
 | `README.md` | Your project documentation |
 | All source code | Your application |
 

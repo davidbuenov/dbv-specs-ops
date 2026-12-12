@@ -28,10 +28,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Optional runtime guard** (`scripts/guard.py`): one hook for Claude Code and Antigravity that denies writes to linter/pre-commit config, `.git/hooks/` or the framework scripts, `--no-verify`, and secrets. Fails open; off by default (`docs/GUARDRAILS.md`).
 - **Framework CI** (`.github/workflows/dbv-checks.yml`): runs `dbv-lint --strict`, `pg-guide --validate/--check-commands/--check-skills`, `agent-audit`, `doc-audit` and `trap-evals validate` with read-only permissions, on Python 3.8 and 3.13.
 - **Optional multi-agent orchestration** (`scripts/orchestrate.py`): `plan`, `start`, `check` and `clean` over `git worktree`, from a JSON plan carrying the `scope_contract`; it detects scope and `REQ-NN` overlaps, simulates by default, and objectively checks that nobody left their scope. It launches no AI (`docs/PARALLEL_WORK.md`).
+- **Publishing the Release is now the last step of `/ship`** (`release-notes.py vX.Y.Z --publish`): checks that the tag's workflows succeeded and the installers are there (`--expect .msi,.dmg`), takes it out of draft, marks it *Latest* and verifies it. `/ship` is not done while the Release is a draft.
+- **Fixed step for projects derived from a starter** (`<starter_sync>` in `MASTER_PROMPT.md`, `Deriva de` in `project.config.md`): compared with the starter when starting and when shipping, in both directions. It tells you and asks; it never syncs on its own.
+- **Four harder trap evals** and a per-scenario breakdown in `trap-evals.py`.
+- **Script tests** (`tests/`), also run in CI.
 
 ### Changed
+- **Each project's `CHANGELOG.md` lives at the root**; the one in `dbv-specs-ops/` belongs to the framework. Existing projects move it when upgrading, after confirmation (`docs/UPGRADE_PROMPT.md`). `doc-audit.py` warns when histories or READMEs are mixed.
 - `docs/REVIEW.md` (new "Revisión independiente (opcional)" section), `docs/MASTER_PROMPT.md` (`/code-simplify` step), `project.config.md`, `evals/README.md`, `docs/README.md`, `docs/PLATFORMS.md`, `docs/templates/task.template.md`, `docs/templates/memory.template.md`, `docs/PARALLEL_WORK.md`, `README.md` and `README.en.md`, to document the above. `docs/MASTER_PROMPT.md` grows from 39.8 to about 43 KB with sections 6, 7 and 8 of `<coding_standards>`.
 - **Pending for `/ship`:** version number and the manifest rows of `docs/UPGRADE_PROMPT.md`.
+
+### Fixed
+- `release-notes.py --create` treated a Release still in draft as done and exited without an error.
+- The `release.workflow.yml` template reads the root CHANGELOG.
 
 ---
 

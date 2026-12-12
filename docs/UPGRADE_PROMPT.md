@@ -23,7 +23,7 @@ Estos ficheros pertenecen al proyecto del usuario. **No los toques bajo ninguna 
 | `docs/ARCHITECTURE.md` | Decisiones técnicas del proyecto |
 | `task.md` | Backlog y estado del proyecto |
 | `memory.md` | Decisiones, lecciones y contexto del proyecto |
-| `CHANGELOG.md` | Historial de versiones del proyecto |
+| `CHANGELOG.md` | Historial de versiones del proyecto (única excepción: moverlo a la raíz en la v3.3.0, con confirmación) |
 | `README.md` | Documentación del proyecto |
 | `walkthrough.md` | Historial de entregas |
 | `implementation_plan.md` | Planes técnicos en curso |
@@ -316,6 +316,21 @@ Usa esta tabla para calcular qué hay que actualizar según la versión actual d
 | SIN CAMBIOS (protegido) | `docs/IA.md`, `docs/IA.en.md` del proyecto | **No los regeneres durante la actualización.** Si el proyecto usa la IA de `dbv-tauri-starter`, se regeneran con su `node scripts/sync-ai.mjs --apply <ruta-app>`, que conserva lo que la app tenga debajo de la marca. Díselo al usuario en el resumen. |
 | MODIFICADO | `docs/UPGRADE_PROMPT.md` | Este archivo actualizado con la versión v3.2.0. |
 | CAMPO AÑADIDO | `project.config.md` | ⚠️ No sobrescribir. Ver Fase 4: solo `Framework Version`. |
+
+### v3.3.0 (cambios desde v3.2.0)
+| Acción | Fichero | Nota |
+|---|---|---|
+| MOVER (con confirmación) | `CHANGELOG.md` | El historial del **proyecto** pasa a la **raíz**. Ver «Mover el CHANGELOG a la raíz». |
+| MODIFICADO | `scripts/release-notes.py` | `--publish`: saca un Release de borrador, comprueba el CI y los instaladores y lo deja como *Latest*. |
+| CAMPO OPCIONAL | `project.config.md` | ⚠️ No sobrescribir. Si el proyecto nació de un starter, propón añadir `Deriva de` y `Última sincronización` (`<starter_sync>` de `MASTER_PROMPT.md`). |
+
+#### Mover el CHANGELOG a la raíz
+Es la única excepción a la protección de `CHANGELOG.md`. Enseña al usuario lo que vas a hacer y **espera su confirmación**; si dice que no, déjalo como está. Los cambios de contenido no hacen falta: solo se mueve.
+
+1. **`dbv-specs-ops/CHANGELOG.md` es el del proyecto y no hay otro en la raíz:** `git mv dbv-specs-ops/CHANGELOG.md CHANGELOG.md` (y lo mismo con `CHANGELOG.en.md`, si existe y es del proyecto).
+2. **Hay uno en cada sitio y el interno es el del framework:** no hagas nada.
+3. **Están mezclados** (`doc-audit.py` lo avisa): enseña qué versiones del proyecto están en el del framework, pasa a la raíz las que falten allí y quítalas del interno. No borres ninguna entrada sin enseñarla antes.
+4. Busca quién usaba la ruta antigua (`.github/workflows/`, `README.md`, scripts) y cámbiala por `CHANGELOG.md`. Un `release.yml` con `--changelog dbv-specs-ops/CHANGELOG.md` dejaría de encontrar las notas.
 </upgrade_manifest_phase>
 
 ---
