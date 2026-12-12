@@ -99,6 +99,12 @@ La IA descarga el framework en la subcarpeta `dbv-specs-ops/`, prepara los fiche
 *   **Trabajo Paralelo Formalizado (`docs/PARALLEL_WORK.md`)**: Mecánica concreta con `git worktree` para ejecutar 2-3 sesiones de IA independientes en paralelo, más un patrón portable de subtareas acotadas de solo lectura.
 *   **Fase Maintain Opcional — Cierre del Loop (`docs/MAINTAIN.md`)**: Un monitor determinista puede disparar un diagnóstico de IA en modo solo lectura que escribe una nueva entrada `[Detectado]` en `SPECIFICATIONS.md`, reentrando el ciclo por `/plan` — desactivada por defecto, nunca despliega ni hace merge por sí sola.
 *   **Comandos Nativos de Claude Code (`.claude/commands/`)**: `/spec /plan /build /test /code-simplify /ship /maintain` como comandos reales con autocompletado, no solo texto suelto en el chat.
+*   **Skills por Fase (`.agents/skills/dbv-*/`)**: Una skill por fase generada desde el grafo (`pg-guide.py --write-skills`), en el formato Agent Skills que lee Antigravity. El asistente solo ve su descripción hasta que entra en esa fase, y `dbv-lint.py` falla si divergen del grafo. Los comandos de Claude Code siguen igual.
+*   **Índice y Detalle (`task.md`, `memory.md`)**: El fichero que la IA lee al empezar es un índice corto; lo cerrado vive aparte (`tasks/` y `memory.archive.md`) y solo se abre si el tema coincide. `agent-audit.py` avisa por tamaño (no por líneas) y falla si un enlace del índice está roto.
+*   **Puerta de Vigencia (`docs/FRESHNESS.md`, `scripts/dep-audit.py`)**: Evita que la IA escriba con APIs o versiones obsoletas o con paquetes inventados. En `/plan` verifica cada dependencia nueva contra la documentación vigente, en `/test` ejecuta con los avisos de deprecación como errores, y `dep-audit.py` revisa los manifiestos contra las «Versiones objetivo» de `project.config.md` (y, con `--online`, contra npm y PyPI).
+*   **Puerta de Documentación (`scripts/doc-audit.py`)**: Todo cambio de comportamiento actualiza su documentación en el mismo cambio. El script comprueba enlaces relativos rotos, funciones públicas de Python sin docstring y código cambiado sin ningún cambio en CHANGELOG, README o `docs/`.
+*   **Puerta de Seguridad (`docs/SECURITY.md`)**: El pase de Seguridad se apoya en OWASP Top 10, OWASP Top 10 para LLM y CWE: cada hallazgo cita su identificador y su evidencia, y el proyecto puede declarar sus escáneres (secretos, dependencias, análisis estático), que la IA solo ejecuta con tu confirmación.
+*   **Roles de Agente (`docs/subtasks/`)**: Planificador (`/plan`), verificador (`/test`) y revisor independiente (`/code-simplify`) como plantillas de texto portables, con traspaso por ficheros que ya existen. En Claude Code, adaptadores finos en `.claude/agents/`; en el resto, se pegan en una sesión nueva.
 *   **Compatible con el estándar abierto `AGENTS.md`**: Un puntero fino `AGENTS.md` (lo leen Codex, Cursor, Copilot, Windsurf, Jules, Zed y otros) comparte las mismas reglas que `CLAUDE.md` y `GEMINI.md`, sin duplicar contenido: todo vive en `MASTER_PROMPT.md`.
 *   **Trazabilidad Spec-to-Test (`REQ-NN` ↔ `@spec`)**: Cada requisito nuevo lleva un ID único en `SPECIFICATIONS.md`; el código y los tests lo citan con `@spec REQ-NN` y el linter avisa de los requisitos sin etiquetar, sin test o duplicados. Es opcional y retrocompatible: los requisitos sin ID de proyectos anteriores siguen funcionando sin cambios.
 *   **Linter Determinista (`scripts/dbv-lint.py`)**: Solo librería estándar de Python (3.8+). Valida por AST la regla de un solo `return` con Guard Clauses, el Frontmatter de `implementation_plan.md` y la trazabilidad. Con `--changed` o `--staged` (pre-commit) solo mira lo que tocas, así que una base de código heredada no se llena de avisos.
@@ -108,6 +114,11 @@ La IA descarga el framework en la subcarpeta `dbv-specs-ops/`, prepara los fiche
 *   **Escritorio Nativo (Tauri v2) e IA Híbrida**: Guías de producción para apps de escritorio y un motor de IA de tres niveles (modelos locales, nube con clave en el llavero nativo del SO, agentes de suscripción vía ACP), con estándares específicos de Rust (`Result` en comandos IPC, sin `.unwrap()` en runtime) y de frontend sin bundler (IIFE).
 *   **Grafo de Fases (`docs/PROCEDURAL_GRAPH.json`)**: El ciclo se describe como transiciones con `condition` (la puerta para pasar), `guidance` (cómo ejecutar la fase) y `pitfalls` (qué evitar), incluidas las vueltas atrás (Plan → Spec, Test → Build, Simplify → Build). Cada comando de fase recibe solo su vecindario a 2 saltos, generado con `scripts/pg-guide.py`, y el linter falla si un comando se desincroniza del grafo. Inspirado en *[Procedural Graphs](https://arxiv.org/abs/2609.09153)* (Google).
 *   **Rejection Memory**: Una sección de `memory.md` donde se registran los enfoques probados y descartados (una arquitectura rechazada en el Architect Review, un arreglo o un refactor revertidos). La IA la consulta antes de proponer, para que ninguna sesión repita un camino que ya falló.
+*   **Contrato de Portabilidad (`docs/PLATFORMS.md`)**: Una sola fuente de verdad y adaptadores finos por asistente. Cambiar de Claude Code a Antigravity, Codex o Copilot no obliga a tocar specs, tareas ni memoria; incluye la «prueba del cambio» y `scripts/agent-audit.py`, que comprueba que todos los activadores cargan las mismas reglas.
+*   **Revisión Independiente Opcional (`docs/subtasks/revisor.md`, `scripts/review-packet.py`)**: Un paquete autocontenido (rol, pases, estándares, requisitos citados, Rejection Memory y diff) para revisar con contexto limpio en una sesión nueva de cualquier asistente. Se activa en `project.config.md`; por defecto todo sigue igual.
+*   **Evals Portables (`scripts/run-evals.py`)**: El runner de evals sin `bash` ni `jq` (Windows incluido), con límite de tiempo por eval y el CLI de cada asistente en `AI_CLI`, para comparar la misma suite entre asistentes.
+*   **Evals con Trampa (`scripts/trap-evals.py`, `evals/traps/`)**: Mide si el framework mejora el resultado y no solo si se sigue el proceso: cuatro tareas con una trampa realista (API obsoleta, helper ya existente, SQL sin parametrizar, clave pegada en el prompt), calificadores deterministas que la IA no ve, y dos brazos (con y sin framework) comparados con intervalo de Wilson y McNemar exacto. `validate` comprueba los calificadores sin IA.
+*   **Guardarraíl y Orquestación Opcionales (`scripts/guard.py`, `scripts/orchestrate.py`)**: Un único hook que sirve en Claude Code y en Antigravity (deniega tocar la configuración del linter, `--no-verify` y secretos) y un orquestador de `git worktree` con contrato de alcance y comprobación objetiva antes del merge. Ninguno está activado por defecto; la IA de cada asistente nunca es un requisito.
 
 ---
 
@@ -220,6 +231,9 @@ Todos los archivos de control del framework residen dentro de la subcarpeta `dbv
 | [`MARKETPLACE_PUBLISHING.md`](./docs/MARKETPLACE_PUBLISHING.md) | Guía de publicación en tiendas de apps y checklist (Microsoft Store, Uptodown, etc.). *(Opcional para proyectos web)* |
 | [`templates/`](./docs/templates/) | Plantillas de especificaciones de IA (`AI_SPECIFICATIONS.template.md`), guías de usuario bilingües (`IA.template.md`, `IA.en.template.md`) y plantillas limpias de `task.md` y `memory.md` (`task.template.md`, `memory.template.md`). |
 | [`REVIEW.md`](./docs/REVIEW.md) | Pases de revisión y severidades (Bugs / Seguridad / Cumplimiento, incluye `<coding_standards>`) usados por `/code-simplify`. |
+| [`PLATFORMS.md`](./docs/PLATFORMS.md) | Contrato de portabilidad: qué carga cada asistente, qué es acelerador nativo y su alternativa portable, y la prueba del cambio. |
+| [`FRESHNESS.md`](./docs/FRESHNESS.md) | Puerta de vigencia: que el código y las dependencias que escribe la IA no sean obsoletos ni inventados. |
+| [`SECURITY.md`](./docs/SECURITY.md) | Puerta de seguridad: catálogos (OWASP, CWE), formato de hallazgo y reglas para los escáneres del proyecto. |
 | [`GUARDRAILS.md`](./docs/GUARDRAILS.md) | Guardarraíles deterministas (git/CI) que respaldan las reglas advisory del prompt. *(Opcional)* |
 | [`PARALLEL_WORK.md`](./docs/PARALLEL_WORK.md) | Mecánica con `git worktree` para ejecutar sesiones de IA independientes en paralelo (Modo Orquestador). |
 | [`SOURCE_OF_TRUTH.md`](./docs/SOURCE_OF_TRUTH.md) | Cómo convivir con un sistema externo (Jira, ServiceNow, etc.). *(Opcional)* |
@@ -236,6 +250,15 @@ Todos los archivos de control del framework residen dentro de la subcarpeta `dbv
 | [`task.md`](./task.md) | El diario de a bordo. Progreso cuantitativo (checklist), backlog, y **Snapshots de Contexto**. |
 | [`evals/`](./evals/) + [`scripts/run-evals.sh`](./scripts/run-evals.sh) | *(Opcional)* Suite de regresión para la propia configuración del agente (`MASTER_PROMPT.md` y ficheros de activación) — no para el código de tu proyecto. Ver `evals/README.md`. |
 | [`scripts/dbv-lint.py`](./scripts/dbv-lint.py) | Linter determinista (Python 3.8+, sin dependencias): regla de un solo `return` por AST, Frontmatter del plan, trazabilidad `@spec` y grafo de fases. `python dbv-specs-ops/scripts/dbv-lint.py --help`. |
+| [`scripts/run-evals.py`](./scripts/run-evals.py) | Runner portable de la suite de evals (Python 3.8+, sin `bash` ni `jq`): `python dbv-specs-ops/scripts/run-evals.py`. |
+| [`scripts/review-packet.py`](./scripts/review-packet.py) | *(Opcional)* Paquete de revisión autocontenido para un revisor con contexto limpio (`--staged`, `--base REF`). |
+| [`scripts/agent-audit.py`](./scripts/agent-audit.py) | Auditoría de los ficheros que dirigen a la IA: activadores coherentes, caracteres invisibles, secretos pegados. |
+| [`scripts/dep-audit.py`](./scripts/dep-audit.py) | Vigencia de las dependencias (`package.json`, `requirements*.txt`, `pyproject.toml`, `Cargo.toml`): versión sin fijar, desvío de las versiones objetivo y, con `--online`, versiones por detrás o paquetes inexistentes. |
+| [`scripts/doc-audit.py`](./scripts/doc-audit.py) | Documentación: enlaces relativos rotos, funciones públicas de Python sin docstring y (con `--changed`) código cambiado sin documentación. |
+| [`scripts/trap-evals.py`](./scripts/trap-evals.py) | *(Opcional)* Evals con trampa (`evals/traps/`): `validate` comprueba los calificadores sin IA; `run` compara con y sin framework. |
+| [`scripts/guard.py`](./scripts/guard.py) | *(Opcional)* Hook de PreToolUse para Claude Code y Antigravity: deniega tocar la config del linter, `--no-verify` y secretos (`docs/GUARDRAILS.md`). |
+| [`scripts/orchestrate.py`](./scripts/orchestrate.py) | *(Opcional)* Varias sesiones en paralelo: `git worktree` por trabajador, encargo con alcance y `check` del alcance (`docs/PARALLEL_WORK.md`). |
+| [`.github/workflows/dbv-checks.yml`](./.github/workflows/dbv-checks.yml) | CI del propio framework: lint, grafo de fases, higiene, enlaces y calificadores. |
 | [`scripts/release-notes.py`](./scripts/release-notes.py) | Release de GitHub desde el CHANGELOG (Python 3.8+, `gh`): extrae la sección de una versión (inglés primero si existe `CHANGELOG.en.md`) y crea el Release; `/ship` lo ofrece una vez por proyecto. |
 | [`scripts/pg-guide.py`](./scripts/pg-guide.py) | Grafo de fases (Python 3.8+, sin dependencias): valida su estructura, imprime el contexto de una fase (`--node build`) y regenera los bloques de los comandos (`--write-commands`). |
 | [`memory.md`](./memory.md) | **Contexto y Decisiones.** Base de conocimiento cualitativo: contexto activo, decisiones técnicas (ADR), lecciones aprendidas, **Rejection Memory** (enfoques descartados) y mapa de relaciones. La IA debe consultarlo al iniciar la sesión. |
@@ -246,6 +269,7 @@ Todos los archivos de control del framework residen dentro de la subcarpeta `dbv
 | Archivo | Propósito |
 |---|---|
 | [`.claude/commands/`](./.claude/commands/) | *(Opcional, solo Claude Code)* Comandos nativos de cada fase (`/spec` … `/maintain`) con autocompletado; cada uno lleva el contexto de su fase generado desde el grafo. |
+| [`.agents/skills/`](./.agents/skills/) | *(Opcional, Antigravity y asistentes compatibles con Agent Skills)* Una skill por fase generada desde el grafo. Cópiala a la raíz del proyecto, igual que los comandos. |
 
 ---
 
@@ -286,6 +310,7 @@ Debido a que los asistentes de IA solo leen archivos de configuración desde la 
     ```markdown
     Please read and follow the master instructions in dbv-specs-ops/docs/MASTER_PROMPT.md. All specs, tasks, and memory logs are located inside the dbv-specs-ops/ folder.
     ```
+    Usuarios de Antigravity (u otro asistente con Agent Skills): copia también [`.agents/skills/`](./.agents/skills/) a la raíz.
     Usuarios de Claude Code: copia también la carpeta [`.claude/commands/`](./.claude/commands/) de este
     repo a la raíz de tu proyecto para tener `/spec`, `/plan`, `/build`, `/test`, `/code-simplify`, `/ship`
     y `/maintain` como comandos nativos reales (con autocompletado) en vez de texto suelto en el chat.

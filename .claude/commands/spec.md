@@ -25,8 +25,8 @@ Fase 1: el qué y el por qué en SPECIFICATIONS.md, con IDs REQ-NN (y DESIGN.md 
 
 **Salidas** (salto 1) — a dónde puedes ir y con qué condición:
 - Spec → Plan (PROVIDES_INPUT_FOR) — *si:* Los requisitos de la tarea tienen ID y criterios de aceptación verificables, sin preguntas abiertas críticas.
-  - *Cómo:* Clasifica el modo (Conductor <= 2 archivos y < 50 líneas; Orquestador si no). Imprime <architect_review> con <evidence> y <confidence_score>; el <adversary> cita un sustantivo concreto de SPECIFICATIONS.md. Desglosa en pasos de <= 50 líneas que citen su ID.
-  - *Evita:* No propongas un enfoque que figure como vigente en la Rejection Memory sin decir por qué ya no aplica. No avances a /build con un eje de confianza en low sin validación humana. Si el plan es complejo, no omitas el Frontmatter YAML (dependencies, risks, rollback_strategy).
+  - *Cómo:* Clasifica el modo (Conductor <= 2 archivos y < 50 líneas; Orquestador si no). Imprime <architect_review> con <evidence> y <confidence_score>; el <adversary> cita un sustantivo concreto de SPECIFICATIONS.md. Desglosa en pasos de <= 50 líneas que citen su ID (en un plan complejo puedes pedir el borrador al rol de docs/subtasks/planificador.md). Vigencia: para cada dependencia o API externa nueva, comprueba su versión y su uso en la documentación oficial vigente (búsqueda web o MCP de documentación) y anótalo en <evidence> con la fuente; fija las versiones objetivo en project.config.md.
+  - *Evita:* No propongas un enfoque que figure como vigente en la Rejection Memory sin decir por qué ya no aplica. No avances a /build con un eje de confianza en low sin validación humana. Si el plan es complejo, no omitas el Frontmatter YAML (dependencies, risks, rollback_strategy). No des por vigente una API o una versión recordadas de memoria: si no puedes verificarla, márcala «no verificada» en el plan.
 
 **Horizonte** (salto 2) — lo que vendrá después y revisará tu trabajo:
 - Plan ↩ Spec (LEADS_TO) — *si:* El Architect Review revela que la especificación es ambigua o contradictoria, o el usuario rechaza el plan.

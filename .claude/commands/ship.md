@@ -15,7 +15,7 @@ Fase 6: Memory Gate, documentación, versión semántica, CHANGELOG y tag de git
 
 **Al entrar** — la transición por la que llegas fija la condición, cómo ejecutar esta fase y qué evitar:
 - desde Simplify (CONVERGES_TO) — *si:* Cero hallazgos Crítico, dbv-lint.py sin errores (si aplica) y tests en verde tras el refactor.
-  - *Cómo:* Imprime <memory_update_proposal>. Actualiza README.md de la raíz, sincroniza DESIGN.md derivado si existe, completa walkthrough.md, pregunta el tipo de versión, publica CHANGELOG.md y propone commit + tag.
+  - *Cómo:* Imprime <memory_update_proposal>. Actualiza README.md de la raíz (ningún cambio de comportamiento sin su documentación; ejecuta python dbv-specs-ops/scripts/doc-audit.py --changed y corrige los enlaces rotos), sincroniza DESIGN.md derivado si existe, completa walkthrough.md, pregunta el tipo de versión, publica CHANGELOG.md y propone commit + tag.
   - *Evita:* No ejecutes git push (solo sugiérelo). No cierres sin <memory_update_proposal>. No generes start/stop en apps de escritorio, librerías o CLIs.
 
 **Salidas** (salto 1) — a dónde puedes ir y con qué condición:

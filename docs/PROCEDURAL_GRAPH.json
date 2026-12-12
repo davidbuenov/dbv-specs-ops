@@ -104,8 +104,8 @@
       "relation": "PROVIDES_INPUT_FOR",
       "target": "Plan",
       "condition": "Los requisitos de la tarea tienen ID y criterios de aceptación verificables, sin preguntas abiertas críticas.",
-      "guidance": "Clasifica el modo (Conductor <= 2 archivos y < 50 líneas; Orquestador si no). Imprime <architect_review> con <evidence> y <confidence_score>; el <adversary> cita un sustantivo concreto de SPECIFICATIONS.md. Desglosa en pasos de <= 50 líneas que citen su ID.",
-      "pitfalls": "No propongas un enfoque que figure como vigente en la Rejection Memory sin decir por qué ya no aplica. No avances a /build con un eje de confianza en low sin validación humana. Si el plan es complejo, no omitas el Frontmatter YAML (dependencies, risks, rollback_strategy)."
+      "guidance": "Clasifica el modo (Conductor <= 2 archivos y < 50 líneas; Orquestador si no). Imprime <architect_review> con <evidence> y <confidence_score>; el <adversary> cita un sustantivo concreto de SPECIFICATIONS.md. Desglosa en pasos de <= 50 líneas que citen su ID (en un plan complejo puedes pedir el borrador al rol de docs/subtasks/planificador.md). Vigencia: para cada dependencia o API externa nueva, comprueba su versión y su uso en la documentación oficial vigente (búsqueda web o MCP de documentación) y anótalo en <evidence> con la fuente; fija las versiones objetivo en project.config.md.",
+      "pitfalls": "No propongas un enfoque que figure como vigente en la Rejection Memory sin decir por qué ya no aplica. No avances a /build con un eje de confianza en low sin validación humana. Si el plan es complejo, no omitas el Frontmatter YAML (dependencies, risks, rollback_strategy). No des por vigente una API o una versión recordadas de memoria: si no puedes verificarla, márcala «no verificada» en el plan."
     },
     {
       "source": "Plan",
@@ -128,8 +128,8 @@
       "relation": "LEADS_TO",
       "target": "Test",
       "condition": "La porción está implementada, compila o se ejecuta sin errores y está anotada en CHANGELOG.md.",
-      "guidance": "Escribe y ejecuta tests deterministas que citen @spec REQ-NN para cada requisito tocado. Con componentes de IA, añade Evals; con un Agent Plugin, valida plugin.json y mcp.json.",
-      "pitfalls": "No marques una tarea como hecha sin un test en verde. Si un enfoque falla y lo reviertes, regístralo en la Rejection Memory antes de probar otro."
+      "guidance": "Escribe y ejecuta tests deterministas que citen @spec REQ-NN para cada requisito tocado (el rol de docs/subtasks/verificador.md puede ejecutar y reportar las comprobaciones con evidencias). Con componentes de IA, añade Evals; con un Agent Plugin, valida plugin.json y mcp.json. Vigencia: ejecuta los tests con los avisos de deprecación como errores si el stack lo permite y, si hay manifiestos de dependencias, python dbv-specs-ops/scripts/dep-audit.py.",
+      "pitfalls": "No marques una tarea como hecha sin un test en verde. No ignores un aviso de deprecación: corrígelo o anótalo como Deuda Técnica. Si un enfoque falla y lo reviertes, regístralo en la Rejection Memory antes de probar otro."
     },
     {
       "source": "Test",
@@ -144,7 +144,7 @@
       "relation": "PROVIDES_INPUT_FOR",
       "target": "Simplify",
       "condition": "Todos los tests y Evals pasan, y ningún requisito con ID de la tarea se queda sin test.",
-      "guidance": "Haz los tres pases de docs/REVIEW.md (Bugs, Seguridad, Cumplimiento con <coding_standards>) y, si hay Python, ejecuta dbv-lint.py --changed. Después refactoriza para dar claridad sin cambiar el comportamiento.",
+      "guidance": "Haz los tres pases de docs/REVIEW.md (Bugs, Seguridad con identificador OWASP/CWE según docs/SECURITY.md y los escáneres que declare el proyecto, Cumplimiento con <coding_standards>) y, si hay Python, ejecuta dbv-lint.py --changed. Después refactoriza para dar claridad sin cambiar el comportamiento.",
       "pitfalls": "No añadas funcionalidad nueva. Si un refactor rompe tests y lo reviertes, regístralo en la Rejection Memory."
     },
     {
@@ -160,7 +160,7 @@
       "relation": "CONVERGES_TO",
       "target": "Ship",
       "condition": "Cero hallazgos Crítico, dbv-lint.py sin errores (si aplica) y tests en verde tras el refactor.",
-      "guidance": "Imprime <memory_update_proposal>. Actualiza README.md de la raíz, sincroniza DESIGN.md derivado si existe, completa walkthrough.md, pregunta el tipo de versión, publica CHANGELOG.md y propone commit + tag.",
+      "guidance": "Imprime <memory_update_proposal>. Actualiza README.md de la raíz (ningún cambio de comportamiento sin su documentación; ejecuta python dbv-specs-ops/scripts/doc-audit.py --changed y corrige los enlaces rotos), sincroniza DESIGN.md derivado si existe, completa walkthrough.md, pregunta el tipo de versión, publica CHANGELOG.md y propone commit + tag.",
       "pitfalls": "No ejecutes git push (solo sugiérelo). No cierres sin <memory_update_proposal>. No generes start/stop en apps de escritorio, librerías o CLIs."
     },
     {

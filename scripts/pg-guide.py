@@ -18,6 +18,9 @@ Qué hace:
                      entrada (cómo ejecutarla), las salidas y el horizonte a 2 saltos.
   --write-commands   Regenera el bloque del grafo en `.claude/commands/*.md` (entre marcadores).
   --check-commands   Falla si algún comando no coincide con el grafo (lo usa también `dbv-lint.py`).
+  --write-skills     Genera una skill por fase en `.agents/skills/dbv-<fase>/SKILL.md` (formato de Agent
+                     Skills: `name` + `description`; lo lee Antigravity y cualquier asistente compatible).
+  --check-skills     Falla si alguna skill no coincide con el grafo (lo usa también `dbv-lint.py`).
 
 Códigos de salida: 0 = correcto; 1 = grafo inválido o comandos desincronizados; 2 = uso/entorno.
 """
@@ -34,6 +37,9 @@ from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Set, Union
 FRAMEWORK_DIR = Path(__file__).resolve().parent.parent
 GRAPH_PATH = FRAMEWORK_DIR / "docs" / "PROCEDURAL_GRAPH.json"
 COMMANDS_DIR = FRAMEWORK_DIR / ".claude" / "commands"
+SKILLS_DIR = FRAMEWORK_DIR / ".agents" / "skills"
+SKILL_PREFIX = "dbv-"
+SKILL_MARKER = "<!-- pg-guide:skill"
 EDGE_ATTRIBUTES = ("condition", "guidance", "pitfalls")
 BEGIN_MARKER = "<!-- pg-guide:begin"
 END_MARKER = "<!-- pg-guide:end -->"
@@ -42,6 +48,10 @@ BEGIN_LINE = (
     "python dbv-specs-ops/scripts/pg-guide.py --write-commands -->"
 )
 ARGUMENTS_LINE = "$ARGUMENTS"
+PHASE_FOOTER = (
+    "*Rutas relativas a `dbv-specs-ops/`. Lee la `🚫 Rejection Memory` de `memory.md` antes de proponer "
+    "un enfoque: lo que ya se descartó no se vuelve a proponer sin explicar qué ha cambiado.*\n"
+)
 
 
 class Ok(NamedTuple):
@@ -323,8 +333,7 @@ def command_block(graph: Graph, node_id: str) -> str:
     return (
         f"{BEGIN_LINE}\n"
         f"{render_context(graph, node_id)}\n"
-        "*Rutas relativas a `dbv-specs-ops/`. Lee la `🚫 Rejection Memory` de `memory.md` antes de proponer "
-        "un enfoque: lo que ya se descartó no se vuelve a proponer sin explicar qué ha cambiado.*\n"
+        f"{PHASE_FOOTER}"
         f"{END_MARKER}"
     )
 
@@ -369,6 +378,77 @@ def sync_commands(graph: Graph, commands_dir: Path, write: bool, missing_ok: boo
     return desajustes
 
 
+# --------------------------------------------------------------------------- skills por fase (Agent Skills)
+
+
+def skill_name(node: Dict[str, Any]) -> str:
+    """Nombre de la skill de una fase (`dbv-spec`, `dbv-code-simplify`...). Vacío si la fase no tiene comando."""
+    comando = text_field(node, "command").lstrip("/")
+    return f"{SKILL_PREFIX}{comando}" if comando else ""
+
+
+def skill_text(graph: Graph, node_id: str) -> str:
+    """Contenido completo de la skill de una fase: fachada fina que remite a `MASTER_PROMPT.md`.
+
+    El `description` es lo único que el asistente ve en cada turno (carga progresiva), así que dice qué
+    hace la fase, cuándo usarla y cuándo no. Va como cadena JSON, que es YAML válido y evita problemas
+    con los dos puntos o las comillas del texto del grafo.
+    """
+    nodo = graph.nodes[node_id]
+    comando = text_field(nodo, "command")
+    descripcion = (
+        f"Ejecuta la fase {node_id} ({comando}) del ciclo Spec-Driven Development de dbv-specs-ops. "
+        f"{text_field(nodo, 'description')} Úsala al entrar en esa fase o cuando el usuario escriba {comando}. "
+        "No la uses para otra fase ni para cambios fuera del ciclo."
+    )
+    return (
+        "---\n"
+        f"name: {skill_name(nodo)}\n"
+        f"description: {json.dumps(descripcion, ensure_ascii=False)}\n"
+        "---\n"
+        f"{SKILL_MARKER} · generado desde docs/PROCEDURAL_GRAPH.json — no lo edites a mano: "
+        "python dbv-specs-ops/scripts/pg-guide.py --write-skills -->\n"
+        f"# Fase {node_id} ({comando})\n\n"
+        "Las reglas viven en `dbv-specs-ops/docs/MASTER_PROMPT.md` (apartado `<workflow>`): léelo antes de empezar. "
+        "Esta skill solo te sitúa en la fase.\n\n"
+        f"{render_context(graph, node_id)}\n"
+        f"{PHASE_FOOTER}"
+    )
+
+
+def write_text(path: Path, text: str) -> None:
+    """Escribe `text` con fin de línea LF también en Windows (3.8+), creando las carpetas que falten."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as fichero:
+        fichero.write(text)
+
+
+def sync_skills(graph: Graph, skills_dir: Path, write: bool, missing_ok: bool = False) -> List[Drift]:
+    """Compara (o genera, con `write`) la skill de cada fase con el grafo. Devuelve los desajustes.
+
+    A diferencia de los comandos, la skill se genera entera: no admite texto propio fuera del bloque.
+    `missing_ok` ignora las skills ausentes (en la raíz de un proyecto el usuario puede no haberlas copiado).
+    """
+    desajustes: List[Drift] = []
+    for ident, nodo in graph.nodes.items():
+        nombre = skill_name(nodo)
+        ruta = skills_dir / nombre / "SKILL.md"
+        if not nombre or (missing_ok and not ruta.is_file()):
+            continue
+        esperado = skill_text(graph, ident)
+        leido = read_text(ruta)
+        actual = leido.value if isinstance(leido, Ok) else None
+        if actual == esperado:
+            continue
+        if write:
+            write_text(ruta, esperado)
+            print(f"✏️  {nombre}/SKILL.md: skill generada desde el grafo.")
+        else:
+            motivo = "falta el fichero o no se puede leer" if actual is None else "no coincide con PROCEDURAL_GRAPH.json"
+            desajustes.append(Drift(ruta, motivo))
+    return desajustes
+
+
 # --------------------------------------------------------------------------- CLI
 
 
@@ -383,9 +463,12 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     accion.add_argument("--node", help="Fase a mostrar: ID o comando (Build, build o /build).")
     accion.add_argument("--write-commands", action="store_true", help="Regenera el bloque en .claude/commands/*.md.")
     accion.add_argument("--check-commands", action="store_true", help="Falla si algún comando no coincide con el grafo.")
+    accion.add_argument("--write-skills", action="store_true", help="Genera una skill por fase en .agents/skills/.")
+    accion.add_argument("--check-skills", action="store_true", help="Falla si alguna skill no coincide con el grafo.")
     parser.add_argument("--hops", type=int, default=2, help="Saltos de salida a mostrar con --node (por defecto 2).")
     parser.add_argument("--graph", default=str(GRAPH_PATH), help="Ruta del grafo (por defecto docs/PROCEDURAL_GRAPH.json).")
     parser.add_argument("--commands-dir", default=str(COMMANDS_DIR), help="Carpeta de comandos (por defecto .claude/commands del framework).")
+    parser.add_argument("--skills-dir", default=str(SKILLS_DIR), help="Carpeta de skills (por defecto .agents/skills del framework).")
     return parser.parse_args(argv)
 
 
@@ -410,6 +493,14 @@ def run_action(args: argparse.Namespace, graph: Graph) -> int:
         codigo = 1 if desajustes else 0
         if not desajustes:
             print("✅ Comandos sincronizados con PROCEDURAL_GRAPH.json.")
+    elif args.write_skills or args.check_skills:
+        carpeta = Path(args.skills_dir)
+        desajustes = sync_skills(graph, carpeta, write=args.write_skills, missing_ok=False)
+        for desajuste in desajustes:
+            print(f"❌ {desajuste.path.as_posix()}: {desajuste.reason}.")
+        codigo = 1 if desajustes else 0
+        if not desajustes:
+            print("✅ Skills sincronizadas con PROCEDURAL_GRAPH.json.")
     else:
         print(f"✅ PROCEDURAL_GRAPH.json válido: {len(graph.nodes)} nodos, {len(graph.edges)} transiciones.")
     return codigo

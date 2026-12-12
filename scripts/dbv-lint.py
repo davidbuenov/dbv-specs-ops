@@ -14,7 +14,7 @@ Qué comprueba:
   3. Trazabilidad Spec-to-Test: los IDs de requisito declarados en `docs/SPECIFICATIONS.md`
      frente a las etiquetas `@spec <ID>` del código y de los tests (ver --help).
   4. Grafo de fases (`docs/PROCEDURAL_GRAPH.json`, v3.1.0+): estructura válida y bloques de
-     `.claude/commands/*.md` sincronizados con él (delegado en `scripts/pg-guide.py`).
+     `.claude/commands/*.md` y `.agents/skills/dbv-*/SKILL.md` sincronizados con él (delegado en `scripts/pg-guide.py`).
 
 Compatibilidad con proyectos anteriores a v3.0.0: si `SPECIFICATIONS.md` no usa IDs de
 requisito, la trazabilidad se omite sin avisos. Para no inundar de avisos una base de código
@@ -33,7 +33,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import List, NamedTuple, Optional, Sequence, Set, Tuple, Union
+from typing import Any, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
 SKIP_DIRS = frozenset({
     ".git", ".hg", ".svn", "node_modules", ".venv", "venv", "env", "__pycache__", "target",
@@ -513,6 +513,27 @@ def check_procedural_graph(framework_dir: Path, root: Path) -> List[Finding]:
             hallazgos.extend(
                 Finding(nivel, f"{shown(d.path, root)}: {d.reason}. Regenera con: {arreglo}") for d in desajustes
             )
+        hallazgos.extend(check_phase_skills(pg, modelo, framework_dir, root))
+    return hallazgos
+
+
+def check_phase_skills(pg: Any, modelo: Any, framework_dir: Path, root: Path) -> List[Finding]:
+    """Skills por fase (`.agents/skills/dbv-*`) sincronizadas con el grafo.
+
+    Las del framework se generan, así que un desajuste es un error. La copia en la raíz de un proyecto
+    consumidor solo avisa, y solo si el usuario la copió (si no hay `.agents/skills`, no se comprueba).
+    """
+    script = f"python {shown(framework_dir / 'scripts' / 'pg-guide.py', root)} --write-skills"
+    destinos = [(framework_dir / ".agents" / "skills", "error", script, False)]
+    if root.resolve() != framework_dir.resolve():
+        raiz = root / ".agents" / "skills"
+        destinos.append((raiz, "warn", f"{script} --skills-dir {shown(raiz, root)}", True))
+    hallazgos: List[Finding] = []
+    for carpeta, nivel, arreglo, opcional in destinos:
+        desajustes = pg.sync_skills(modelo, carpeta, write=False, missing_ok=opcional) if carpeta.is_dir() or not opcional else []
+        hallazgos.extend(
+            Finding(nivel, f"{shown(d.path, root)}: {d.reason}. Regenera con: {arreglo}") for d in desajustes
+        )
     return hallazgos
 
 

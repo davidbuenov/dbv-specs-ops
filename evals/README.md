@@ -36,7 +36,15 @@ Cada eval es un fichero `.json` con un prompt real y el criterio de aceptación 
 
 ## Cómo ejecutarla
 
-Desde la raíz del proyecto (requiere `bash` y [`jq`](https://jqlang.github.io/jq/)):
+Desde la raíz del proyecto, con el runner portable (solo Python 3.8+; funciona igual en Windows, macOS y Linux, sin `bash` ni `jq`):
+
+```bash
+python dbv-specs-ops/scripts/run-evals.py
+```
+
+Opciones: `--timeout SEGUNDOS` (por defecto 900 por eval, para que un CLI que se quede esperando no bloquee la suite) y `--allow-stale` (equivale a `EVALS_ALLOW_STALE=1`). El runner lanza el CLI **sin shell**, así que un valor con metacaracteres no se interpreta.
+
+El script original, `scripts/run-evals.sh`, sigue disponible (requiere `bash` y [`jq`](https://jqlang.github.io/jq/)) y se comporta igual:
 
 ```bash
 bash dbv-specs-ops/scripts/run-evals.sh
@@ -44,7 +52,7 @@ bash dbv-specs-ops/scripts/run-evals.sh
 
 El CLI se toma de `AI_CLI` (variable de entorno) o de la línea `CLI no interactivo: claude -p` de `project.config.md` (bloque *Maintain*).
 
-> **Permisos de escritura:** en modo no interactivo (`-p`) el CLI no puede pedir confirmación, así que solo escribirá `SPECIFICATIONS.md` si el proyecto ya lo permite (p. ej. `permissions.allow` con `Write` y `Edit` en `.claude/settings.json` y el proyecto marcado como de confianza). Si no, ejecuta la suite con el permiso explícito: `AI_CLI="claude -p --permission-mode acceptEdits" bash dbv-specs-ops/scripts/run-evals.sh`. Sin escritura todos los evals fallarían, y por un motivo ajeno al framework. Solo se aceptan `claude`, `gemini`, `copilot` o `cursor…` seguidos del flag `-p`: cualquier otro valor, y los placeholders sin rellenar, se ignoran porque el valor se ejecuta con `eval`.
+> **Permisos de escritura:** en modo no interactivo (`-p`) el CLI no puede pedir confirmación, así que solo escribirá `SPECIFICATIONS.md` si el proyecto ya lo permite (p. ej. `permissions.allow` con `Write` y `Edit` en `.claude/settings.json` y el proyecto marcado como de confianza). Si no, ejecuta la suite con el permiso explícito: `AI_CLI="claude -p --permission-mode acceptEdits" bash dbv-specs-ops/scripts/run-evals.sh`. Sin escritura todos los evals fallarían, y por un motivo ajeno al framework. Del fichero `project.config.md` solo se aceptan `claude`, `gemini`, `copilot` o `cursor…` seguidos del flag `-p`: cualquier otro valor, y los placeholders sin rellenar, se ignoran porque un fichero del proyecto es un dato, no una directiva. Para cualquier otro asistente (Codex, Antigravity, un servidor propio) declara su CLI no interactivo en la variable de entorno `AI_CLI`, que controlas tú; es lo que permite comparar la misma suite entre asistentes (`docs/PLATFORMS.md`, «La prueba del cambio»).
 
 ## Regla de no regresión
 
@@ -63,3 +71,21 @@ Un cambio en la configuración del agente se acepta si **no baja el número de e
 ## Qué NO es
 
 No sustituye a `/test`. No valida lógica de negocio — valida que el **proceso** (spec bien formada, plan con pasos atómicos, tests exigidos antes de marcar hecho) se sigue produciendo igual de bien tras un cambio de configuración.
+
+## Evals con trampa: ¿el framework mejora el resultado? (`evals/traps/`)
+
+Los evals de arriba comprueban que la IA **sigue el proceso**. Estos miden otra cosa: si, ante una tarea con una trampa realista, la IA acaba con código mejor **con el framework que sin él**. Es la única forma de saber si una regla nueva sirve o solo añade peso.
+
+Cada escenario `evals/traps/<id>/` contiene `trap.json` (título y prompt), `workspace/` (el proyecto de partida, lo único que ve la IA), `grader.py` (calificador determinista, oculto) y `reference/` y `naive/` (una solución buena y una con la trampa; sirven para validar el calificador). Incluidos: API obsoleta (`datetime.utcnow()`), helper ya existente que hay que reutilizar, SQL sin parametrizar y clave pegada en el prompt que debe ir al entorno.
+
+```bash
+python dbv-specs-ops/scripts/trap-evals.py validate          # sin IA: la referencia pasa, la ingenua y el punto de partida fallan
+python dbv-specs-ops/scripts/trap-evals.py run --reps 5      # con IA: dos brazos, mismas tareas
+```
+
+- `run` usa el mismo CLI que `run-evals.py` (`AI_CLI` o `project.config.md`). Brazo `plain`: el prompt a secas. Brazo `framework`: el mismo prompt precedido de «lee `dbv-specs-ops/docs/MASTER_PROMPT.md` y sigue su flujo», con el framework copiado en la carpeta de trabajo (sin `evals/`, para que la IA no vea los calificadores).
+- Para que la IA pueda escribir en modo no interactivo, el CLI necesita permiso de edición en esa carpeta temporal (p. ej. `AI_CLI="claude -p --permission-mode acceptEdits"`).
+- El informe da la tasa de acierto por brazo con intervalo de Wilson al 95 %, el tiempo medio por tarea y el p exacto de McNemar sobre los pares (misma tarea y repetición). **Con pocas repeticiones el intervalo es ancho:** una diferencia sin p pequeño no demuestra nada. Usa al menos 5 repeticiones y no cambies el framework mientras mides.
+- Añade un escenario cuando un incidente real te enseñe una trampa nueva (`docs/MAINTAIN.md`): copia una carpeta, cambia `workspace/`, el calificador y las dos soluciones, y pasa `validate`.
+- **Ejecútalo en un entorno desechable (contenedor o máquina virtual):** al calificar se ejecuta código escrito por la IA, y el propio CLI de IA tiene sus permisos.
+- CI ejecuta solo `validate`: no necesita IA ni red.

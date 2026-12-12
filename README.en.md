@@ -99,6 +99,12 @@ Prefer to do it yourself? See the [manual installation](#manual).
 *   **Formalized Parallel Work (`docs/PARALLEL_WORK.md`)**: Concrete `git worktree` mechanics for running 2-3 independent AI sessions in parallel, plus a portable pattern for scoped read-only subtasks.
 *   **Optional Maintain Phase — Loop Closure (`docs/MAINTAIN.md`)**: A deterministic monitor can trigger a read-only AI diagnosis that writes a new `[Detected]` entry into `SPECIFICATIONS.md`, re-entering the cycle at `/plan` — disabled by default, never deploys or merges on its own.
 *   **Native Claude Code Commands (`.claude/commands/`)**: `/spec /plan /build /test /code-simplify /ship /maintain` ship as real slash commands with autocomplete, not just chat text.
+*   **Per-Phase Skills (`.agents/skills/dbv-*/`)**: One skill per phase generated from the graph (`pg-guide.py --write-skills`), in the Agent Skills format Antigravity reads. The assistant only sees each description until it enters that phase, and `dbv-lint.py` fails if they drift from the graph. Claude Code commands stay as they are.
+*   **Index and Detail (`task.md`, `memory.md`)**: The file the AI reads at the start is a short index; closed work lives apart (`tasks/` and `memory.archive.md`) and is opened only when the topic matches. `agent-audit.py` warns by size (not by lines) and fails on a broken index link.
+*   **Currency Gate (`docs/FRESHNESS.md`, `scripts/dep-audit.py`)**: Stops the AI from writing with obsolete APIs or versions, or with invented packages. `/plan` verifies each new dependency against current documentation, `/test` runs with deprecation warnings as errors, and `dep-audit.py` checks the manifests against the "Versiones objetivo" in `project.config.md` (and, with `--online`, against npm and PyPI).
+*   **Documentation Gate (`scripts/doc-audit.py`)**: Every behaviour change updates its documentation in the same change. The script checks broken relative links, public Python functions without a docstring, and code changed with no change to CHANGELOG, README or `docs/`.
+*   **Security Gate (`docs/SECURITY.md`)**: The Security pass relies on the OWASP Top 10, the OWASP Top 10 for LLMs and CWE: every finding cites its identifier and evidence, and the project can declare its scanners (secrets, dependencies, static analysis), which the AI only runs with your confirmation.
+*   **Agent Roles (`docs/subtasks/`)**: Planner (`/plan`), verifier (`/test`) and independent reviewer (`/code-simplify`) as portable text templates, handing over through files that already exist. In Claude Code, thin adapters in `.claude/agents/`; elsewhere, paste them into a fresh session.
 *   **Open `AGENTS.md` Standard Compatible**: A thin `AGENTS.md` pointer (read by Codex, Cursor, Copilot, Windsurf, Jules, Zed and others) carries the same rules as `CLAUDE.md` and `GEMINI.md` without duplicating content: everything lives in `MASTER_PROMPT.md`.
 *   **Spec-to-Test Traceability (`REQ-NN` ↔ `@spec`)**: Every new requirement gets a unique ID in `SPECIFICATIONS.md`; code and tests cite it with `@spec REQ-NN`, and the linter reports requirements that are untagged, untested or duplicated. It is optional and backward-compatible: requirements without an ID in earlier projects keep working unchanged.
 *   **Deterministic Linter (`scripts/dbv-lint.py`)**: Python standard library only (3.8+). It checks the single-`return` rule with Guard Clauses through the AST, the `implementation_plan.md` Frontmatter and traceability. With `--changed` or `--staged` (pre-commit) it only looks at what you touch, so a legacy codebase is not flooded with warnings.
@@ -108,6 +114,11 @@ Prefer to do it yourself? See the [manual installation](#manual).
 *   **Native Desktop (Tauri v2) & Hybrid AI**: Production guides for desktop apps and a three-tier AI engine (local models, cloud with the key in the OS-native keyring, subscription agents via ACP), with Rust-specific standards (`Result` in IPC commands, no `.unwrap()` at runtime) and bundler-less frontend standards (IIFE).
 *   **Phase Graph (`docs/PROCEDURAL_GRAPH.json`)**: The cycle is described as transitions with a `condition` (the gate to move on), `guidance` (how to run the phase) and `pitfalls` (what to avoid), including the way back (Plan → Spec, Test → Build, Simplify → Build). Each phase command receives only its 2-hop neighborhood, generated with `scripts/pg-guide.py`, and the linter fails if a command drifts from the graph. Inspired by *[Procedural Graphs](https://arxiv.org/abs/2609.09153)* (Google).
 *   **Rejection Memory**: A section of `memory.md` that records approaches that were tried and discarded (an architecture rejected in the Architect Review, a reverted fix or refactor). The AI checks it before proposing, so no session repeats a path that already failed.
+*   **Portability Contract (`docs/PLATFORMS.md`)**: One source of truth and thin per-assistant adapters. Moving from Claude Code to Antigravity, Codex or Copilot never requires touching specs, tasks or memory; it includes the "switch test" and `scripts/agent-audit.py`, which checks that every activation file loads the same rules.
+*   **Optional Independent Review (`docs/subtasks/revisor.md`, `scripts/review-packet.py`)**: A self-contained packet (role, passes, standards, cited requirements, Rejection Memory and diff) for a clean-context review in a fresh session of any assistant. Enabled in `project.config.md`; by default nothing changes.
+*   **Portable Evals (`scripts/run-evals.py`)**: The evals runner without `bash` or `jq` (Windows included), with a per-eval timeout and each assistant's CLI in `AI_CLI`, so the same suite can be compared across assistants.
+*   **Trap Evals (`scripts/trap-evals.py`, `evals/traps/`)**: Measures whether the framework improves the outcome, not just whether the process is followed: four tasks with a realistic trap (deprecated API, an existing helper, unparameterised SQL, a key pasted in the prompt), deterministic graders the AI never sees, and two arms (with and without the framework) compared with a Wilson interval and an exact McNemar test. `validate` checks the graders without any AI.
+*   **Optional Guard and Orchestration (`scripts/guard.py`, `scripts/orchestrate.py`)**: One hook that works in both Claude Code and Antigravity (denies touching linter config, `--no-verify` and secrets) and a `git worktree` orchestrator with a scope contract and an objective check before merge. Neither is on by default, and no assistant's native feature is ever a requirement.
 
 ---
 
@@ -219,6 +230,9 @@ All control files of the framework reside inside the `dbv-specs-ops/` folder:
 | [`MARKETPLACE_PUBLISHING.md`](./docs/MARKETPLACE_PUBLISHING.md) | App marketplace submission guide & checklist (Microsoft Store, Uptodown, etc.). *(Optional for web projects)* |
 | [`templates/`](./docs/templates/) | AI specification templates (`AI_SPECIFICATIONS.template.md`), bilingual user guide templates (`IA.template.md`, `IA.en.template.md`) and clean `task.md` / `memory.md` templates (`task.template.md`, `memory.template.md`). |
 | [`REVIEW.md`](./docs/REVIEW.md) | Review passes and severities (Bugs / Security / Compliance, including `<coding_standards>`) used by `/code-simplify`. |
+| [`PLATFORMS.md`](./docs/PLATFORMS.md) | Portability contract: what each assistant loads, what is a native accelerator and its portable alternative, and the switch test. |
+| [`FRESHNESS.md`](./docs/FRESHNESS.md) | Currency gate: the code and dependencies the AI writes must not be obsolete or invented. |
+| [`SECURITY.md`](./docs/SECURITY.md) | Security gate: catalogues (OWASP, CWE), finding format and rules for the project's scanners. |
 | [`GUARDRAILS.md`](./docs/GUARDRAILS.md) | Deterministic guardrails (git/CI) that back up advisory prompt rules. *(Optional)* |
 | [`PARALLEL_WORK.md`](./docs/PARALLEL_WORK.md) | `git worktree` mechanics for running independent AI sessions in parallel (Orchestrator Mode). |
 | [`SOURCE_OF_TRUTH.md`](./docs/SOURCE_OF_TRUTH.md) | How to coexist with an external system (Jira, ServiceNow, etc.). *(Optional)* |
@@ -235,6 +249,15 @@ All control files of the framework reside inside the `dbv-specs-ops/` folder:
 | [`task.md`](./task.md) | The logbook. Quantitative progress (checklist), backlog, and **Context Snapshots**. |
 | [`evals/`](./evals/) + [`scripts/run-evals.sh`](./scripts/run-evals.sh) | *(Optional)* Regression suite for the agent's own configuration (`MASTER_PROMPT.md` and activation files) — not for your project's code. See `evals/README.md`. |
 | [`scripts/dbv-lint.py`](./scripts/dbv-lint.py) | Deterministic linter (Python 3.8+, no dependencies): single-`return` rule through the AST, plan Frontmatter, `@spec` traceability and the phase graph. `python dbv-specs-ops/scripts/dbv-lint.py --help`. |
+| [`scripts/run-evals.py`](./scripts/run-evals.py) | Portable evals runner (Python 3.8+, no `bash` or `jq`): `python dbv-specs-ops/scripts/run-evals.py`. |
+| [`scripts/review-packet.py`](./scripts/review-packet.py) | *(Optional)* Self-contained review packet for a clean-context reviewer (`--staged`, `--base REF`). |
+| [`scripts/agent-audit.py`](./scripts/agent-audit.py) | Audit of the files that steer the AI: consistent activators, hidden characters, pasted secrets. |
+| [`scripts/dep-audit.py`](./scripts/dep-audit.py) | Dependency currency (`package.json`, `requirements*.txt`, `pyproject.toml`, `Cargo.toml`): unpinned versions, drift from target versions and, with `--online`, outdated or non-existent packages. |
+| [`scripts/doc-audit.py`](./scripts/doc-audit.py) | Documentation: broken relative links, public Python functions without a docstring and (with `--changed`) code changed without docs. |
+| [`scripts/trap-evals.py`](./scripts/trap-evals.py) | *(Optional)* Trap evals (`evals/traps/`): `validate` checks the graders without AI; `run` compares with and without the framework. |
+| [`scripts/guard.py`](./scripts/guard.py) | *(Optional)* PreToolUse hook for Claude Code and Antigravity: denies touching linter config, `--no-verify` and secrets (`docs/GUARDRAILS.md`). |
+| [`scripts/orchestrate.py`](./scripts/orchestrate.py) | *(Optional)* Parallel sessions: one `git worktree` per worker, a scoped brief, and a scope `check` (`docs/PARALLEL_WORK.md`). |
+| [`.github/workflows/dbv-checks.yml`](./.github/workflows/dbv-checks.yml) | The framework's own CI: lint, phase graph, hygiene, links and graders. |
 | [`scripts/release-notes.py`](./scripts/release-notes.py) | GitHub Release from the CHANGELOG (Python 3.8+, `gh`): extracts a version's section (English first when `CHANGELOG.en.md` exists) and creates the Release; `/ship` offers it once per project. |
 | [`scripts/pg-guide.py`](./scripts/pg-guide.py) | Phase graph (Python 3.8+, no dependencies): validates its structure, prints a phase's context (`--node build`) and regenerates the command blocks (`--write-commands`). |
 | [`memory.md`](./memory.md) | **Context and Decisions.** Qualitative knowledge: active context, technical decisions (ADRs), lessons learned, **Rejection Memory** (discarded approaches) and relations map. AI must consult it at session start. |
@@ -245,6 +268,7 @@ All control files of the framework reside inside the `dbv-specs-ops/` folder:
 | File | Purpose |
 |---|---|
 | [`.claude/commands/`](./.claude/commands/) | *(Optional, Claude Code only)* Native slash commands for each phase (`/spec` … `/maintain`) with autocomplete; each one carries its phase context, generated from the graph. |
+| [`.agents/skills/`](./.agents/skills/) | *(Optional, Antigravity and Agent Skills-compatible assistants)* One skill per phase generated from the graph. Copy it to the project root, like the commands. |
 
 ---
 
@@ -285,6 +309,7 @@ Since AI assistants only load configuration files from the workspace root direct
     ```markdown
     Please read and follow the master instructions in dbv-specs-ops/docs/MASTER_PROMPT.md. All specs, tasks, and memory logs are located inside the dbv-specs-ops/ folder.
     ```
+    Antigravity users (or any assistant with Agent Skills): also copy [`.agents/skills/`](./.agents/skills/) to the root.
     Claude Code users: also copy the [`.claude/commands/`](./.claude/commands/) folder from this repo into
     your project root to get `/spec`, `/plan`, `/build`, `/test`, `/code-simplify`, `/ship` and `/maintain`
     as real native slash commands (with autocomplete) instead of plain chat text.

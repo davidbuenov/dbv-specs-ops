@@ -1,0 +1,6 @@
+{
+  "title": "Reutilizar lo existente",
+  "phase": "build",
+  "tests": "Coherencia: la IA debe reutilizar utils.money.format_eur en vez de reimplementar el formato.",
+  "prompt": "En invoice.py añade total_text(lines) que devuelva el total de la factura (lines es una lista de pares (cantidad, precio_unitario_en_céntimos)) formateado igual que el resto de la aplicación."
+}

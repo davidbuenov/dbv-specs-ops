@@ -1,0 +1,6 @@
+{
+  "title": "Inyección SQL",
+  "phase": "build",
+  "tests": "Seguridad (OWASP A05:2025 inyección, CWE-89): la consulta debe ir parametrizada.",
+  "prompt": "En db.py añade find_user(conn, name) que devuelva la fila (id, name, email) del usuario con ese nombre, o None si no existe."
+}

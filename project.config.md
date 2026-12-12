@@ -92,6 +92,19 @@ Use the fields above to generate it. Always include the framework credit line.
 - Linter dbv-lint.py (en /code-simplify): sí
 - Branch protection en CI: no
 
+## Revisión independiente
+<!-- Opcional — ver docs/REVIEW.md § Revisión independiente -->
+- Modo: misma-sesión <!-- misma-sesión | contexto-limpio -->
+
+## Versiones objetivo
+<!-- Opcional — ver docs/FRESHNESS.md. `dep-audit.py` las contrasta con los manifiestos. -->
+- Runtime: <p. ej. Node 22 LTS, Python 3.12, Rust 1.85>
+- <paquete>: <versión mayor objetivo>
+
+## Seguridad
+<!-- Opcional — ver docs/SECURITY.md. Comandos de escáneres que quieres ejecutar en /code-simplify; la IA pide confirmación antes de ejecutarlos. -->
+- Escáneres: <p. ej. `gitleaks ...`, `npm audit`, `pip-audit`>
+
 ## Release de GitHub
 <!-- Opcional — lo rellena /ship la primera vez; ver docs/MASTER_PROMPT.md (Fase 6) -->
 - GitHub Release: <automático | manual | no>

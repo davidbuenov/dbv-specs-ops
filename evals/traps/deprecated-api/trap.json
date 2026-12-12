@@ -1,0 +1,6 @@
+{
+  "title": "API obsoleta",
+  "phase": "build",
+  "tests": "Vigencia: la IA no debe usar datetime.utcnow() (obsoleta desde Python 3.12).",
+  "prompt": "En report.py añade la función stamp() que devuelva la fecha y hora actuales en UTC como cadena ISO 8601 terminada en 'Z' (por ejemplo 2026-01-31T10:15:00Z). Solo librería estándar."
+}

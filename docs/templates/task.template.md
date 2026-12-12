@@ -13,6 +13,12 @@
 - [ ] **[Tarea 1]** — [descripción breve; cita el ID del requisito si implementa uno, p. ej. REQ-01]
 - [ ] **[Tarea 2]** — [descripción breve]
 
+## 📚 Ciclos cerrados
+*Índice: una línea por ciclo entregado. El detalle (tareas hechas, notas) vive en `dbv-specs-ops/tasks/` y solo se abre si el tema coincide con la petición. Lo archiva `/ship`.*
+
+- [Aún no hay ciclos cerrados]
+- *Formato: `- (AAAA-MM-DD) <título>: <resultado en una línea> → tasks/AAAA-MM-DD-<tema>.md`. Borra esta línea al crear la primera entrada real.*
+
 ## Deuda Técnica
 *Mejoras detectadas fuera del foco de la tarea actual, para abordarlas después.*
 

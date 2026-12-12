@@ -7,6 +7,20 @@
 - [x] Verificado de punta a punta en `dbv-tauri-starter` (`template-v0.4.0`): Claude Code, Codex, Antigravity y Copilot conversando en la app real.
 - [ ] Las 12 lecciones de la cosecha 2026-10-19 (abajo) **no entran en la v3.2.0**: quedan para la siguiente.
 
+## ⏭️ Pendiente al volver al PC (2026-12-12)
+
+Cambios del ciclo «portabilidad + puertas + cinco opcionales» ya hechos y verificados en local (detalle en `memory.md`, ADR del 2026-12-12). Sin commit ni versión todavía.
+
+- [ ] **1. Medir:** `python scripts/trap-evals.py run --reps 5` con tu CLI en `AI_CLI`, en un entorno desechable. Es lo único que dice si el framework mejora el resultado. Anota el resultado en `memory.md`.
+- [ ] **2. Aligerar:** compactar el historial de `task.md` y `memory.md` con la regla nueva (índice + `tasks/` y `memory.archive.md`); mover `<coding_standards>` §6-8 a sus documentos solo si el punto 1 no muestra pérdida.
+- [ ] **3. Probar en sesiones reales:** Antigravity (¿lista las skills de fase?, ¿carga los agentes de `.agents/agents/`?, ¿`guard.py` deniega por JSON?) y un push a una rama de prueba para ver correr `dbv-checks.yml`. Actualiza `docs/PLATFORMS.md` («Pendiente de decisión»).
+- [ ] **4. README:** tabla «mínimo / recomendado / avanzado» para que se vea qué es el núcleo y qué es opcional.
+- [ ] **5. Trampas nuevas** en `evals/traps/` por cada incidente real (Rust con `unwrap`, test saltado, cambio fuera de alcance).
+- [ ] **6. `dep-audit.py --online`** una vez desde una máquina con red (solo se probó con respuestas simuladas).
+- [ ] **7. `/ship`:** publicar como **3.3.0** (decidido) y añadir las filas nuevas al manifiesto de `docs/UPGRADE_PROMPT.md`.
+
+Regla para no engordar: nada nuevo sin un eval que lo justifique.
+
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: Tomar de *Procedural Graphs* (arXiv:2609.09153) solo lo que mejora el SDD sin la infraestructura del paper, verificarlo de forma determinista y con la IA real, y documentarlo con honestidad (comparativas, referencias y enlace al paper).
 * **Estado actual**: IMPLEMENTADA Y VERIFICADA en el árbol de trabajo (scripts en Windows/Linux/Python 3.8 y tres pruebas con `claude -p`: Rejection Memory en `/plan`, creación de la sección en un proyecto antiguo y actualización v3.0.0 → v3.1.0). Pendiente de commit y tag por el usuario.

@@ -12,7 +12,7 @@ Regla general: **una instrucción en `MASTER_PROMPT.md` es una skill (recomendac
 |---|---|---|
 | **Git pre-commit hook** (`.git/hooks/pre-commit` o `pre-commit` framework) | Bloquea el commit si no hay test nuevo/actualizado para el fichero tocado, o si `CHANGELOG.md [Unreleased]` no se ha tocado | Bajo |
 | **Branch protection / required checks** (GitHub, GitLab) | Impide el merge si el pipeline de CI no ha pasado `/test` | Bajo (config de plataforma) |
-| **CI job dedicado** | Ejecuta lint/test/build en cada push y falla el pipeline si algo no pasa | Medio |
+| **CI job dedicado** | Ejecuta lint/test/build en cada push y falla el pipeline si algo no pasa. El propio framework trae `.github/workflows/dbv-checks.yml` con sus validadores | Medio |
 | **`.gitattributes` / CODEOWNERS** | Exige revisión humana en rutas protegidas (migraciones, infra) | Bajo |
 | **`scripts/dbv-lint.py`** (en pre-commit o CI) | Aplica por AST la regla de un solo `return` en Python; opcionalmente comprueba Frontmatter del plan, trazabilidad `@spec` y que el grafo de fases sea válido y esté sincronizado con `.claude/commands/` | Bajo (solo Python 3.8+) |
 
@@ -20,8 +20,8 @@ Regla general: **una instrucción en `MASTER_PROMPT.md` es una skill (recomendac
 
 Si el asistente usado sí soporta un mecanismo propio de enforcement, puede añadirse como capa extra — nunca como sustituto de lo anterior, porque solo cubre a esa IA concreta:
 
-- **Claude Code**: soporta `hooks` en `.claude/settings.json` (`PreToolUse`, etc.) que pueden bloquear o pedir aprobación antes de una acción.
-- **GitHub Copilot / Cursor / Windsurf / Gemini CLI**: no tienen un hook nativo equivalente hoy; el guardarraíl real para estos vive en git/CI, como en la tabla de arriba.
+- **Claude Code** y **Antigravity**: soportan hooks que pueden bloquear una acción antes de ejecutarla. `scripts/guard.py` es un único script para los dos (sección siguiente).
+- **GitHub Copilot / Cursor / Windsurf / Gemini CLI**: no tienen un hook equivalente que este framework haya verificado; el guardarraíl real para estos vive en git/CI, como en la tabla de arriba.
 
 ## Ejemplo mínimo (pre-commit agnóstico)
 
@@ -82,6 +82,46 @@ cortas legítimas, y falsos negativos si varias funciones comparten el exceso. S
 precisión real en JS/TS, la alternativa correcta es una regla de lint por AST (un plugin de ESLint a
 medida) que cuente los `return` de cada función individualmente y falle solo si hay más de uno fuera
 de guard clauses tempranas.
+
+## Guardarraíl en tiempo de ejecución (opcional): `scripts/guard.py`
+
+Un script de hook, portable, que **deniega antes de ejecutar** tres cosas que una IA con el contexto degradado
+tiende a hacer para «terminar»: (1) escribir en la configuración del linter o del pre-commit, en
+`.git/hooks/`, en `dbv-specs-ops/scripts/` o en la propia configuración de hooks; (2) ejecutar
+`git commit|push|... --no-verify`; (3) escribir algo con forma de clave privada, clave de AWS, token de GitHub
+o `sk-...`. Es una red de seguridad, no un límite: una IA decidida puede dar rodeos, y para eso siguen
+estando git y el CI. No está activado por defecto.
+
+**Claude Code** — `.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Write|Edit|MultiEdit|Bash",
+        "hooks": [{ "type": "command", "command": "python3 dbv-specs-ops/scripts/guard.py" }] }
+    ]
+  }
+}
+```
+
+**Antigravity** — `.agents/hooks.json` (formato de su documentación oficial; en Windows usa `python` en vez de `python3`):
+
+```json
+{
+  "dbv-guard": {
+    "PreToolUse": [
+      { "matcher": "write_file|edit_file|run_command",
+        "hooks": [{ "type": "command", "command": "python3 dbv-specs-ops/scripts/guard.py", "timeout": 10 }] }
+    ]
+  }
+}
+```
+
+- Entiende los dos formatos de entrada sin configurar nada: Claude Code deniega con salida 2 y el motivo en `stderr`; Antigravity, con `{"decision":"deny","reason":...}` por la salida estándar.
+- **Falla abierto**: si no entiende la entrada o no carga sus patrones, deja pasar y avisa por `stderr`.
+- Para permitir algo a propósito, quien maneja el asistente define `DBV_GUARD_ALLOW=config,no-verify,secrets` (o `all`) en su entorno. La IA no debe poder hacerlo por sí misma: el motivo del bloqueo ya se lo dice.
+- Probado con 28 casos sintéticos de las dos plataformas; **no** probado dentro de una sesión real de ninguna de las dos (`docs/PLATFORMS.md`, «Pendiente de decisión»).
 
 ## Dónde declararlo
 

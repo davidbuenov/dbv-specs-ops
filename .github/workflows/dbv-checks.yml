@@ -1,0 +1,45 @@
+# Comprobaciones del propio framework en cada push y pull request.
+# Son las mismas que puedes ejecutar a mano; no necesitan red ni dependencias (solo Python estándar).
+name: dbv-checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dbv-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    # ubuntu-22.04 porque todavía ofrece Python 3.8, la versión mínima que declaran los scripts.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.8", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Regla de un solo return y trazabilidad
+        run: python -I scripts/dbv-lint.py --strict
+      - name: Grafo de fases, comandos y skills sincronizados
+        run: |
+          python -I scripts/pg-guide.py --validate
+          python -I scripts/pg-guide.py --check-commands
+          python -I scripts/pg-guide.py --check-skills
+      - name: Higiene de los ficheros de instrucciones
+        run: python -I scripts/agent-audit.py
+      - name: Documentación (enlaces rotos)
+        run: python -I scripts/doc-audit.py
+      - name: Los calificadores de los evals con trampa discriminan
+        run: python -I scripts/trap-evals.py validate
