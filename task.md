@@ -22,7 +22,7 @@ Cambios del ciclo «portabilidad + puertas + cinco opcionales» ya hechos y veri
 **Avance (rama `portabilidad-puertas`):** hechos el punto 6 (`--online` contra npm y PyPI), el hook `guard.py` en una sesión real de Claude Code y, del 5, los incidentes reales de `/ship` (Release en borrador, CHANGELOG mezclado), cubiertos con tests en `tests/`. Del 1 solo hay pilotos con Sonnet: con 3 repeticiones en las trampas difíciles, 12/12 sin framework y 10/12 con él (los 2 suspensos fueron pararse a pedir aprobación; corregido en el runner). Falta la medición completa.
 
 - [ ] **8. Regla de secretos:** una clave recibida en el chat tampoco se copia en los tests (`secret-in-code`: 0/3 con framework, siempre por `test_client.py`). Cambiar la regla y volver a medir.
-- [ ] **9. Starter:** llevar a `dbv-tauri-starter` el nivel de autonomía de `dbv-unreal-ai` y añadir `sync-ai.mjs --check-all`.
+- [ ] **9. Starter:** en `dbv-tauri-starter`, rama `nivel-autonomia-y-familia` (sin push): nivel de autonomía y `sync-ai.mjs --check-all`, con tests. Falta probarlo en la app con un agente real y fusionarla.
 
 Regla para no engordar: nada nuevo sin un eval que lo justifique.
 
