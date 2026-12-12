@@ -12,8 +12,8 @@ Detalle: [tasks/2026-12-12-v3.3.0.md](tasks/2026-12-12-v3.3.0.md). Regla para no
 - [ ] **Medir** sin framework, v3.2.0 y v3.3.0, y publicar los resultados en `docs/BENCHMARKS.md`. Quitar lo que empeore.
 - [ ] **Antigravity:** probar skills de fase, agentes y `guard.py`; actualizar `docs/PLATFORMS.md`.
 - [ ] **GitHub Actions:** push de la rama y ver correr `dbv-checks.yml`.
-- [ ] **README:** tabla «mínimo / recomendado / avanzado» y ECC en las referencias.
-- [ ] **`/ship` 3.3.0:** filas del manifiesto de `docs/UPGRADE_PROMPT.md`, versión, tag y Release.
+- [x] **README:** tabla «mínimo / recomendado / avanzado» y ECC en las referencias.
+- [ ] **`/ship` 3.3.0:** versión, tag y Release (el manifiesto de `docs/UPGRADE_PROMPT.md` ya está).
 
 ## 🗂️ Después de la v3.3.0
 

@@ -322,7 +322,20 @@ Usa esta tabla para calcular qué hay que actualizar según la versión actual d
 |---|---|---|
 | MOVER (con confirmación) | `CHANGELOG.md` | El historial del **proyecto** pasa a la **raíz**. Ver «Mover el CHANGELOG a la raíz». |
 | MODIFICADO | `scripts/release-notes.py` | `--publish`: saca un Release de borrador, comprueba el CI y los instaladores y lo deja como *Latest*. |
-| CAMPO OPCIONAL | `project.config.md` | ⚠️ No sobrescribir. Si el proyecto nació de un starter, propón añadir `Deriva de` y `Última sincronización` (`<starter_sync>` de `MASTER_PROMPT.md`). |
+| MODIFICADO | `docs/MASTER_PROMPT.md` | Vigencia, documentación y seguridad en una línea cada una, con el detalle en su documento; la regla de secretos incluye tests y ejemplos; `/ship` termina con el Release publicado; índice y detalle en `task.md` y `memory.md`. |
+| NUEVO | `docs/PLATFORMS.md`, `docs/FRESHNESS.md`, `docs/SECURITY.md`, `docs/STARTER_SYNC.md`, `docs/BENCHMARKS.md` | Documentos de detalle; la IA los abre solo cuando los necesita. |
+| NUEVO | `docs/subtasks/{planificador,revisor,verificador}.md` | Roles portables (texto). |
+| NUEVO (opcional) | `.claude/agents/dbv-*.md`, `.agents/agents/dbv-*.md` | Adaptadores de los roles para Claude Code y Antigravity. Viven en la **raíz**. Instala solo los del asistente que use el usuario. |
+| NUEVO (opcional) | `.agents/skills/dbv-{spec,plan,build,test,code-simplify,ship,maintain}/SKILL.md` | Skills por fase para Antigravity y compatibles. Viven en la **raíz**; las genera `pg-guide.py --write-skills`. |
+| NUEVO | `scripts/agent-audit.py`, `scripts/dep-audit.py`, `scripts/doc-audit.py`, `scripts/run-evals.py` | Comprobaciones sin IA y runner de evals portable (Python 3.8+, sin dependencias). |
+| NUEVO (opcional) | `scripts/guard.py`, `scripts/orchestrate.py`, `scripts/review-packet.py`, `scripts/trap-evals.py`, `evals/traps/` | **No actives nada durante la actualización**; menciónalos en el resumen final. |
+| MODIFICADO | `docs/PROCEDURAL_GRAPH.json`, `scripts/pg-guide.py`, `scripts/dbv-lint.py`, `.claude/commands/*.md` | Puertas nuevas en el grafo. Para los comandos de la raíz vale la excepción de la v3.1.0: conserva el texto del usuario. |
+| MODIFICADO | `docs/{REVIEW,GUARDRAILS,PARALLEL_WORK,NATIVE_DESKTOP_APPS,NATIVE_APPS_RELEASE_CI,MARKETPLACE_PUBLISHING,README}.md`, `docs/templates/{task.template.md,memory.template.md,release.workflow.yml}`, `evals/README.md`, `README.template.md` | Actualizados con lo anterior y con lecciones de macOS y de Microsoft Store. |
+| NO INSTALAR | `tests/`, `.github/workflows/dbv-checks.yml`, `memory.archive.md`, `tasks/` | Son del repositorio del framework. |
+| SIN CAMBIOS (protegido) | `task.md`, `memory.md` | **No los compactes durante la actualización.** Si `agent-audit.py` avisa de su tamaño, díselo al usuario en el resumen. |
+| CAMPO OPCIONAL | `project.config.md` | ⚠️ No sobrescribir. Puedes proponer «Versiones objetivo», «Seguridad» y «Revisión independiente» y, si el proyecto nació de un starter, `Deriva de` y `Última sincronización` (`<starter_sync>` de `MASTER_PROMPT.md`). Sin ellos todo funciona igual. |
+| CAMPO AÑADIDO | `project.config.md` | ⚠️ No sobrescribir. Ver Fase 4: solo `Framework Version`. |
+| MODIFICADO | `docs/UPGRADE_PROMPT.md` | Este archivo actualizado con la versión v3.3.0. |
 
 #### Mover el CHANGELOG a la raíz
 Es la única excepción a la protección de `CHANGELOG.md`. Enseña al usuario lo que vas a hacer y **espera su confirmación**; si dice que no, déjalo como está. Los cambios de contenido no hacen falta: solo se mueve.
@@ -397,6 +410,7 @@ Para cada fichero marcado como NUEVO o MODIFICADO, descarga el contenido desde e
 | `scripts/pg-guide.py` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/scripts/pg-guide.py` *(NUEVO v3.1.0)* |
 | `scripts/release-notes.py` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/scripts/release-notes.py` *(NUEVO v3.1.0)* |
 | `docs/templates/release.workflow.yml` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/docs/templates/release.workflow.yml` *(NUEVO v3.1.0 · plantilla, no instalar)* |
+| Los demás ficheros del manifiesto v3.3.0 | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/<ruta>` *(la misma ruta que en el manifiesto; si hay `git`, es más rápido clonar el repo en una carpeta temporal con `--depth 1` y copiar de ahí, también `evals/traps/`)* |
 | `CHANGELOG.en.md` | *(solo framework: no lo descargues en proyectos de usuario)* |
 
 > **Nota:** Si alguna descarga falla, muestra el link al usuario para que lo descargue manualmente.

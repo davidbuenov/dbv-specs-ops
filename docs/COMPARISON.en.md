@@ -29,6 +29,8 @@ The cells for the other three frameworks were checked against their official doc
 
 > **BMAD version:** its current documentation describes **v7** (alpha, with a release planned for 2026-10-16), while the stable version is **v6.12**. Where they differ, this comparison follows the current official documentation and says so.
 
+> **What about [ECC](https://github.com/affaan-m/ECC)?** It is not in the tables because it is not an SDD framework: it is a set of agents, skills and hooks for the assistant, and it can live alongside any of these. `dbv-specs-ops` v3.3.0 adapts several of its ideas (live guard, instruction auditing, independent review, portability).
+
 ---
 
 ## 🤝 What they all share

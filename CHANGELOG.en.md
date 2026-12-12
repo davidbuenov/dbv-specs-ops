@@ -30,13 +30,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Optional multi-agent orchestration** (`scripts/orchestrate.py`): `plan`, `start`, `check` and `clean` over `git worktree`, from a JSON plan carrying the `scope_contract`; it detects scope and `REQ-NN` overlaps, simulates by default, and objectively checks that nobody left their scope. It launches no AI (`docs/PARALLEL_WORK.md`).
 - **Publishing the Release is now the last step of `/ship`** (`release-notes.py vX.Y.Z --publish`): checks that the tag's workflows succeeded and the installers are there (`--expect .msi,.dmg`), takes it out of draft, marks it *Latest* and verifies it. `/ship` is not done while the Release is a draft.
 - **Fixed step for projects derived from a starter** (`<starter_sync>` in `MASTER_PROMPT.md`, `Deriva de` in `project.config.md`): compared with the starter when starting and when shipping, in both directions. It tells you and asks; it never syncs on its own.
-- **Four harder trap evals** and a per-scenario breakdown in `trap-evals.py`.
+- **Six more trap evals** (ten in total), two of them from real incidents, and `trap-evals.py run --arm v3.2.0` to compare framework versions with each other: passes, tests written, time, steps and cost, with parallel runs (`--jobs`).
+- **Measured results** (`docs/BENCHMARKS.md`, in Spanish): every test run for this version, with its limits and what it does not improve.
+- **README:** a "minimum / recommended / advanced" table, and [ECC](https://github.com/affaan-m/ECC) by Affaan Mustafa among the inspirations: the live guard, instruction auditing, independent review and the portability contract come from analysing it.
 - **Script tests** (`tests/`), also run in CI.
 
 ### Changed
 - **Each project's `CHANGELOG.md` lives at the root**; the one in `dbv-specs-ops/` belongs to the framework. Existing projects move it when upgrading, after confirmation (`docs/UPGRADE_PROMPT.md`). `doc-audit.py` warns when histories or READMEs are mixed.
-- `docs/REVIEW.md` (new "Revisión independiente (opcional)" section), `docs/MASTER_PROMPT.md` (`/code-simplify` step), `project.config.md`, `evals/README.md`, `docs/README.md`, `docs/PLATFORMS.md`, `docs/templates/task.template.md`, `docs/templates/memory.template.md`, `docs/PARALLEL_WORK.md`, `README.md` and `README.en.md`, to document the above. `docs/MASTER_PROMPT.md` grows from 39.8 to about 43 KB with sections 6, 7 and 8 of `<coding_standards>`.
-- **Pending for `/ship`:** version number and the manifest rows of `docs/UPGRADE_PROMPT.md`.
+- `docs/REVIEW.md` (new "Revisión independiente (opcional)" section), `docs/MASTER_PROMPT.md` (`/code-simplify` step), `project.config.md`, `evals/README.md`, `docs/README.md`, `docs/PLATFORMS.md`, `docs/templates/task.template.md`, `docs/templates/memory.template.md`, `docs/PARALLEL_WORK.md`, `README.md` and `README.en.md`, to document the above. `docs/MASTER_PROMPT.md` goes from 39.8 to about 43 KB: sections 6, 7 and 8 of `<coding_standards>` take one line each, with the detail in their own document.
+- **Stricter secrets rule:** a key pasted in the chat is never written to any file, tests and examples included; tests use a made-up value.
+- This repository's own `task.md` and `memory.md`, compacted with the index-and-detail rule (from 48 to 15 KB at session start).
 
 ### Fixed
 - `release-notes.py --create` treated a Release still in draft as done and exited without an error.

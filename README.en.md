@@ -63,6 +63,7 @@ Prefer to do it yourself? See the [manual installation](#manual).
 
 - [Get Started in a Minute](#start)
 - [Key Features](#features)
+- [How much do I need to enable?](#levels)
 - [How It Differs from Other SDD Frameworks](#comparison)
 - [Origin & Inspiration](#origin)
 - [Visual Workflow](#workflow)
@@ -117,8 +118,21 @@ Prefer to do it yourself? See the [manual installation](#manual).
 *   **Portability Contract (`docs/PLATFORMS.md`)**: One source of truth and thin per-assistant adapters. Moving from Claude Code to Antigravity, Codex or Copilot never requires touching specs, tasks or memory; it includes the "switch test" and `scripts/agent-audit.py`, which checks that every activation file loads the same rules.
 *   **Optional Independent Review (`docs/subtasks/revisor.md`, `scripts/review-packet.py`)**: A self-contained packet (role, passes, standards, cited requirements, Rejection Memory and diff) for a clean-context review in a fresh session of any assistant. Enabled in `project.config.md`; by default nothing changes.
 *   **Portable Evals (`scripts/run-evals.py`)**: The evals runner without `bash` or `jq` (Windows included), with a per-eval timeout and each assistant's CLI in `AI_CLI`, so the same suite can be compared across assistants.
-*   **Trap Evals (`scripts/trap-evals.py`, `evals/traps/`)**: Measures whether the framework improves the outcome, not just whether the process is followed: four tasks with a realistic trap (deprecated API, an existing helper, unparameterised SQL, a key pasted in the prompt), deterministic graders the AI never sees, and two arms (with and without the framework) compared with a Wilson interval and an exact McNemar test. `validate` checks the graders without any AI.
+*   **Trap Evals (`scripts/trap-evals.py`, `evals/traps/`)**: Measures whether the framework improves the outcome, not just whether the process is followed: ten tasks with a realistic trap (deprecated API, unparameterised SQL, a key pasted in the prompt, a stale README…), deterministic graders the AI never sees, and several arms (without the framework, with it, and with earlier versions) compared with a Wilson interval and an exact McNemar test. `validate` checks the graders without any AI.
 *   **Optional Guard and Orchestration (`scripts/guard.py`, `scripts/orchestrate.py`)**: One hook that works in both Claude Code and Antigravity (denies touching linter config, `--no-verify` and secrets) and a `git worktree` orchestrator with a scope contract and an objective check before merge. Neither is on by default, and no assistant's native feature is ever a requirement.
+
+---
+
+<a name="levels"></a>
+## 🎚️ How Much Do I Need to Enable?
+
+You do not need all of it. Start at the minimum level and move up only when the project calls for it:
+
+| Level | Who it is for | What it includes | What you have to do |
+| :--- | :--- | :--- | :--- |
+| **Minimum** | Any project | The 6 phases, specifications, `task.md` and `memory.md` | Nothing beyond the one-sentence install |
+| **Recommended** | Projects you will publish or maintain | The above plus the AI-free checks: `dbv-lint.py`, `doc-audit.py`, `dep-audit.py` and `agent-audit.py` | Have Python 3.8+. Ask the AI to add them to *pre-commit* or CI ([`docs/GUARDRAILS.md`](./docs/GUARDRAILS.md)) |
+| **Advanced** | Teams, or agents working unsupervised | Live guard (`guard.py`), independent review, parallel sessions (`orchestrate.py`), evals and the Maintain phase | Enable each piece in `project.config.md` or in your assistant's settings. None is on by default |
 
 ---
 
@@ -167,6 +181,7 @@ This workflow is a unified, simplified version of industry pillars, adapted to b
 6. **[Agent Plugins](https://agent-plugins.org/specification):** The **vendor-neutral standard** (by Google, Amazon, Microsoft, OpenAI, Vercel) for packaging Agent Skills and MCP servers into a portable unit, integrated under `docs/AGENT_PLUGINS.md`.
 7. **[The AI-Native SDLC Playbook (Anthropic)](https://claude.com/blog/the-ai-native-sdlc-playbook):** The blueprint for **closing the loop** — adapted, vendor-agnostically, as the optional Maintain phase (`docs/MAINTAIN.md`), layered code review with severities (`docs/REVIEW.md`), deterministic guardrails (`docs/GUARDRAILS.md`), and formalized parallel worktree sessions (`docs/PARALLEL_WORK.md`).
 8. **[Procedural Graphs: Self-Evolving Execution Structures for LLM Agents (Google, Lu et al., 2026)](https://arxiv.org/abs/2609.09153):** **Procedural memory** as a graph: the phase cycle as transitions with `condition`, `guidance` and `pitfalls` (`docs/PROCEDURAL_GRAPH.json`), a local 2-hop context per phase instead of every rule at once, and the **Rejection Memory** in `memory.md`. Adapted, not copied: what was taken and what was not, in [`docs/PROCEDURAL_GRAPHS.md`](./docs/PROCEDURAL_GRAPHS.md).
+9. **[ECC (Affaan Mustafa)](https://github.com/affaan-m/ECC):** The **automatic checks around the agent**: hooks that deny dangerous actions, clean-context review, auditing of instruction files and one core for several assistants. Adapted, not copied: here they are dependency-free Python scripts that work with any assistant, without its catalogue of agents and skills.
 
 ---
 
@@ -254,7 +269,7 @@ All control files of the framework reside inside the `dbv-specs-ops/` folder:
 | [`scripts/agent-audit.py`](./scripts/agent-audit.py) | Audit of the files that steer the AI: consistent activators, hidden characters, pasted secrets. |
 | [`scripts/dep-audit.py`](./scripts/dep-audit.py) | Dependency currency (`package.json`, `requirements*.txt`, `pyproject.toml`, `Cargo.toml`): unpinned versions, drift from target versions and, with `--online`, outdated or non-existent packages. |
 | [`scripts/doc-audit.py`](./scripts/doc-audit.py) | Documentation: broken relative links, public Python functions without a docstring and (with `--changed`) code changed without docs. |
-| [`scripts/trap-evals.py`](./scripts/trap-evals.py) | *(Optional)* Trap evals (`evals/traps/`): `validate` checks the graders without AI; `run` compares with and without the framework. |
+| [`scripts/trap-evals.py`](./scripts/trap-evals.py) | *(Optional)* Trap evals (`evals/traps/`): `validate` checks the graders without AI; `run` compares with and without the framework, and across versions. |
 | [`scripts/guard.py`](./scripts/guard.py) | *(Optional)* PreToolUse hook for Claude Code and Antigravity: denies touching linter config, `--no-verify` and secrets (`docs/GUARDRAILS.md`). |
 | [`scripts/orchestrate.py`](./scripts/orchestrate.py) | *(Optional)* Parallel sessions: one `git worktree` per worker, a scoped brief, and a scope `check` (`docs/PARALLEL_WORK.md`). |
 | [`.github/workflows/dbv-checks.yml`](./.github/workflows/dbv-checks.yml) | The framework's own CI: lint, phase graph, hygiene, links and graders. |
@@ -517,3 +532,4 @@ And if you feel you've found the SDD framework of your life for working with AI 
 * **[Agent Plugins Specification](https://agent-plugins.org/specification)** — TSC of Core Maintainers (Google, Amazon, Microsoft, OpenAI, Vercel)
 * **[The AI-Native SDLC Playbook](https://claude.com/blog/the-ai-native-sdlc-playbook)** — Anthropic (loop closure, layered review, deterministic guardrails, parallel worktree sessions)
 * **[Procedural Graphs: Self-Evolving Execution Structures for LLM Agents](https://arxiv.org/abs/2609.09153)** — Yuxing Lu, Yicheng Chen, Shanchan Wu & Sercan Ö. Arık (Google, Georgia Tech, Peking University; arXiv:2609.09153, September 2026) (phase graph, local context, Rejection Memory)
+* **[ECC](https://github.com/affaan-m/ECC)** — Affaan Mustafa (hooks and runtime guardrails, instruction auditing, independent review, portability across assistants)

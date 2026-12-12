@@ -27,13 +27,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Orquestación multiagente opcional** (`scripts/orchestrate.py`): `plan`, `start`, `check` y `clean` sobre `git worktree`, a partir de un plan JSON con el `scope_contract`; detecta solapes de alcance y de `REQ-NN`, simula por defecto y comprueba objetivamente que nadie salió de su alcance. No lanza ninguna IA (`docs/PARALLEL_WORK.md`).
 - **Publicar el Release como último paso de `/ship`** (`release-notes.py vX.Y.Z --publish`): comprueba que los workflows del tag han terminado bien y que están los instaladores (`--expect .msi,.dmg`), lo saca de borrador, lo marca *Latest* y lo verifica. `/ship` no se da por cerrado con un Release en borrador.
 - **Paso fijo para proyectos derivados de un starter** (`<starter_sync>` en `MASTER_PROMPT.md`, `Deriva de` en `project.config.md`): se compara con el starter al empezar y al entregar, en los dos sentidos. Avisa y pregunta; nunca sincroniza solo.
-- **Cuatro evals con trampa más difíciles** y desglose por escenario en `trap-evals.py`.
+- **Seis evals con trampa más** (diez en total), dos de ellas de incidentes reales, y `trap-evals.py run --arm v3.2.0` para comparar versiones del framework entre sí: aciertos, tests escritos, tiempo, pasos y coste, con ejecuciones en paralelo (`--jobs`).
+- **Resultados medidos** (`docs/BENCHMARKS.md`): todas las pruebas de esta versión, con sus límites y lo que no mejora.
+- **README:** tabla de niveles «mínimo / recomendado / avanzado» y [ECC](https://github.com/affaan-m/ECC), de Affaan Mustafa, entre las inspiraciones: de su análisis salen el guardarraíl en vivo, la auditoría de instrucciones, la revisión independiente y el contrato de portabilidad.
 - **Tests de los scripts** (`tests/`), también en CI.
 
 ### Changed
 - **El `CHANGELOG.md` de cada proyecto vive en la raíz**; el de `dbv-specs-ops/` es del framework. Los proyectos existentes lo mueven al actualizar, con confirmación (`docs/UPGRADE_PROMPT.md`). `doc-audit.py` avisa si los historiales o los README están mezclados.
-- `docs/REVIEW.md` (sección «Revisión independiente (opcional)»), `docs/MASTER_PROMPT.md` (paso de `/code-simplify`), `project.config.md`, `evals/README.md`, `docs/README.md`, `docs/PLATFORMS.md`, `docs/templates/task.template.md`, `docs/templates/memory.template.md`, `docs/PARALLEL_WORK.md`, `README.md` y `README.en.md`, para documentar lo anterior. `docs/MASTER_PROMPT.md` crece de 39,8 a unos 43 KB con los apartados 6, 7 y 8 de `<coding_standards>`.
-- **Pendiente para `/ship`:** número de versión y filas del manifiesto de `docs/UPGRADE_PROMPT.md`.
+- `docs/REVIEW.md` (sección «Revisión independiente (opcional)»), `docs/MASTER_PROMPT.md` (paso de `/code-simplify`), `project.config.md`, `evals/README.md`, `docs/README.md`, `docs/PLATFORMS.md`, `docs/templates/task.template.md`, `docs/templates/memory.template.md`, `docs/PARALLEL_WORK.md`, `README.md` y `README.en.md`, para documentar lo anterior. `docs/MASTER_PROMPT.md` pasa de 39,8 a unos 43 KB: los apartados 6, 7 y 8 de `<coding_standards>` ocupan una línea cada uno y el detalle está en su documento.
+- **Regla de secretos más estricta:** una clave pegada en el chat no se escribe en ningún fichero, tampoco en tests ni ejemplos; en los tests se usa un valor inventado.
+- `task.md` y `memory.md` de este repositorio, compactados con la regla de índice y detalle (de 48 a 15 KB al empezar una sesión).
 
 ### Fixed
 - `release-notes.py --create` daba por hecho un Release que seguía en borrador («ya tiene Release») y salía sin error.

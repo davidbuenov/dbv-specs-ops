@@ -63,6 +63,7 @@ La IA descarga el framework en la subcarpeta `dbv-specs-ops/`, prepara los fiche
 
 - [Empezar en un minuto](#start)
 - [Características Principales](#features)
+- [¿Cuánto necesito activar?](#levels)
 - [¿En qué se diferencia de otros frameworks SDD?](#comparison)
 - [Origen e Inspiración](#origin)
 - [Flujo de Trabajo Visual](#workflow)
@@ -117,8 +118,21 @@ La IA descarga el framework en la subcarpeta `dbv-specs-ops/`, prepara los fiche
 *   **Contrato de Portabilidad (`docs/PLATFORMS.md`)**: Una sola fuente de verdad y adaptadores finos por asistente. Cambiar de Claude Code a Antigravity, Codex o Copilot no obliga a tocar specs, tareas ni memoria; incluye la «prueba del cambio» y `scripts/agent-audit.py`, que comprueba que todos los activadores cargan las mismas reglas.
 *   **Revisión Independiente Opcional (`docs/subtasks/revisor.md`, `scripts/review-packet.py`)**: Un paquete autocontenido (rol, pases, estándares, requisitos citados, Rejection Memory y diff) para revisar con contexto limpio en una sesión nueva de cualquier asistente. Se activa en `project.config.md`; por defecto todo sigue igual.
 *   **Evals Portables (`scripts/run-evals.py`)**: El runner de evals sin `bash` ni `jq` (Windows incluido), con límite de tiempo por eval y el CLI de cada asistente en `AI_CLI`, para comparar la misma suite entre asistentes.
-*   **Evals con Trampa (`scripts/trap-evals.py`, `evals/traps/`)**: Mide si el framework mejora el resultado y no solo si se sigue el proceso: cuatro tareas con una trampa realista (API obsoleta, helper ya existente, SQL sin parametrizar, clave pegada en el prompt), calificadores deterministas que la IA no ve, y dos brazos (con y sin framework) comparados con intervalo de Wilson y McNemar exacto. `validate` comprueba los calificadores sin IA.
+*   **Evals con Trampa (`scripts/trap-evals.py`, `evals/traps/`)**: Mide si el framework mejora el resultado y no solo si se sigue el proceso: diez tareas con una trampa realista (API obsoleta, SQL sin parametrizar, clave pegada en el prompt, README desfasado…), calificadores deterministas que la IA no ve, y varios brazos (sin framework, con él y con versiones anteriores) comparados con intervalo de Wilson y McNemar exacto. `validate` comprueba los calificadores sin IA.
 *   **Guardarraíl y Orquestación Opcionales (`scripts/guard.py`, `scripts/orchestrate.py`)**: Un único hook que sirve en Claude Code y en Antigravity (deniega tocar la configuración del linter, `--no-verify` y secretos) y un orquestador de `git worktree` con contrato de alcance y comprobación objetiva antes del merge. Ninguno está activado por defecto; la IA de cada asistente nunca es un requisito.
+
+---
+
+<a name="levels"></a>
+## 🎚️ ¿Cuánto Necesito Activar?
+
+No hace falta usarlo todo. Empieza por el nivel mínimo y sube solo cuando el proyecto lo pida:
+
+| Nivel | Para quién | Qué incluye | Qué tienes que hacer |
+| :--- | :--- | :--- | :--- |
+| **Mínimo** | Cualquier proyecto | Las 6 fases, especificaciones, `task.md` y `memory.md` | Nada más que la instalación de una frase |
+| **Recomendado** | Proyectos que vas a publicar o mantener | Lo anterior y las comprobaciones sin IA: `dbv-lint.py`, `doc-audit.py`, `dep-audit.py` y `agent-audit.py` | Tener Python 3.8+. Pide a la IA que las añada al *pre-commit* o a la CI ([`docs/GUARDRAILS.md`](./docs/GUARDRAILS.md)) |
+| **Avanzado** | Equipos, o agentes que trabajan sin supervisión | Guardarraíl en vivo (`guard.py`), revisión independiente, sesiones paralelas (`orchestrate.py`), evals y fase Maintain | Activar cada pieza en `project.config.md` o en la configuración de tu asistente. Ninguna viene activada |
 
 ---
 
@@ -167,6 +181,7 @@ Este flujo de trabajo es una versión unificada y simplificada de varios pilares
 6. **[Agent Plugins](https://agent-plugins.org/specification):** El **estándar neutral de la industria** (Google, Amazon, Microsoft, OpenAI, Vercel) para empaquetar Agent Skills y servidores MCP, integrado bajo `docs/AGENT_PLUGINS.md`.
 7. **[The AI-Native SDLC Playbook (Anthropic)](https://claude.com/blog/the-ai-native-sdlc-playbook):** El plano para **cerrar el loop** — adaptado de forma agnóstica de proveedor como la Fase Maintain opcional (`docs/MAINTAIN.md`), la revisión de código por pases con severidad (`docs/REVIEW.md`), los guardarraíles deterministas (`docs/GUARDRAILS.md`) y el trabajo paralelo formalizado con worktrees (`docs/PARALLEL_WORK.md`).
 8. **[Procedural Graphs: Self-Evolving Execution Structures for LLM Agents (Google, Lu et al., 2026)](https://arxiv.org/abs/2609.09153):** La **memoria procedimental** como grafo: el ciclo de fases como transiciones con `condition`, `guidance` y `pitfalls` (`docs/PROCEDURAL_GRAPH.json`), contexto local de 2 saltos por fase en vez de todas las reglas a la vez, y la **Rejection Memory** de `memory.md`. Adaptado, no copiado: qué se tomó y qué no, en [`docs/PROCEDURAL_GRAPHS.md`](./docs/PROCEDURAL_GRAPHS.md).
+9. **[ECC (Affaan Mustafa)](https://github.com/affaan-m/ECC):** Las **comprobaciones automáticas alrededor del agente**: hooks que deniegan acciones peligrosas, revisión con contexto limpio, auditoría de los ficheros de instrucciones y un mismo núcleo para varios asistentes. Adaptado, no copiado: aquí son scripts de Python sin dependencias que funcionan con cualquier asistente, sin su catálogo de agentes y skills.
 
 ---
 
@@ -255,7 +270,7 @@ Todos los archivos de control del framework residen dentro de la subcarpeta `dbv
 | [`scripts/agent-audit.py`](./scripts/agent-audit.py) | Auditoría de los ficheros que dirigen a la IA: activadores coherentes, caracteres invisibles, secretos pegados. |
 | [`scripts/dep-audit.py`](./scripts/dep-audit.py) | Vigencia de las dependencias (`package.json`, `requirements*.txt`, `pyproject.toml`, `Cargo.toml`): versión sin fijar, desvío de las versiones objetivo y, con `--online`, versiones por detrás o paquetes inexistentes. |
 | [`scripts/doc-audit.py`](./scripts/doc-audit.py) | Documentación: enlaces relativos rotos, funciones públicas de Python sin docstring y (con `--changed`) código cambiado sin documentación. |
-| [`scripts/trap-evals.py`](./scripts/trap-evals.py) | *(Opcional)* Evals con trampa (`evals/traps/`): `validate` comprueba los calificadores sin IA; `run` compara con y sin framework. |
+| [`scripts/trap-evals.py`](./scripts/trap-evals.py) | *(Opcional)* Evals con trampa (`evals/traps/`): `validate` comprueba los calificadores sin IA; `run` compara con y sin framework, y entre versiones. |
 | [`scripts/guard.py`](./scripts/guard.py) | *(Opcional)* Hook de PreToolUse para Claude Code y Antigravity: deniega tocar la config del linter, `--no-verify` y secretos (`docs/GUARDRAILS.md`). |
 | [`scripts/orchestrate.py`](./scripts/orchestrate.py) | *(Opcional)* Varias sesiones en paralelo: `git worktree` por trabajador, encargo con alcance y `check` del alcance (`docs/PARALLEL_WORK.md`). |
 | [`.github/workflows/dbv-checks.yml`](./.github/workflows/dbv-checks.yml) | CI del propio framework: lint, grafo de fases, higiene, enlaces y calificadores. |
@@ -518,3 +533,4 @@ Y si sientes que has encontrado el framework SDD de tu vida para trabajar con as
 * **[Agent Plugins Specification](https://agent-plugins.org/specification)** — TSC of Core Maintainers (Google, Amazon, Microsoft, OpenAI, Vercel)
 * **[The AI-Native SDLC Playbook](https://claude.com/blog/the-ai-native-sdlc-playbook)** — Anthropic (cierre de loop, revisión por capas, guardarraíles deterministas, sesiones paralelas con worktree)
 * **[Procedural Graphs: Self-Evolving Execution Structures for LLM Agents](https://arxiv.org/abs/2609.09153)** — Yuxing Lu, Yicheng Chen, Shanchan Wu & Sercan Ö. Arık (Google, Georgia Tech, Peking University; arXiv:2609.09153, septiembre de 2026) (grafo de fases, contexto local, Rejection Memory)
+* **[ECC](https://github.com/affaan-m/ECC)** — Affaan Mustafa (hooks y guardarraíles en tiempo de ejecución, auditoría de instrucciones, revisión independiente, portabilidad entre asistentes)
