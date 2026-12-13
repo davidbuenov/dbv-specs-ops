@@ -4,7 +4,7 @@
 
 <p align="right">🇪🇸 Español · <a href="./README.en.md">🇬🇧 Read in English</a></p>
 
-![Version](https://img.shields.io/badge/version-3.3.1-blue)
+![Version](https://img.shields.io/badge/version-3.4.0-blue)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
 ---
@@ -105,6 +105,7 @@ La IA descarga el framework en la subcarpeta `dbv-specs-ops/`, prepara los fiche
 *   **Puerta de Vigencia (`docs/FRESHNESS.md`, `scripts/dep-audit.py`)**: Evita que la IA escriba con APIs o versiones obsoletas o con paquetes inventados. En `/plan` verifica cada dependencia nueva contra la documentación vigente, en `/test` ejecuta con los avisos de deprecación como errores, y `dep-audit.py` revisa los manifiestos contra las «Versiones objetivo» de `project.config.md` (y, con `--online`, contra npm y PyPI).
 *   **Puerta de Documentación (`scripts/doc-audit.py`)**: Todo cambio de comportamiento actualiza su documentación en el mismo cambio. El script comprueba enlaces relativos rotos, funciones públicas de Python sin docstring y código cambiado sin ningún cambio en CHANGELOG, README o `docs/`.
 *   **Puerta de Seguridad (`docs/SECURITY.md`)**: El pase de Seguridad se apoya en OWASP Top 10, OWASP Top 10 para LLM y CWE: cada hallazgo cita su identificador y su evidencia, y el proyecto puede declarar sus escáneres (secretos, dependencias, análisis estático), que la IA solo ejecuta con tu confirmación.
+*   **Puerta de Accesibilidad (`docs/ACCESSIBILITY.md`)**: Si el proyecto tiene interfaz, `/test` comprueba WCAG 2.2 AA en cada pantalla, diálogo y tema, con una parte automática y una lista manual, y un fallo sin resolver bloquea `/ship`. También dice qué se puede afirmar en público y qué no.
 *   **Roles de Agente (`docs/subtasks/`)**: Planificador (`/plan`), verificador (`/test`) y revisor independiente (`/code-simplify`) como plantillas de texto portables, con traspaso por ficheros que ya existen. En Claude Code, adaptadores finos en `.claude/agents/`; en el resto, se pegan en una sesión nueva.
 *   **Compatible con el estándar abierto `AGENTS.md`**: Un puntero fino `AGENTS.md` (lo leen Codex, Cursor, Copilot, Windsurf, Jules, Zed y otros) comparte las mismas reglas que `CLAUDE.md` y `GEMINI.md`, sin duplicar contenido: todo vive en `MASTER_PROMPT.md`.
 *   **Trazabilidad Spec-to-Test (`REQ-NN` ↔ `@spec`)**: Cada requisito nuevo lleva un ID único en `SPECIFICATIONS.md`; el código y los tests lo citan con `@spec REQ-NN` y el linter avisa de los requisitos sin etiquetar, sin test o duplicados. Es opcional y retrocompatible: los requisitos sin ID de proyectos anteriores siguen funcionando sin cambios.
@@ -249,6 +250,7 @@ Todos los archivos de control del framework residen dentro de la subcarpeta `dbv
 | [`PLATFORMS.md`](./docs/PLATFORMS.md) | Contrato de portabilidad: qué carga cada asistente, qué es acelerador nativo y su alternativa portable, y la prueba del cambio. |
 | [`FRESHNESS.md`](./docs/FRESHNESS.md) | Puerta de vigencia: que el código y las dependencias que escribe la IA no sean obsoletos ni inventados. |
 | [`SECURITY.md`](./docs/SECURITY.md) | Puerta de seguridad: catálogos (OWASP, CWE), formato de hallazgo y reglas para los escáneres del proyecto. |
+| [`ACCESSIBILITY.md`](./docs/ACCESSIBILITY.md) | Puerta de accesibilidad: WCAG 2.2 AA, comprobación automática y manual, y qué se puede decir en público. |
 | [`GUARDRAILS.md`](./docs/GUARDRAILS.md) | Guardarraíles deterministas (git/CI) que respaldan las reglas advisory del prompt. *(Opcional)* |
 | [`PARALLEL_WORK.md`](./docs/PARALLEL_WORK.md) | Mecánica con `git worktree` para ejecutar sesiones de IA independientes en paralelo (Modo Orquestador). |
 | [`SOURCE_OF_TRUTH.md`](./docs/SOURCE_OF_TRUTH.md) | Cómo convivir con un sistema externo (Jira, ServiceNow, etc.). *(Opcional)* |
@@ -395,7 +397,7 @@ Listo. La IA detecta tu versión actual, calcula qué hay que actualizar y aplic
 - ✅ Añadir ficheros nuevos opcionales si faltan (ej: `dbv-specs-ops/docs/DESIGN.md` para proyectos con UI)
 - ✅ Mostrarte un resumen completo de todo lo que se aplicó
 
-> **Actualizar a la v3.3.1 no rompe nada de lo que ya tienes.** Tus especificaciones, tu backlog, tu `memory.md` y tu código no se tocan. Los requisitos sin ID siguen funcionando, y los IDs `REQ-NN` solo son obligatorios para lo que escribas a partir de ahora. La sección *Rejection Memory* la crea la IA en tu `memory.md` la primera vez que tenga algo que registrar.
+> **Actualizar a la v3.4.0 no rompe nada de lo que ya tienes.** Tus especificaciones, tu backlog, tu `memory.md` y tu código no se tocan. Los requisitos sin ID siguen funcionando, y los IDs `REQ-NN` solo son obligatorios para lo que escribas a partir de ahora. La sección *Rejection Memory* la crea la IA en tu `memory.md` la primera vez que tenga algo que registrar.
 
 #### Qué NO tocará nunca
 
@@ -470,7 +472,7 @@ Realiza un Fork del repositorio, crea una rama descriptiva y abre una Pull Reque
 <a name="status"></a>
 ## 🛠 Estado
 
-* **Versión:** 3.3.1
+* **Versión:** 3.4.0
 * **Metodología:** Spec-Driven Development (SDD)
 * **Objetivo:** Plantilla universal de desarrollo asistido por IA para cualquier plataforma y asistente.
 

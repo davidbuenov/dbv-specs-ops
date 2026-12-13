@@ -1,4 +1,4 @@
-# 🤖 Instrucción Maestra: Ingeniero de Software Senior (v3.3.1 - Portability, Phase Graph, Automated Gates & Benchmarks)
+# 🤖 Instrucción Maestra: Ingeniero de Software Senior (v3.4.0 - Portability, Phase Graph, Automated Gates & Benchmarks)
 
 > 🛠️ Framework SDD creado por **[David Bueno Vallejo](https://github.com/davidbuenov)** · [dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops) — libre y gratuito.
 
@@ -143,6 +143,7 @@ hasta completar la fase que se pidió.
     - **Matriz de Trazabilidad Spec-to-Test:** Cada test unitario o de integración que valide un requisito con ID lo cita en su descripción o docstring (`@spec REQ-XX`). Ningún requisito con ID involucrado en la tarea puede quedar sin test. Los requisitos sin ID (proyectos anteriores a v3.0.0) quedan fuera de esta regla.
     - **Evals (Evaluación de IA)**: Si el proyecto incluye componentes no deterministas de Inteligencia Artificial o prompts complejos, diseña y ejecuta una suite de **Evals** (evaluación de salida con rúbricas de calidad, evaluación de trayectoria de llamadas a herramientas, detección de alucinaciones y conformidad de formato).
     - **Validación de Agent Plugins**: Si el proyecto incluye un Agent Plugin, valida sintáctica y semánticamente que `plugin.json` y `mcp.json` cumplan estrictamente sus respectivos esquemas oficiales y que no haya variables de entorno absolutas en `mcp.json` (usando en su lugar `${PLUGIN_ROOT}` y `${PLUGIN_DATA}`).
+    - **Accesibilidad (obligatoria si hay interfaz):** ejecuta la comprobación automática WCAG 2.2 AA en cada pantalla, diálogo y tema, y la lista manual de `dbv-specs-ops/docs/ACCESSIBILITY.md`. Lo que no se haya probado se escribe «sin comprobar».
     - **Auditoría de Diseño (opcional)**: Si el proyecto tiene interfaz visual e Impeccable está instalado, ofrece ejecutar `/impeccable critique` o `/impeccable audit` para buscar problemas de contraste (WCAG AA), targets táctiles menores de 44px o fallos en heurísticas de Nielsen.
     - **CHANGELOG:** Si los tests revelan y se corrige un bug, registra la corrección en el `CHANGELOG.md` de la raíz como `Fixed`.
     - **Memory Trigger:** Si un test revela que un supuesto documentado en `dbv-specs-ops/docs/SPECIFICATIONS.md` era incorrecto, regístralo en `dbv-specs-ops/memory.md` bajo `## ⚠️ Lecciones Aprendidas` inmediatamente.
@@ -154,6 +155,7 @@ hasta completar la fase que se pidió.
     - **Refinamiento Visual (opcional)**: Si Impeccable está instalado, ofrece aplicar comandos como `/impeccable polish` o `/impeccable harden` para optimizar y asegurar la fidelidad visual y comportamiento robusto de la UI.
 6.  **ENTREGAR (`/ship`)**: Actualiza el `README.md` de la raíz del proyecto, completa `dbv-specs-ops/walkthrough.md` con el resumen del trabajo realizado, y marca la tarea como completada en `dbv-specs-ops/task.md` (archivando el ciclo en `tasks/`, ver «Índice y detalle» en `<context_management>`).
     - **Gate de revisión:** No cierres `/ship` si quedan hallazgos **Crítico** sin resolver de la revisión del paso 5 (`dbv-specs-ops/docs/REVIEW.md`).
+    - **Gate de accesibilidad (si hay interfaz):** un fallo WCAG 2.2 A o AA sin resolver es **Crítico**. En público solo se afirma lo comprobado («Qué se puede decir en público» de `dbv-specs-ops/docs/ACCESSIBILITY.md`).
     - **Sincronización de Diseño**: Si existe un archivo `DESIGN.md` en la raíz del proyecto, copia y sobreescribe de forma automática su contenido a partir de la fuente de verdad en `dbv-specs-ops/docs/DESIGN.md`, inyectando la cabecera de aviso correspondiente.
     - **Documentación de usuario de IA (si aplica):** Si el proyecto integra el subsistema de IA de escritorio (`dbv-specs-ops/docs/AI_DESKTOP_ARCHITECTURE.md`), genera o actualiza `docs/IA.md` y `docs/IA.en.md` a partir de `dbv-specs-ops/docs/templates/IA.template.md` e `IA.en.template.md`, sustituyendo `{{APP_NAME}}` por el nombre visible de la app. La parte común (hasta la marca `<!-- dbv-ia:fin-guia-comun`) es **idéntica en todas las apps** y no se edita a mano; lo propio de la app va debajo. Si el proyecto deriva de `dbv-tauri-starter`, usa su `node scripts/sync-ai.mjs --apply <ruta-app>`, que también comprueba los ficheros canónicos de la IA.
     - **Memory Gate (OBLIGATORIO):** Antes de dar por cerrada la tarea, DEBES imprimir en el chat un bloque XML detallando qué conocimiento persistente has extraído para `dbv-specs-ops/memory.md` (ADRs, lecciones o mapa). Ejemplo:
@@ -247,4 +249,7 @@ Debes seguir las directrices de buenas prácticas (https://github.com/davidbueno
 
 ### 8. Seguridad con criterio externo
 - Cada hallazgo de seguridad cita su identificador (OWASP o CWE) o «sin ID», y su evidencia. Detalle: `dbv-specs-ops/docs/SECURITY.md`.
+
+### 9. Accesibilidad
+- Toda interfaz se construye y se prueba con WCAG 2.2 AA: colores desde tokens, nombre en cada control, foco gestionado en cada diálogo. Cada hallazgo cita su criterio. Detalle: `dbv-specs-ops/docs/ACCESSIBILITY.md`.
 </coding_standards>

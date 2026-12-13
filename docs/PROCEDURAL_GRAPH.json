@@ -128,8 +128,8 @@
       "relation": "LEADS_TO",
       "target": "Test",
       "condition": "La porción está implementada, compila o se ejecuta sin errores y está anotada en CHANGELOG.md.",
-      "guidance": "Escribe y ejecuta tests deterministas que citen @spec REQ-NN para cada requisito tocado (el rol de docs/subtasks/verificador.md puede ejecutar y reportar las comprobaciones con evidencias). Con componentes de IA, añade Evals; con un Agent Plugin, valida plugin.json y mcp.json. Vigencia: ejecuta los tests con los avisos de deprecación como errores si el stack lo permite y, si hay manifiestos de dependencias, python dbv-specs-ops/scripts/dep-audit.py.",
-      "pitfalls": "No marques una tarea como hecha sin un test en verde. No ignores un aviso de deprecación: corrígelo o anótalo como Deuda Técnica. Si un enfoque falla y lo reviertes, regístralo en la Rejection Memory antes de probar otro."
+      "guidance": "Escribe y ejecuta tests deterministas que citen @spec REQ-NN para cada requisito tocado (el rol de docs/subtasks/verificador.md puede ejecutar y reportar las comprobaciones con evidencias). Con componentes de IA, añade Evals; con un Agent Plugin, valida plugin.json y mcp.json. Si hay interfaz, comprueba WCAG 2.2 AA en cada pantalla, diálogo y tema, y haz la lista manual de docs/ACCESSIBILITY.md. Vigencia: ejecuta los tests con los avisos de deprecación como errores si el stack lo permite y, si hay manifiestos de dependencias, python dbv-specs-ops/scripts/dep-audit.py.",
+      "pitfalls": "No marques una tarea como hecha sin un test en verde. No ignores un aviso de deprecación: corrígelo o anótalo como Deuda Técnica. No des por accesible lo que solo ha pasado axe: lo no probado va como «sin comprobar». Si un enfoque falla y lo reviertes, regístralo en la Rejection Memory antes de probar otro."
     },
     {
       "source": "Test",
@@ -159,7 +159,7 @@
       "source": "Simplify",
       "relation": "CONVERGES_TO",
       "target": "Ship",
-      "condition": "Cero hallazgos Crítico, dbv-lint.py sin errores (si aplica) y tests en verde tras el refactor.",
+      "condition": "Cero hallazgos Crítico (incluidos los WCAG 2.2 A/AA si hay interfaz), dbv-lint.py sin errores (si aplica) y tests en verde tras el refactor.",
       "guidance": "Imprime <memory_update_proposal>. Actualiza README.md de la raíz (ningún cambio de comportamiento sin su documentación; ejecuta python dbv-specs-ops/scripts/doc-audit.py --changed y corrige los enlaces rotos), sincroniza DESIGN.md derivado si existe, completa walkthrough.md, pregunta el tipo de versión, publica el CHANGELOG.md de la raíz y propone commit + tag. Si el CI crea el Release como borrador, deja anotado en task.md que falta publicarlo.",
       "pitfalls": "No ejecutes git push (solo sugiérelo). No cierres sin <memory_update_proposal>. No escribas en el CHANGELOG.md ni en el README.md de dbv-specs-ops/: son del framework. No generes start/stop en apps de escritorio, librerías o CLIs."
     },

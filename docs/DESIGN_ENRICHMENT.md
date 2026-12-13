@@ -21,6 +21,8 @@ npx skillui --url <url-del-sitio-de-referencia>
 ---
 
 ## 🔍 2. Impeccable: Auditorías Dual-Agente y Refinamiento Visual
+> La auditoría de accesibilidad obligatoria no depende de Impeccable: está en [`ACCESSIBILITY.md`](./ACCESSIBILITY.md).
+
 **Impeccable** es un skill multi-agente diseñado para auditar la UX/UI, verificar contraste y accesibilidad (WCAG AA), y pulir el diseño de interfaces construidas.
 
 ### Instalación Acotada

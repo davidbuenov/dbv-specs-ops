@@ -4,7 +4,7 @@
 
 <p align="right">🇬🇧 English · <a href="./README.md">🇪🇸 Leer en español</a></p>
 
-![Version](https://img.shields.io/badge/version-3.3.1-blue)
+![Version](https://img.shields.io/badge/version-3.4.0-blue)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
 ---
@@ -105,6 +105,7 @@ Prefer to do it yourself? See the [manual installation](#manual).
 *   **Currency Gate (`docs/FRESHNESS.md`, `scripts/dep-audit.py`)**: Stops the AI from writing with obsolete APIs or versions, or with invented packages. `/plan` verifies each new dependency against current documentation, `/test` runs with deprecation warnings as errors, and `dep-audit.py` checks the manifests against the "Versiones objetivo" in `project.config.md` (and, with `--online`, against npm and PyPI).
 *   **Documentation Gate (`scripts/doc-audit.py`)**: Every behaviour change updates its documentation in the same change. The script checks broken relative links, public Python functions without a docstring, and code changed with no change to CHANGELOG, README or `docs/`.
 *   **Security Gate (`docs/SECURITY.md`)**: The Security pass relies on the OWASP Top 10, the OWASP Top 10 for LLMs and CWE: every finding cites its identifier and evidence, and the project can declare its scanners (secrets, dependencies, static analysis), which the AI only runs with your confirmation.
+*   **Accessibility Gate (`docs/ACCESSIBILITY.md`)**: If the project has an interface, `/test` checks WCAG 2.2 AA on every screen, dialog and theme, with an automated part and a manual list, and an unresolved failure blocks `/ship`. It also says what may and may not be claimed in public.
 *   **Agent Roles (`docs/subtasks/`)**: Planner (`/plan`), verifier (`/test`) and independent reviewer (`/code-simplify`) as portable text templates, handing over through files that already exist. In Claude Code, thin adapters in `.claude/agents/`; elsewhere, paste them into a fresh session.
 *   **Open `AGENTS.md` Standard Compatible**: A thin `AGENTS.md` pointer (read by Codex, Cursor, Copilot, Windsurf, Jules, Zed and others) carries the same rules as `CLAUDE.md` and `GEMINI.md` without duplicating content: everything lives in `MASTER_PROMPT.md`.
 *   **Spec-to-Test Traceability (`REQ-NN` ↔ `@spec`)**: Every new requirement gets a unique ID in `SPECIFICATIONS.md`; code and tests cite it with `@spec REQ-NN`, and the linter reports requirements that are untagged, untested or duplicated. It is optional and backward-compatible: requirements without an ID in earlier projects keep working unchanged.
@@ -248,6 +249,7 @@ All control files of the framework reside inside the `dbv-specs-ops/` folder:
 | [`PLATFORMS.md`](./docs/PLATFORMS.md) | Portability contract: what each assistant loads, what is a native accelerator and its portable alternative, and the switch test. |
 | [`FRESHNESS.md`](./docs/FRESHNESS.md) | Currency gate: the code and dependencies the AI writes must not be obsolete or invented. |
 | [`SECURITY.md`](./docs/SECURITY.md) | Security gate: catalogues (OWASP, CWE), finding format and rules for the project's scanners. |
+| [`ACCESSIBILITY.md`](./docs/ACCESSIBILITY.md) | Accessibility gate: WCAG 2.2 AA, automated and manual checks, and what may be claimed in public. |
 | [`GUARDRAILS.md`](./docs/GUARDRAILS.md) | Deterministic guardrails (git/CI) that back up advisory prompt rules. *(Optional)* |
 | [`PARALLEL_WORK.md`](./docs/PARALLEL_WORK.md) | `git worktree` mechanics for running independent AI sessions in parallel (Orchestrator Mode). |
 | [`SOURCE_OF_TRUTH.md`](./docs/SOURCE_OF_TRUTH.md) | How to coexist with an external system (Jira, ServiceNow, etc.). *(Optional)* |
@@ -394,7 +396,7 @@ That's it. The AI detects your current version, calculates what needs updating, 
 - ✅ Add new optional files if missing (e.g. `dbv-specs-ops/docs/DESIGN.md` for UI projects)
 - ✅ Show you a full summary of every change applied
 
-> **Upgrading to v3.3.1 breaks nothing you already have.** Your specifications, backlog, `memory.md` and code are not touched. Requirements without an ID keep working, and `REQ-NN` IDs are only required for what you write from now on. The AI adds the *Rejection Memory* section to your `memory.md` the first time it has something to record.
+> **Upgrading to v3.4.0 breaks nothing you already have.** Your specifications, backlog, `memory.md` and code are not touched. Requirements without an ID keep working, and `REQ-NN` IDs are only required for what you write from now on. The AI adds the *Rejection Memory* section to your `memory.md` the first time it has something to record.
 
 #### What the AI will NEVER touch
 
@@ -469,7 +471,7 @@ Fork, create a descriptive branch, and open a Pull Request. See the Contributing
 <a name="status"></a>
 ## 🛠 Status
 
-* **Version:** 3.3.1
+* **Version:** 3.4.0
 * **Methodology:** Spec-Driven Development (SDD)
 * **Goal:** Universal AI-assisted development template for any platform and assistant.
 

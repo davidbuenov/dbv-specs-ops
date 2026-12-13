@@ -1,7 +1,7 @@
 # Changelog — dbv-specs-ops (English)
 
 English release notes for this framework. They are the first half of each GitHub Release
-(`scripts/release-notes.py` puts them above the Spanish text). Versions 3.3.1, 3.3.0, 3.2.0, 3.1.0 and 3.0.0 are
+(`scripts/release-notes.py` puts them above the Spanish text). Versions 3.4.0, 3.3.1, 3.3.0, 3.2.0, 3.1.0 and 3.0.0 are
 translated in full; earlier ones are condensed. The detailed reference, in Spanish, is
 [CHANGELOG.md](./CHANGELOG.md).
 
@@ -12,7 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [3.4.0] — 2026-12-13
+
+Accessibility becomes a delivery gate. **Backward compatible:** it only affects projects with an interface, and the upgrade does not touch their code.
+
+### Added
+- **Accessibility gate** (`docs/ACCESSIBILITY.md`, `<coding_standards>` §9): WCAG 2.2 AA in every project with an interface. It brings the automated check with axe-core on every screen, dialog and theme, the manual list with its criteria, the most frequent failures, and what may be claimed in public depending on what was checked. It comes from the audits of `dbv-unreal-ai` and `dbv-tauri-starter`.
+
 ### Changed
+- `/test` includes accessibility, which until now was optional and required Impeccable. An A or AA failure is **Critical** in `docs/REVIEW.md` and blocks `/ship`.
+- An existing project starts with an inventory: it is not asked to fix everything at once.
 - `docs/UPGRADE_PROMPT.md`: how to resolve the `subtree pull` conflict after deleting the framework's own files.
 
 ---

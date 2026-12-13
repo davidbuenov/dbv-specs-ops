@@ -14,13 +14,14 @@ Cada revisión de código debe recorrer estos tres pases y etiquetar cada hallaz
    - *Verificación determinista*: ejecuta `python dbv-specs-ops/scripts/dbv-lint.py --changed` (solo lo que toca el cambio) y trata sus errores como hallazgos de Cumplimiento.
    - *Vigencia*: si el cambio añade o actualiza dependencias o usa una API externa, comprueba que la verificó contra la documentación vigente (`<coding_standards>` §6) y ejecuta `python dbv-specs-ops/scripts/dep-audit.py`; una API o versión obsoleta sin verificar es un hallazgo **Importante** (**Crítico** si es una dependencia que no existe en su registro).
    - *Trazabilidad (solo requisitos con ID)*: los tests nuevos que validan un requisito llevan la etiqueta `@spec REQ-XX`.
+   - *Accesibilidad (si hay interfaz)*: un fallo WCAG 2.2 A o AA es un hallazgo **Crítico** y cita su criterio (p. ej. 1.4.3). Criterio y lista: `docs/ACCESSIBILITY.md`.
    - *Apps Tauri*: ningún `.unwrap()`/`.expect()` en comandos `#[tauri::command]` ni en código de runtime (salvo arranque y tests); se respetan las trampas de `docs/NATIVE_DESKTOP_APPS.md` §6; la detección de entorno vive solo en `api.js` (`runningInTauri`, ver `docs/WEB_TO_DESKTOP_MIGRATION.md` §3.1).
 
 ## Niveles de severidad
 
 | Nivel | Significado | Bloquea `/ship` |
 |---|---|---|
-| **Crítico** | Rompe comportamiento, filtra datos o incumple una política de seguridad | Sí |
+| **Crítico** | Rompe comportamiento, filtra datos, incumple una política de seguridad o WCAG 2.2 A/AA | Sí |
 | **Importante** | Afecta a la calidad o mantenibilidad pero no es bloqueante | No, pero debe registrarse en `CHANGELOG.md` |
 | **Nit** | Estilo, nombres, formato | No — máximo 5 por revisión, el resto se resume como recuento |
 

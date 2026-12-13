@@ -7,7 +7,8 @@
 - [x] **Benchmark con Claude:** Sonnet (65 ejecuciones válidas) y Haiku (88), con v3.0.0, v3.2.0 y v3.3.0, en `docs/BENCHMARKS.md`.
 - [x] **Actualización probada** en un proyecto de prueba v3.2.0 (Haiku) y en `dbv-tauri-starter`; los dos fallos encontrados se corrigen en la v3.3.1.
 - [x] **v3.3.1 publicada** y `dbv-tauri-starter` limpio en su `master` local (sin push).
-- [ ] **Actualizar las apps derivadas** a la v3.3.1; la del CHANGELOG mezclado, la última y con revisión.
+- [ ] **Publicar la v3.4.0** (puerta de accesibilidad): commit en `master` local; falta el sí de David para push, tag y Release.
+- [ ] **Actualizar las apps derivadas** a la v3.4.0; la del CHANGELOG mezclado, la última y con revisión.
 - [ ] **Starter:** probar con un agente real y fusionar la rama `nivel-autonomia-y-familia` de `dbv-tauri-starter`; llevar a las apps derivadas el arreglo de permisos de la `template-v0.5.2`.
 - [ ] **12 lecciones de escritorio e IA** por convertir en reglas. Las más graves: escapes con barra invertida corrompidos por el shell y exfiltración por imagen Markdown en la salida de un modelo → [tasks/2026-10-19-lecciones-escritorio.md](tasks/2026-10-19-lecciones-escritorio.md)
 
@@ -28,6 +29,6 @@
 
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
-> **Última actualización:** 2026-12-12
-> **Punto exacto:** v3.3.1 publicada en `master` con tag y Release.
-> **Próximo paso:** actualizar las apps derivadas y cerrar `dbv-tauri-starter`.
+> **Última actualización:** 2026-12-13
+> **Punto exacto:** v3.4.0 en `master` local, sin publicar. La última publicada es la v3.3.1.
+> **Próximo paso:** publicar la v3.4.0 y actualizar las apps derivadas.

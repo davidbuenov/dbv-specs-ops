@@ -45,11 +45,11 @@ Lee el fichero `project.config.md`:
 - Si **no existe** ese campo → pregunta al usuario:
   > *"¿Qué versión de dbv-specs-ops estás usando? Puedes encontrarla buscando en tu `CHANGELOG.md` el primer commit del proyecto, o mirando qué ficheros de plataforma tienes (`.windsurfrules` fue añadido en v1.1.0, `project.config.md` en v1.2.0)."*
 
-La versión más reciente del framework es: **3.3.1**
+La versión más reciente del framework es: **3.4.0**
 
 > Esta es la **única** línea de este documento donde se escribe la versión actual. Las Fases 4 y 6 se refieren a ella como «la versión más reciente de la Fase 1» — no copies el número en otros sitios.
 
-Si el usuario ya tiene la **v3.3.1**, informa de que el proyecto está al día. No hay nada que hacer.
+Si el usuario ya tiene la **v3.4.0**, informa de que el proyecto está al día. No hay nada que hacer.
 </version_detection_phase>
 
 ---
@@ -345,6 +345,15 @@ Usa esta tabla para calcular qué hay que actualizar según la versión actual d
 | MODIFICADO | `docs/MASTER_PROMPT.md`, `docs/BENCHMARKS.md` | El nivel elegido se anota en `project.config.md`; resultados con Claude Sonnet y Haiku. |
 | CAMPO AÑADIDO | `project.config.md` | ⚠️ No sobrescribir. `Framework Version` (Fase 4) y, con la respuesta del usuario, `Nivel de comprobaciones` (Fase 6). |
 
+### v3.4.0 (cambios desde v3.3.1)
+| Acción | Fichero | Nota |
+|---|---|---|
+| NUEVO | `docs/ACCESSIBILITY.md` | Puerta de accesibilidad WCAG 2.2 AA para proyectos con interfaz. |
+| MODIFICADO | `docs/MASTER_PROMPT.md`, `docs/REVIEW.md`, `docs/DESIGN_ENRICHMENT.md`, `docs/README.md` | La accesibilidad es obligatoria en `/test` y bloquea `/ship` si el proyecto tiene interfaz. |
+| MODIFICADO | `docs/PROCEDURAL_GRAPH.json`, `.claude/commands/*.md`, `.agents/skills/dbv-*/SKILL.md` | Para los comandos de la raíz vale la excepción de la v3.1.0: conserva el texto del usuario. |
+| AVISAR | Proyectos con interfaz | **No cambies su código durante la actualización.** Dile al usuario en el resumen que la próxima versión pedirá la revisión, y ofrécele hacer el inventario («Un proyecto que ya existía» de `docs/ACCESSIBILITY.md`). |
+| CAMPO AÑADIDO | `project.config.md` | ⚠️ No sobrescribir. Ver Fase 4: solo `Framework Version`. |
+
 #### Mover el CHANGELOG a la raíz
 Es la única excepción a la protección de `CHANGELOG.md`. Enseña al usuario lo que vas a hacer y **espera su confirmación**; si dice que no, déjalo como está. Los cambios de contenido no hacen falta: solo se mueve.
 
@@ -419,7 +428,7 @@ Para cada fichero marcado como NUEVO o MODIFICADO, descarga el contenido desde e
 | `scripts/pg-guide.py` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/scripts/pg-guide.py` *(NUEVO v3.1.0)* |
 | `scripts/release-notes.py` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/scripts/release-notes.py` *(NUEVO v3.1.0)* |
 | `docs/templates/release.workflow.yml` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/docs/templates/release.workflow.yml` *(NUEVO v3.1.0 · plantilla, no instalar)* |
-| Los demás ficheros de los manifiestos v3.3.0 y v3.3.1 | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/<ruta>` *(la misma ruta que en el manifiesto; si hay `git`, es más rápido clonar el repo en una carpeta temporal con `--depth 1` y copiar de ahí, también `evals/traps/`)* |
+| Los demás ficheros de los manifiestos v3.3.0, v3.3.1 y v3.4.0 | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/<ruta>` *(la misma ruta que en el manifiesto; si hay `git`, es más rápido clonar el repo en una carpeta temporal con `--depth 1` y copiar de ahí, también `evals/traps/`)* |
 | `CHANGELOG.en.md` | *(solo framework: no lo descargues en proyectos de usuario)* |
 
 > **Nota:** Si alguna descarga falla, muestra el link al usuario para que lo descargue manualmente.

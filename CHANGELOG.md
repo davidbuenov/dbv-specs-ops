@@ -9,7 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Sin publicar] / [Unreleased]
 
+---
+
+## [3.4.0] — 2026-12-13
+
+La accesibilidad pasa a ser una puerta de entrega. **Retrocompatible:** solo afecta a proyectos con interfaz y la actualización no toca su código.
+
+### Added
+- **Puerta de accesibilidad** (`docs/ACCESSIBILITY.md`, `<coding_standards>` §9): WCAG 2.2 AA en todo proyecto con interfaz. Trae la comprobación automática con axe-core en cada pantalla, diálogo y tema, la lista manual con sus criterios, los fallos que más se repiten y qué se puede decir en público según lo comprobado. Nace de la auditoría de `dbv-unreal-ai` y de la de `dbv-tauri-starter`.
+
 ### Changed
+- `/test` incluye la accesibilidad, que hasta ahora era opcional y dependía de tener Impeccable instalado. Un fallo A o AA es **Crítico** en `docs/REVIEW.md` y bloquea `/ship`.
+- Un proyecto que ya existía empieza por un inventario: no se le exige arreglar todo de golpe.
 - `docs/UPGRADE_PROMPT.md`: cómo resolver el choque del `subtree pull` tras borrar los ficheros propios del framework.
 
 ---
@@ -636,6 +647,7 @@ Initial public release of the **dbv-specs-ops** SDD framework.
 ---
 
 [Sin publicar]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.3.1...HEAD
+[3.4.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.1.0...v3.2.0
