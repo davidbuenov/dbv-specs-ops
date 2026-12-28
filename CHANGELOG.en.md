@@ -12,6 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Per-phase instructions** (`docs/phases/*.md`, `docs/BOOTSTRAP.md`, `docs/CODING_STANDARDS.md`): `MASTER_PROMPT.md` keeps the shared rules and the index (from 44 to 14 KB), and the detail of each phase is read on entering it. The text was moved without changing any rule. A 44 KB file may reach some assistants truncated.
+- Each phase ends with a short list of what must be shown to close it.
+- `pg-guide.py --write` / `--check` (phases, commands and skills at once) and `--bundle` (everything in one file, for web chats).
+- `agent-audit.py` fails if a file that `MASTER_PROMPT.md` tells the AI to read is missing, and warns if the prompt grows too much. `dbv-lint.py` warns if old commands remain in the root.
+
+### Changed
+- **Phases are requested by typing “fase spec”, “fase plan”…**, which works in any assistant. Shortcuts become `/dbv-<phase>` (`$dbv-<phase>` in Codex) and read the same files. `/plan` and `/ship` clashed with native commands; in Claude Code, `/ship` was not even loaded.
+- `docs/PLATFORMS.md`: Codex, Grok Build (formerly Cursor) and Copilot read the framework's skills, according to their documentation. The portable path is corrected: a bare `/spec` does not reach the AI in some assistants.
+
+### Removed
+- Commands `/spec`, `/plan`, `/build`, `/test`, `/code-simplify`, `/ship` and `/maintain`. `docs/UPGRADE_PROMPT.md` explains how to remove them from a project.
+
 ---
 
 ## [3.4.0] — 2026-12-13

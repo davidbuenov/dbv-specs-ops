@@ -54,7 +54,7 @@ El desarrollo con IA altera profundamente el Coste Total de Propiedad (TCO) de l
 
 ## 🛡️ 4. Seguridad por Diseño (Security Guardrails)
 
-El código generado por modelos de IA presenta riesgos de seguridad específicos que este framework mitiga activamente en la fase `/code-simplify`:
+El código generado por modelos de IA presenta riesgos de seguridad específicos que este framework mitiga activamente en la fase `/dbv-code-simplify`:
 
 *   **Credential Leakage (Fugas de Secretos)**: Los agentes pueden accidentalmente dejar claves API, tokens o credenciales de staging escritas directamente en el código de forma hardcodeada.
 *   **Dependency Hallucination / Slopsquatting**: Las IAs pueden sugerir bibliotecas o dependencias externas que no existen en los repositorios oficiales. Los atacantes pueden registrar estos nombres falsos (typosquatting) para inyectar malware en los servidores de compilación.
@@ -66,7 +66,7 @@ El código generado por modelos de IA presenta riesgos de seguridad específicos
 
 ## 🧪 5. Validación Unificada: Tests & Evals
 
-En **dbv-specs-ops v2.0.0**, la fase de pruebas (`/test`) no solo abarca pruebas de código convencional, sino que unifica ambos mundos de validación:
+En **dbv-specs-ops v2.0.0**, la fase de pruebas (`/dbv-test`) no solo abarca pruebas de código convencional, sino que unifica ambos mundos de validación:
 
 ### Pruebas Deterministas (Tests)
 Verifican el comportamiento clásico del sistema:
@@ -89,7 +89,7 @@ La taxonomía **CoALA** (*Cognitive Architectures for Language Agents*, Sumers e
 | --- | --- | --- |
 | **Semántica** | Hechos y requisitos: *qué es y qué debe hacer el sistema* | `SPECIFICATIONS.md`, `ARCHITECTURE.md`, `DESIGN.md` |
 | **Episódica** | Lo que pasó y por qué, incluidos los caminos descartados | `memory.md` (ADRs, Lecciones y **Rejection Memory**), `walkthrough.md` |
-| **Procedimental** | Qué hacer a continuación, cuándo y qué evitar | `MASTER_PROMPT.md` (`<workflow>`) y su resumen como grafo, `docs/PROCEDURAL_GRAPH.json` |
+| **Procedimental** | Qué hacer a continuación, cuándo y qué evitar | `docs/phases/*.md` y su resumen como grafo, `docs/PROCEDURAL_GRAPH.json` |
 
 **Contexto local en vez de reglas globales.** Dar al agente las reglas de todas las fases a la vez reparte su atención entre instrucciones que no aplican. Por eso cada comando de fase lleva solo su vecindario del grafo: cómo ejecutar la fase, sus salidas con sus condiciones y lo que revisará el paso siguiente. En la ablación del paper, el subgrafo local superó al grafo completo, aunque allí con un LLM intermedio que reescribe la guía.
 

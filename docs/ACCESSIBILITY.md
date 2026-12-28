@@ -1,6 +1,6 @@
 # Accesibilidad: WCAG 2.2 AA como puerta de entrega
 
-Si el proyecto tiene interfaz (web, escritorio o móvil), la accesibilidad es un requisito más: se especifica en `/spec`, se prueba en `/test` y un fallo sin resolver bloquea `/ship`. En una librería, un CLI o una API sin interfaz, esta puerta no aplica: escribe «no aplica: sin interfaz» y sigue.
+Si el proyecto tiene interfaz (web, escritorio o móvil), la accesibilidad es un requisito más: se especifica en `/dbv-spec`, se prueba en `/dbv-test` y un fallo sin resolver bloquea `/dbv-ship`. En una librería, un CLI o una API sin interfaz, esta puerta no aplica: escribe «no aplica: sin interfaz» y sigue.
 
 ## Fuentes (comprobadas el 2026-12-13)
 
@@ -14,10 +14,10 @@ Cada hallazgo cita su criterio (`1.4.3`, `2.4.3`…). Si no lo recuerdas con cer
 
 ## Cómo se aplica
 
-1. **En `/spec`**, un proyecto con interfaz lleva un requisito de accesibilidad con su ID y esta aceptación: la comprobación automática sin fallos en todas las pantallas y temas, y la lista manual hecha.
-2. **En `/build`**, los colores salen de tokens, no se escriben sueltos; cada control nace con su nombre, y cada diálogo, con su foco.
-3. **En `/test`** se hacen las dos partes de abajo. La automática se queda en el repositorio y se ejecuta con los demás tests; no vale pasarla una vez a mano.
-4. **En `/ship`** no se cierra la versión con un fallo de nivel A o AA sin resolver: es un hallazgo **Crítico** (`docs/REVIEW.md`). Si el usuario decide publicar igualmente, queda escrito en la declaración de accesibilidad como fallo conocido.
+1. **En `/dbv-spec`**, un proyecto con interfaz lleva un requisito de accesibilidad con su ID y esta aceptación: la comprobación automática sin fallos en todas las pantallas y temas, y la lista manual hecha.
+2. **En `/dbv-build`**, los colores salen de tokens, no se escriben sueltos; cada control nace con su nombre, y cada diálogo, con su foco.
+3. **En `/dbv-test`** se hacen las dos partes de abajo. La automática se queda en el repositorio y se ejecuta con los demás tests; no vale pasarla una vez a mano.
+4. **En `/dbv-ship`** no se cierra la versión con un fallo de nivel A o AA sin resolver: es un hallazgo **Crítico** (`docs/REVIEW.md`). Si el usuario decide publicar igualmente, queda escrito en la declaración de accesibilidad como fallo conocido.
 
 ### Un proyecto que ya existía
 

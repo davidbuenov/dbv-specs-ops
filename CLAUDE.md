@@ -19,5 +19,7 @@ Este proyecto sigue la metodología **Spec-Driven Development (SDD)**. Lee estos
 **Lee `docs/MASTER_PROMPT.md` y sigue su flujo de trabajo estrictamente. Si detectas contradicciones entre el prompt y las especificaciones del proyecto, detente e informa antes de proceder.**
 Toda la lógica de inicialización (Bootstrap), comprobación de estado (Specs Check), ciclo de vida (Workflow) y estándares de código están definidos centralizadamente allí para evitar redundancia cognitiva.
 
+**Fases:** si el usuario escribe «fase build» (o spec, plan, test, code-simplify, ship, maintain), lee `docs/MASTER_PROMPT.md` y después `docs/phases/build.md`, el fichero de esa fase, antes de actuar.
+
 
 > 🛠️ Framework SDD creado por **[David Bueno Vallejo](https://github.com/davidbuenov)** — libre y gratuito · [dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops)

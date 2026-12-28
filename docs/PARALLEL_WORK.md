@@ -14,7 +14,7 @@ git worktree add ../proyecto-fix-rate-limit fix-rate-limit
 
 3. Abre una sesión de tu asistente de IA por cada worktree (dos terminales, dos ventanas, o dos pestañas — es indiferente qué IA uses en cada una, incluso pueden ser IAs distintas si el framework ya es multi-IA).
 4. Empieza con 2-3 sesiones en paralelo como máximo. El límite real no es técnico, es cuánto puedes revisar tú con calidad — añade sesiones solo mientras la revisión no se acumula.
-5. Al terminar cada tarea, se cierra por el ciclo normal (`/test` → `/code-simplify` → `/ship` o merge a rama principal) y se elimina el worktree:
+5. Al terminar cada tarea, se cierra por el ciclo normal (`/dbv-test` → `/dbv-code-simplify` → `/dbv-ship` o merge a rama principal) y se elimina el worktree:
 
 ```bash
 git worktree remove ../proyecto-feature-auth
@@ -41,10 +41,10 @@ El framework trae tres roles ya escritos como plantillas portables en `docs/subt
 
 | Fase | Rol | Plantilla | Qué recibe | Qué devuelve |
 | --- | --- | --- | --- | --- |
-| `/plan` | Planificador (solo lectura) | `planificador.md` | Los `REQ-NN`, arquitectura, memoria | Plan con aceptación, vigencia y riesgos |
-| `/build` | Sesión principal | — | El plan aprobado | Código y tests |
-| `/test` | Verificador (ejecuta, no opina) | `verificador.md` | El cambio y los comandos del proyecto | Tabla de evidencias |
-| `/code-simplify` | Revisor independiente (solo lectura) | `revisor.md` | El paquete de `review-packet.py` | Hallazgos con severidad |
+| `/dbv-plan` | Planificador (solo lectura) | `planificador.md` | Los `REQ-NN`, arquitectura, memoria | Plan con aceptación, vigencia y riesgos |
+| `/dbv-build` | Sesión principal | — | El plan aprobado | Código y tests |
+| `/dbv-test` | Verificador (ejecuta, no opina) | `verificador.md` | El cambio y los comandos del proyecto | Tabla de evidencias |
+| `/dbv-code-simplify` | Revisor independiente (solo lectura) | `revisor.md` | El paquete de `review-packet.py` | Hallazgos con severidad |
 
 **Traspaso por texto, sin infraestructura.** Cada rol devuelve su resultado con un formato fijo; la sesión principal lo guarda donde ya vive cada cosa: el plan en `implementation_plan.md` (tras aprobarlo el usuario) y la verificación en `walkthrough.md`. El rol siguiente lee ese fichero. Así cualquier asistente, o una persona, puede hacer cualquiera de los pasos.
 

@@ -4,7 +4,7 @@
 
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: [Qué se construye y para quién, en una línea]
-* **Estado actual**: [Fase en curso: /spec, /plan, /build, /test, /code-simplify o /ship]
+* **Estado actual**: [Fase en curso: /dbv-spec, /dbv-plan, /dbv-build, /dbv-test, /dbv-code-simplify o /dbv-ship]
 * **Última decisión técnica**: [Opcional: la decisión más reciente y su motivo]
 * **Próximo paso**: [El paso exacto con el que retomar el trabajo]
 
@@ -14,7 +14,7 @@
 - [ ] **[Tarea 2]** — [descripción breve]
 
 ## 📚 Ciclos cerrados
-*Índice: una línea por ciclo entregado. El detalle (tareas hechas, notas) vive en `dbv-specs-ops/tasks/` y solo se abre si el tema coincide con la petición. Lo archiva `/ship`.*
+*Índice: una línea por ciclo entregado. El detalle (tareas hechas, notas) vive en `dbv-specs-ops/tasks/` y solo se abre si el tema coincide con la petición. Lo archiva `/dbv-ship`.*
 
 - [Aún no hay ciclos cerrados]
 - *Formato: `- (AAAA-MM-DD) <título>: <resultado en una línea> → tasks/AAAA-MM-DD-<tema>.md`. Borra esta línea al crear la primera entrada real.*

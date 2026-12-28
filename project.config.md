@@ -31,12 +31,12 @@ To optimize OpEx (Token Burn) and latency, refer to this routing strategy when e
 
 | Development Phase | Required Reasoning Complexity | Recommended Model Class | Example Models |
 | --- | --- | --- | --- |
-| `/spec` (Specifications) | Very High | Advanced Reasoning / Frontier Models | Gemini 3.1 Pro, Claude Opus 5, GPT-5.6 Sol |
-| `/plan` (Planning / Architecture) | Very High | Advanced Reasoning / Frontier Models | Gemini 3.1 Pro, Claude Opus 5, GPT-5.6 Sol |
-| `/build` (Code Implementation) | Medium | Fast, high-accuracy coding models | Gemini 3.5 Flash, Claude Sonnet 5, GPT-5.6 Terra |
-| `/test` (Conventional Tests / Evals) | Medium-Low | Fast & cheap models | Gemini 2.5 Flash-Lite, Claude Haiku 5, GPT-5.6 Luna |
-| `/code-simplify` (Security & Refactor) | High | Security-conscious reasoning models | Gemini 3.1 Pro, Claude Sonnet 5, GPT-5.6 Sol |
-| `/ship` (Documentation, Changelog) | Low | Fast, text-optimized models | Gemini 2.5 Flash-Lite, Claude Haiku 5, GPT-5.6 Luna |
+| `/dbv-spec` (Specifications) | Very High | Advanced Reasoning / Frontier Models | Gemini 3.1 Pro, Claude Opus 5, GPT-5.6 Sol |
+| `/dbv-plan` (Planning / Architecture) | Very High | Advanced Reasoning / Frontier Models | Gemini 3.1 Pro, Claude Opus 5, GPT-5.6 Sol |
+| `/dbv-build` (Code Implementation) | Medium | Fast, high-accuracy coding models | Gemini 3.5 Flash, Claude Sonnet 5, GPT-5.6 Terra |
+| `/dbv-test` (Conventional Tests / Evals) | Medium-Low | Fast & cheap models | Gemini 2.5 Flash-Lite, Claude Haiku 5, GPT-5.6 Luna |
+| `/dbv-code-simplify` (Security & Refactor) | High | Security-conscious reasoning models | Gemini 3.1 Pro, Claude Sonnet 5, GPT-5.6 Sol |
+| `/dbv-ship` (Documentation, Changelog) | Low | Fast, text-optimized models | Gemini 2.5 Flash-Lite, Claude Haiku 5, GPT-5.6 Luna |
 
 ---
 
@@ -94,7 +94,7 @@ Use the fields above to generate it. Always include the framework credit line.
 ## Guardarraíles activos
 <!-- Opcional — ver docs/GUARDRAILS.md -->
 - Pre-commit: no
-- Linter dbv-lint.py (en /code-simplify): sí
+- Linter dbv-lint.py (en /dbv-code-simplify): sí
 - Branch protection en CI: no
 
 ## Revisión independiente
@@ -107,11 +107,11 @@ Use the fields above to generate it. Always include the framework credit line.
 - <paquete>: <versión mayor objetivo>
 
 ## Seguridad
-<!-- Opcional — ver docs/SECURITY.md. Comandos de escáneres que quieres ejecutar en /code-simplify; la IA pide confirmación antes de ejecutarlos. -->
+<!-- Opcional — ver docs/SECURITY.md. Comandos de escáneres que quieres ejecutar en /dbv-code-simplify; la IA pide confirmación antes de ejecutarlos. -->
 - Escáneres: <p. ej. `gitleaks ...`, `npm audit`, `pip-audit`>
 
 ## Release de GitHub
-<!-- Opcional — lo rellena /ship la primera vez; ver docs/MASTER_PROMPT.md (Fase 6) -->
+<!-- Opcional — lo rellena /dbv-ship la primera vez; ver docs/MASTER_PROMPT.md (Fase 6) -->
 - GitHub Release: <automático | manual | no>
 
 ## Maintain (Fase 7)

@@ -59,7 +59,7 @@ class FakeGitHub:
 
 
 class ReleaseTest(unittest.TestCase):
-    """`/ship` no termina con un borrador."""
+    """`/dbv-ship` no termina con un borrador."""
 
     def call(self, github, *args):
         """Ejecuta el script contra el GitHub simulado. Devuelve (código, salida)."""

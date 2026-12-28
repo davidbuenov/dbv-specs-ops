@@ -8,8 +8,8 @@
 """Comprobaciones deterministas de la documentación. Solo librería estándar (Python 3.8+).
 
 La documentación es lo primero que se desincroniza con el código. Este script cubre la parte que se
-puede comprobar sin criterio; que lo escrito sea correcto lo revisa la IA en `/ship` y
-`docs/REVIEW.md` (ver «Documentación» en `<coding_standards>` de `MASTER_PROMPT.md`).
+puede comprobar sin criterio; que lo escrito sea correcto lo revisa la IA en `/dbv-ship` y
+`docs/REVIEW.md` (ver «Documentación» en `docs/CODING_STANDARDS.md`).
 
   1. Enlaces rotos: los enlaces relativos de los `.md` (en línea `[t](ruta)` y de referencia
      `[t]: ruta`) deben apuntar a un fichero o carpeta que exista. No se comprueban los anclajes

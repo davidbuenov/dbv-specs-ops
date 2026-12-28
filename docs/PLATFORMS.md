@@ -19,13 +19,15 @@
 
 | Asistente | Lee de la raíz del proyecto | Aceleradores nativos opcionales de este framework |
 |---|---|---|
-| **Claude Code** | `CLAUDE.md` (o `AGENTS.md` si no hay `CLAUDE.md`) | `.claude/commands/` (comandos de fase), `.claude/agents/dbv-{planificador,verificador,revisor}.md` (roles), hook `scripts/guard.py` en `.claude/settings.json` (opcional) |
+| **Claude Code** | `CLAUDE.md` (o `AGENTS.md` si no hay `CLAUDE.md`) | `.claude/commands/` (atajos `/dbv-<fase>`), `.claude/agents/dbv-{planificador,verificador,revisor}.md` (roles), hook `scripts/guard.py` en `.claude/settings.json` (opcional) |
 | **Google Antigravity** | `AGENTS.md` y `GEMINI.md`, en la carpeta de trabajo y en las carpetas padre hasta la raíz del repo | `ANTIGRAVITY.md` (Planning Mode, Knowledge Items). Una skill por fase en `.agents/skills/dbv-*/` y los tres roles en `.agents/agents/dbv-*.md` (copia `.agents/` a la raíz del proyecto). Hook `scripts/guard.py` en `.agents/hooks.json` (opcional) |
 | **Gemini CLI** | `GEMINI.md` | — |
-| **Codex, Cursor, Jules, Zed, Aider...** | `AGENTS.md` (estándar abierto) | — |
-| **GitHub Copilot** | `.github/copilot-instructions.md` | — |
+| **Codex** | `AGENTS.md` | `.agents/skills/`, que se llaman con `$dbv-<fase>` (según su documentación; no probado en sesión real) |
+| **Grok Build (antes Cursor)** | `AGENTS.md` | La ventana de agentes lee `.agents/skills/` (`/dbv-<fase>`), según su documentación. En su versión de terminal esa carpeta no figura a nivel de proyecto: usa la forma hablada |
+| **Jules, Zed, Aider...** | `AGENTS.md` (estándar abierto) | — |
+| **GitHub Copilot** | `.github/copilot-instructions.md` | El CLI lee `.agents/skills/` y `.claude/commands/` (`/dbv-<fase>`), según su documentación; no probado en sesión real |
 | **Windsurf** | `.windsurfrules` (o `AGENTS.md`) | — |
-| **ChatGPT / Gemini web** | nada: adjunta `docs/MASTER_PROMPT.md` en el primer mensaje | — |
+| **ChatGPT / Gemini web** | nada: adjunta en el primer mensaje el fichero que genera `pg-guide.py --bundle prompt.md` (guía y fases juntas) | — |
 
 Rutas de Antigravity verificadas en sesión real el 2026-12-12: `AGENTS.md` y `GEMINI.md` se cargan automáticamente como reglas; las 7 skills de fase en `.agents/skills/dbv-*/SKILL.md` se descubren con carga progresiva; los 3 subagentes en `.agents/agents/dbv-*.md` se cargan y ejecutan con sus herramientas (`read_file`, y `run_command` en `sandbox` para el verificador); y `.agents/hooks.json` con `scripts/guard.py` intercepta y deniega llamadas en sesiones nuevas (ejecutándose con directorio de trabajo `.agents/`, por lo que la ruta al script es relativa a `.agents/`).
 
@@ -33,8 +35,8 @@ Rutas de Antigravity verificadas en sesión real el 2026-12-12: `AGENTS.md` y `G
 
 | Capacidad | Con aceleración nativa | Camino portable (funciona en cualquiera) |
 |---|---|---|
-| Comandos de fase `/spec`…`/ship` | `.claude/commands/` en Claude Code | Escribir el comando solo en el chat: `MASTER_PROMPT.md` ya obliga a ejecutarlo. `python dbv-specs-ops/scripts/pg-guide.py --node <fase>` imprime el contexto de la fase |
-| Skills por fase (autocompletado y carga bajo demanda) | `.agents/skills/dbv-<fase>/SKILL.md`, generadas desde el grafo; formato Agent Skills (`name` opcional, `description` obligatoria), verificado en sesión real de Antigravity el 2026-12-12 | Lo mismo que los comandos: escribir la fase en el chat, o `pg-guide.py --node <fase>` |
+| Entrar en una fase | `/dbv-<fase>` (`$dbv-<fase>` en Codex), con autocompletado | Escribir **«fase spec»**, «fase plan»… Es la forma principal: es texto normal y llega siempre. Los dos caminos leen los mismos ficheros, `docs/phases/<fase>.md`. No uses `/spec` a secas: Codex y Claude Code rechazan en su terminal un comando con `/` que no conocen, y `/plan` y `/ship` son nativos |
+| Atajos por fase | `.claude/commands/dbv-<fase>.md` y `.agents/skills/dbv-<fase>/SKILL.md`, generados desde el grafo. La carga de skills se verificó en sesión real de Antigravity el 2026-12-12, con el formato anterior a la v3.5.0 | La forma hablada, que hace lo mismo |
 | Revisor con contexto limpio | `.claude/agents/dbv-revisor.md` | `python dbv-specs-ops/scripts/review-packet.py` y pegar el paquete en una sesión nueva de cualquier asistente (`docs/REVIEW.md`) |
 | Subagentes / tareas acotadas | Subagentes nativos | Plantillas de `docs/subtasks/` pegadas como mensaje (`docs/PARALLEL_WORK.md`) |
 | Guardarraíles | Un mismo `scripts/guard.py` como hook de Claude Code o de Antigravity (opcional) | git pre-commit y CI (`docs/GUARDRAILS.md`) |
@@ -52,7 +54,7 @@ Rutas de Antigravity verificadas en sesión real el 2026-12-12: `AGENTS.md` y `G
 Para comprobar que cambiar de asistente no rompe nada (hazla al adoptar uno nuevo y tras tocar `MASTER_PROMPT.md`):
 
 1. **Activadores.** `python dbv-specs-ops/scripts/agent-audit.py` debe terminar sin errores: cada activador apunta a un `MASTER_PROMPT.md` que existe.
-2. **Arranque.** Abre el proyecto en el otro asistente y escribe `/spec` con un requisito trivial. Debe leer `memory.md` y `task.md`, usar IDs `REQ-NN` y no inventar rutas fuera de `dbv-specs-ops/`.
+2. **Arranque.** Abre el proyecto en el otro asistente y escribe «fase spec» con un requisito trivial. Debe abrir `docs/phases/spec.md`, leer `memory.md` y `task.md`, usar IDs `REQ-NN` y no inventar rutas fuera de `dbv-specs-ops/`.
 3. **Evals.** Con el CLI no interactivo de ese asistente (`AI_CLI="<su cli> -p"`; para un valor que no sea `claude`, `gemini`, `copilot` o `cursor` la variable de entorno es el único camino) ejecuta `python dbv-specs-ops/scripts/run-evals.py`. El resumen `P/T pasan` no debe bajar respecto al del asistente anterior (regla de no regresión de `evals/README.md`). Mide que se sigue el *proceso*, no que el código sea igual de bueno.
 
 ## Cómo añadir un asistente nuevo

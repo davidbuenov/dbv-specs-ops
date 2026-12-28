@@ -14,7 +14,7 @@ Qué comprueba:
   3. Trazabilidad Spec-to-Test: los IDs de requisito declarados en `docs/SPECIFICATIONS.md`
      frente a las etiquetas `@spec <ID>` del código y de los tests (ver --help).
   4. Grafo de fases (`docs/PROCEDURAL_GRAPH.json`, v3.1.0+): estructura válida y bloques de
-     `.claude/commands/*.md` y `.agents/skills/dbv-*/SKILL.md` sincronizados con él (delegado en `scripts/pg-guide.py`).
+     `docs/phases/*.md`, `.claude/commands/*.md` y `.agents/skills/dbv-*/SKILL.md` sincronizados con él (delegado en `scripts/pg-guide.py`).
 
 Compatibilidad con proyectos anteriores a v3.0.0: si `SPECIFICATIONS.md` no usa IDs de
 requisito, la trazabilidad se omite sin avisos. Para no inundar de avisos una base de código
@@ -484,7 +484,7 @@ def load_pg_guide(script: Path) -> Result:
 
 
 def check_procedural_graph(framework_dir: Path, root: Path) -> List[Finding]:
-    """Grafo válido y comandos sincronizados. Sin grafo (framework < 3.1.0) no se comprueba nada.
+    """Grafo válido y ficheros de fase y comandos sincronizados. Sin grafo (framework < 3.1.0) no se comprueba nada.
 
     Los comandos del framework se generan desde el grafo, así que un desajuste es un error. La copia de
     `.claude/commands/` en la raíz de un proyecto consumidor solo avisa: puede llevar texto propio.
@@ -503,7 +503,12 @@ def check_procedural_graph(framework_dir: Path, root: Path) -> List[Finding]:
     hallazgos.extend(Finding("error", f"{shown(grafo, root)}: {p}") for p in problemas)
     if not problemas:
         modelo = pg.build_graph(datos.value)
-        script = f"python {shown(framework_dir / 'scripts' / 'pg-guide.py', root)} --write-commands"
+        guion = f"python {shown(framework_dir / 'scripts' / 'pg-guide.py', root)}"
+        hallazgos.extend(
+            Finding("error", f"{shown(d.path, root)}: {d.reason}. Regenera con: {guion} --write")
+            for d in pg.sync_phases(modelo, framework_dir / "docs" / "phases", write=False)
+        )
+        script = f"{guion} --write-commands"
         destinos = [(framework_dir / ".claude" / "commands", "error", script)]
         if root.resolve() != framework_dir.resolve():
             raiz = root / ".claude" / "commands"
@@ -512,6 +517,11 @@ def check_procedural_graph(framework_dir: Path, root: Path) -> List[Finding]:
             desajustes = pg.sync_commands(modelo, carpeta, write=False, missing_ok=nivel == "warn") if carpeta.is_dir() else []
             hallazgos.extend(
                 Finding(nivel, f"{shown(d.path, root)}: {d.reason}. Regenera con: {arreglo}") for d in desajustes
+            )
+            hallazgos.extend(
+                Finding("warn", f"{shown(ruta, root)}: comando anterior a la v3.5.0; choca con los nativos del asistente. "
+                                f"Bórralo y usa /dbv-{ruta.stem} o «fase {ruta.stem}».")
+                for ruta in pg.legacy_commands(modelo, carpeta)
             )
         hallazgos.extend(check_phase_skills(pg, modelo, framework_dir, root))
     return hallazgos

@@ -1,6 +1,6 @@
 # Subtarea: verificador (evidencias, sin opinar)
 
-> Plantilla de rol portable (patrón de `docs/PARALLEL_WORK.md`, «Subtareas acotadas»). Pégala como primer mensaje de una sesión **nueva** de cualquier asistente, o entrégala a un subagente si el tuyo lo soporta. Úsala en `/test` y antes de `/ship`.
+> Plantilla de rol portable (patrón de `docs/PARALLEL_WORK.md`, «Subtareas acotadas»). Pégala como primer mensaje de una sesión **nueva** de cualquier asistente, o entrégala a un subagente si el tuyo lo soporta. Úsala en `/dbv-test` y antes de `/dbv-ship`.
 
 Rol: verificador. Ejecutas las comprobaciones del proyecto y devuelves **evidencias**, no valoraciones.
 

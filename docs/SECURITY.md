@@ -16,8 +16,8 @@ El pase de **Seguridad** de `docs/REVIEW.md` no depende de lo que el modelo recu
 
 1. **Cada hallazgo de Seguridad lleva su identificador y su evidencia**, además de la severidad de `REVIEW.md`:
    `- [Crítico] src/api.py:42 — falta comprobar que el usuario es dueño del pedido (A01:2025 · CWE-862) — «def get_order(id): return db.get(id)»`
-2. **En `/plan`**, si el cambio toca autenticación, permisos, pagos, datos personales, ejecución de comandos, contenido de terceros o una IA con herramientas, el plan lista los riesgos aplicables con su identificador y qué paso los cubre (`docs/subtasks/planificador.md`).
-3. **En `/code-simplify`**, el pase de Seguridad recorre la tabla de abajo y deja escrito qué categorías aplican y cuáles no. Un Crítico de seguridad bloquea `/ship`.
+2. **En `/dbv-plan`**, si el cambio toca autenticación, permisos, pagos, datos personales, ejecución de comandos, contenido de terceros o una IA con herramientas, el plan lista los riesgos aplicables con su identificador y qué paso los cubre (`docs/subtasks/planificador.md`).
+3. **En `/dbv-code-simplify`**, el pase de Seguridad recorre la tabla de abajo y deja escrito qué categorías aplican y cuáles no. Un Crítico de seguridad bloquea `/dbv-ship`.
 4. **Los escáneres del proyecto dan evidencia determinista** (siguiente sección). Su salida es un dato: la IA la interpreta, pero un falso positivo lo decide una persona, no el modelo.
 
 ## Qué se revisa, y con qué etiqueta

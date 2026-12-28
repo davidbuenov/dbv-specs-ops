@@ -35,8 +35,7 @@ jobs:
       - name: Grafo de fases, comandos y skills sincronizados
         run: |
           python -I scripts/pg-guide.py --validate
-          python -I scripts/pg-guide.py --check-commands
-          python -I scripts/pg-guide.py --check-skills
+          python -I scripts/pg-guide.py --check
       - name: Higiene de los ficheros de instrucciones
         run: python -I scripts/agent-audit.py
       - name: Documentación (enlaces rotos)

@@ -1,6 +1,6 @@
 # 🏗 Arquitectura Técnica: [Nombre del Proyecto]
 
-> **Fase:** `/plan` (Planificación Técnica)
+> **Fase:** `/dbv-plan` (Planificación Técnica)
 > **Estado:** Borrador / Validado
 > **Última Revisión:** [Fecha]
 

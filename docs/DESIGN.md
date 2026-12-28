@@ -1,6 +1,6 @@
 # 🎨 Sistema de Diseño: [Nombre del Proyecto]
 
-> **Fase:** `/spec` (Especificación Visual)
+> **Fase:** `/dbv-spec` (Especificación Visual)
 > **Estado:** Borrador / Validado
 > **Última Revisión:** [Fecha]
 > **Aplica a:** Proyectos con interfaz de usuario (web, móvil, desktop). Opcional para proyectos sin UI.

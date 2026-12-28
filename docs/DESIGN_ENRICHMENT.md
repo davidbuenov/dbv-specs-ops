@@ -16,7 +16,7 @@ npx skillui --url <url-del-sitio-de-referencia>
 ### Proceso de Integración
 1. Ejecuta el comando anterior para generar un vuelco de los tokens de color, fuentes y componentes.
 2. Traduce los tokens extraídos al formato YAML en `dbv-specs-ops/docs/DESIGN.md`.
-3. Utiliza estos tokens para guiar al asistente de IA en la fase de `/build` garantizando coherencia visual inmediata.
+3. Utiliza estos tokens para guiar al asistente de IA en la fase de `/dbv-build` garantizando coherencia visual inmediata.
 
 ---
 
@@ -62,4 +62,4 @@ Para respetar el principio de aislamiento en subcarpeta de `dbv-specs-ops`:
      Este archivo se sincroniza automáticamente durante la fase /ship.
    -->
    ```
-4. **Sincronización:** Durante la fase `/ship`, la IA copiará y sobreescribirá de forma transparente cualquier cambio de la fuente de verdad al archivo de la raíz.
+4. **Sincronización:** Durante la fase `/dbv-ship`, la IA copiará y sobreescribirá de forma transparente cualquier cambio de la fuente de verdad al archivo de la raíz.

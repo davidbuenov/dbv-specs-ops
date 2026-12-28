@@ -1,7 +1,7 @@
 {
   "graph_version": "1",
   "framework_version": "3.1.0",
-  "description": "Grafo de fases del ciclo SDD de dbv-specs-ops. Inspirado en Procedural Graphs (Lu et al., arXiv:2609.09153). Fuente única de los bloques generados en .claude/commands/ (python scripts/pg-guide.py --write-commands). Documentación: docs/PROCEDURAL_GRAPHS.md.",
+  "description": "Grafo de fases del ciclo SDD de dbv-specs-ops. Inspirado en Procedural Graphs (Lu et al., arXiv:2609.09153). Fuente única del bloque final de docs/phases/*.md y de los atajos de .claude/commands/ y .agents/skills/ (python scripts/pg-guide.py --write). Documentación: docs/PROCEDURAL_GRAPHS.md.",
   "semantics": "Una arista (origen, relación, destino) dice que el destino es admisible tras el origen. condition = cuándo se puede tomar (la puerta); guidance = cómo ejecutar el paso destino; pitfalls = qué evitar al ejecutarlo. Las rutas son relativas a la carpeta del framework (dbv-specs-ops/ en un proyecto consumidor).",
   "start_node": "Start",
   "end_node": "End",
@@ -21,43 +21,50 @@
     {
       "id": "Spec",
       "type": "PHASE",
-      "command": "/spec",
+      "command": "/dbv-spec",
+      "files": ["docs/phases/spec.md"],
       "description": "Fase 1: el qué y el por qué en SPECIFICATIONS.md, con IDs REQ-NN (y DESIGN.md si hay UI)."
     },
     {
       "id": "Plan",
       "type": "PHASE",
-      "command": "/plan",
+      "command": "/dbv-plan",
+      "files": ["docs/phases/plan.md"],
       "description": "Fase 2: modo Conductor/Orquestador, Adversarial Architect Review y desglose en task.md (o implementation_plan.md)."
     },
     {
       "id": "Build",
       "type": "PHASE",
-      "command": "/build",
+      "command": "/dbv-build",
+      "files": ["docs/phases/build.md", "docs/CODING_STANDARDS.md"],
       "description": "Fase 3: implementación incremental, una porción cada vez, con cabeceras y etiquetas @spec."
     },
     {
       "id": "Test",
       "type": "PHASE",
-      "command": "/test",
+      "command": "/dbv-test",
+      "files": ["docs/phases/test.md"],
       "description": "Fase 4: tests deterministas etiquetados con @spec y Evals si hay IA no determinista."
     },
     {
       "id": "Simplify",
       "type": "PHASE",
-      "command": "/code-simplify",
+      "command": "/dbv-code-simplify",
+      "files": ["docs/phases/code-simplify.md", "docs/CODING_STANDARDS.md", "docs/REVIEW.md"],
       "description": "Fase 5: revisión en tres pases (docs/REVIEW.md), dbv-lint.py y refactor de claridad."
     },
     {
       "id": "Ship",
       "type": "PHASE",
-      "command": "/ship",
+      "command": "/dbv-ship",
+      "files": ["docs/phases/ship.md"],
       "description": "Fase 6: Memory Gate, documentación, versión semántica, CHANGELOG y tag de git."
     },
     {
       "id": "Maintain",
       "type": "PHASE",
-      "command": "/maintain",
+      "command": "/dbv-maintain",
+      "files": ["docs/phases/maintain.md", "docs/MAINTAIN.md"],
       "description": "Fase 7 (opcional): diagnóstico en solo lectura de una desviación detectada por CI/cron."
     },
     {
@@ -72,7 +79,7 @@
       "relation": "TRIGGERS",
       "target": "Bootstrap",
       "condition": "project.config.md contiene placeholders como [Project Name] (y no estás en el repo fuente del framework).",
-      "guidance": "Propón las 8 configuraciones en un único borrador con asunciones marcadas [ASSUMPTION: ...] y pide confirmación en un solo mensaje.",
+      "guidance": "Propón las 9 configuraciones en un único borrador con asunciones marcadas [ASSUMPTION: ...] y pide confirmación en un solo mensaje.",
       "pitfalls": "No preguntes una a una. No ejecutes git init, ni restablezcas task.md/memory.md, ni borres un .git anidado sin confirmación explícita."
     },
     {
@@ -97,7 +104,7 @@
       "target": "Spec",
       "condition": "El usuario ha confirmado la configuración y project.config.md está guardado.",
       "guidance": "Si SPECIFICATIONS.md solo tiene placeholders y ya hay código, sigue ADOPTION_PROMPT.md; si no, define los requisitos con IDs y DESIGN.md si hay UI.",
-      "pitfalls": "No pases a /plan con placeholders sin resolver en SPECIFICATIONS.md."
+      "pitfalls": "No pases a /dbv-plan con placeholders sin resolver en SPECIFICATIONS.md."
     },
     {
       "source": "Spec",
@@ -105,7 +112,7 @@
       "target": "Plan",
       "condition": "Los requisitos de la tarea tienen ID y criterios de aceptación verificables, sin preguntas abiertas críticas.",
       "guidance": "Clasifica el modo (Conductor <= 2 archivos y < 50 líneas; Orquestador si no). Imprime <architect_review> con <evidence> y <confidence_score>; el <adversary> cita un sustantivo concreto de SPECIFICATIONS.md. Desglosa en pasos de <= 50 líneas que citen su ID (en un plan complejo puedes pedir el borrador al rol de docs/subtasks/planificador.md). Vigencia: para cada dependencia o API externa nueva, comprueba su versión y su uso en la documentación oficial vigente (búsqueda web o MCP de documentación) y anótalo en <evidence> con la fuente; fija las versiones objetivo en project.config.md.",
-      "pitfalls": "No propongas un enfoque que figure como vigente en la Rejection Memory sin decir por qué ya no aplica. No avances a /build con un eje de confianza en low sin validación humana. Si el plan es complejo, no omitas el Frontmatter YAML (dependencies, risks, rollback_strategy). No des por vigente una API o una versión recordadas de memoria: si no puedes verificarla, márcala «no verificada» en el plan."
+      "pitfalls": "No propongas un enfoque que figure como vigente en la Rejection Memory sin decir por qué ya no aplica. No avances a /dbv-build con un eje de confianza en low sin validación humana. Si el plan es complejo, no omitas el Frontmatter YAML (dependencies, risks, rollback_strategy). No des por vigente una API o una versión recordadas de memoria: si no puedes verificarla, márcala «no verificada» en el plan."
     },
     {
       "source": "Plan",
@@ -167,7 +174,7 @@
       "source": "Ship",
       "relation": "TRIGGERS",
       "target": "Simplify",
-      "condition": "El gate de /ship encuentra un hallazgo Crítico sin resolver o la documentación contradice el código.",
+      "condition": "El gate de /dbv-ship encuentra un hallazgo Crítico sin resolver o la documentación contradice el código.",
       "guidance": "Vuelve a la revisión por pases solo para resolver lo que bloquea la entrega.",
       "pitfalls": "No publiques una versión con un Crítico abierto."
     },
@@ -184,7 +191,7 @@
       "relation": "LEADS_TO",
       "target": "End",
       "condition": "El hallazgo está redactado como ## [Detectado automáticamente] <fecha> en SPECIFICATIONS.md.",
-      "guidance": "Deja la decisión al humano: el hallazgo reentra por /plan solo si alguien decide abordarlo.",
+      "guidance": "Deja la decisión al humano: el hallazgo reentra por /dbv-plan solo si alguien decide abordarlo.",
       "pitfalls": "No empieces a construir el arreglo en la misma sesión."
     },
     {

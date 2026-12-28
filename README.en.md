@@ -22,7 +22,7 @@ Open your AI assistant (Claude Code, Codex, Gemini CLI, Copilot, Cursor, Windsur
 
 > **I want to create a project using the dbv-specs-ops framework you can find at github.com/davidbuenov**
 
-The AI downloads the framework into the `dbv-specs-ops/` subfolder, sets up your assistant's activation files and proposes the initial configuration (name, license, stack…) for you to confirm in one go. After that you work in phases: `/spec`, `/plan`, `/build`, `/test`, `/code-simplify` and `/ship`.
+The AI downloads the framework into the `dbv-specs-ops/` subfolder, sets up your assistant's activation files and proposes the initial configuration (name, license, stack…) for you to confirm in one go. After that you work in phases, by typing “fase spec”, “fase plan”, “fase build”, “fase test”, “fase code-simplify” and “fase ship” (“spec phase” works too).
 
 | I want to… | Tell the AI |
 |---|---|
@@ -89,28 +89,28 @@ Prefer to do it yourself? See the [manual installation](#manual).
 *   **Spec-Driven Development (SDD) Lifecycle**: A strict 6-phase flow (*Spec → Plan → Build → Test → Simplify → Ship*) that ensures your AI assistant understands the "why" and "what" before writing a single line of code.
 *   **Context & Token Economics**: Leverages structured persistence files (`memory.md` for qualitative design decisions and `task.md` for task logs) to eliminate AI amnesia and optimize token consumption in large projects.
 *   **Dual Coding Modes**: The AI self-classifies tasks as *Conductor Mode* (quick, interactive IDE edits) or *Orchestrator Mode* (autonomous, background tasks using asynchronous commands).
-*   **Unified Validation (Tests & Evals)**: Combines classical deterministic testing with non-deterministic AI Evals (LLM Judges, formatting checks, and hallucination scans) in the `/test` phase.
-*   **Security Review Gate**: A mandatory `/code-simplify` phase that automatically audits code for credential leaks, dependency squatting (*slopsquatting*), and input sanitization.
+*   **Unified Validation (Tests & Evals)**: Combines classical deterministic testing with non-deterministic AI Evals (LLM Judges, formatting checks, and hallucination scans) in the `/dbv-test` phase.
+*   **Security Review Gate**: A mandatory `/dbv-code-simplify` phase that automatically audits code for credential leaks, dependency squatting (*slopsquatting*), and input sanitization.
 *   **Declarative Agent Harness**: Configures how the AI interacts with local sandbox environments and resources via the universal **Agent Plugins 1.0.0** standard.
 *   **Native Agent Readiness (Web/APIs)**: If enabled, it automatically bootstraps the standard files, headers, and directories (`robots.txt` with Content-Signals, `llms.txt`, `auth.md`, catalogs under `.well-known/` and a unified **Agent Plugin** directory containing `plugin.json` and `mcp.json` specs) to make your web project perfectly readable and discoverable for external AI agents.
 *   **Zero-Collision Upgrades**: A dedicated upgrade prompt agent that automatically migrates your project's framework files without touching your source code or custom specs.
 *   **Design Enrichment & Audits (Optional)**: Seamlessly integrates community visual design tools (**[Impeccable](https://github.com/pbakaus/impeccable)** for dual-agent accessibility/contrast audits and Nielsen heuristics, and **[SkillUI](https://github.com/amaancoderx/npxskillui)** for extraction/reverse engineering of design tokens from reference URLs).
-*   **Layered Code Review with Severities (`docs/REVIEW.md`)**: `/code-simplify` runs three explicit passes (Bugs, Security, Compliance — including this prompt's own `<coding_standards>`) tagged Critical / Important / Nit — Critical findings block `/ship`.
+*   **Layered Code Review with Severities (`docs/REVIEW.md`)**: `/dbv-code-simplify` runs three explicit passes (Bugs, Security, Compliance — including this prompt's own `<coding_standards>`) tagged Critical / Important / Nit — Critical findings block `/dbv-ship`.
 *   **Deterministic Guardrails (Optional, `docs/GUARDRAILS.md`)**: Distinguishes *advisory* instructions (this prompt) from git/CI-level guardrails (pre-commit hooks, branch protection) that hold even if the model forgets a rule.
 *   **Formalized Parallel Work (`docs/PARALLEL_WORK.md`)**: Concrete `git worktree` mechanics for running 2-3 independent AI sessions in parallel, plus a portable pattern for scoped read-only subtasks.
-*   **Optional Maintain Phase — Loop Closure (`docs/MAINTAIN.md`)**: A deterministic monitor can trigger a read-only AI diagnosis that writes a new `[Detected]` entry into `SPECIFICATIONS.md`, re-entering the cycle at `/plan` — disabled by default, never deploys or merges on its own.
-*   **Native Claude Code Commands (`.claude/commands/`)**: `/spec /plan /build /test /code-simplify /ship /maintain` ship as real slash commands with autocomplete, not just chat text.
-*   **Per-Phase Skills (`.agents/skills/dbv-*/`)**: One skill per phase generated from the graph (`pg-guide.py --write-skills`), in the Agent Skills format Antigravity reads. The assistant only sees each description until it enters that phase, and `dbv-lint.py` fails if they drift from the graph. Claude Code commands stay as they are.
+*   **Optional Maintain Phase — Loop Closure (`docs/MAINTAIN.md`)**: A deterministic monitor can trigger a read-only AI diagnosis that writes a new `[Detected]` entry into `SPECIFICATIONS.md`, re-entering the cycle at `/dbv-plan` — disabled by default, never deploys or merges on its own.
+*   **One path per phase (`docs/phases/`)**: “fase build”, `/dbv-build` and `$dbv-build` all lead to reading the same instruction file. `MASTER_PROMPT.md` is the shared guide and the index; the detail of each phase is read on entering it.
+*   **Shortcuts with autocomplete (`.claude/commands/`, `.agents/skills/`)**: one command and one skill per phase, generated from the graph with `pg-guide.py --write` and with no rules of their own. `dbv-lint.py` fails if they diverge.
 *   **Index and Detail (`task.md`, `memory.md`)**: The file the AI reads at the start is a short index; closed work lives apart (`tasks/` and `memory.archive.md`) and is opened only when the topic matches. `agent-audit.py` warns by size (not by lines) and fails on a broken index link.
-*   **Currency Gate (`docs/FRESHNESS.md`, `scripts/dep-audit.py`)**: Stops the AI from writing with obsolete APIs or versions, or with invented packages. `/plan` verifies each new dependency against current documentation, `/test` runs with deprecation warnings as errors, and `dep-audit.py` checks the manifests against the "Versiones objetivo" in `project.config.md` (and, with `--online`, against npm and PyPI).
+*   **Currency Gate (`docs/FRESHNESS.md`, `scripts/dep-audit.py`)**: Stops the AI from writing with obsolete APIs or versions, or with invented packages. `/dbv-plan` verifies each new dependency against current documentation, `/dbv-test` runs with deprecation warnings as errors, and `dep-audit.py` checks the manifests against the "Versiones objetivo" in `project.config.md` (and, with `--online`, against npm and PyPI).
 *   **Documentation Gate (`scripts/doc-audit.py`)**: Every behaviour change updates its documentation in the same change. The script checks broken relative links, public Python functions without a docstring, and code changed with no change to CHANGELOG, README or `docs/`.
 *   **Security Gate (`docs/SECURITY.md`)**: The Security pass relies on the OWASP Top 10, the OWASP Top 10 for LLMs and CWE: every finding cites its identifier and evidence, and the project can declare its scanners (secrets, dependencies, static analysis), which the AI only runs with your confirmation.
-*   **Accessibility Gate (`docs/ACCESSIBILITY.md`)**: If the project has an interface, `/test` checks WCAG 2.2 AA on every screen, dialog and theme, with an automated part and a manual list, and an unresolved failure blocks `/ship`. It also says what may and may not be claimed in public.
-*   **Agent Roles (`docs/subtasks/`)**: Planner (`/plan`), verifier (`/test`) and independent reviewer (`/code-simplify`) as portable text templates, handing over through files that already exist. In Claude Code, thin adapters in `.claude/agents/`; elsewhere, paste them into a fresh session.
+*   **Accessibility Gate (`docs/ACCESSIBILITY.md`)**: If the project has an interface, `/dbv-test` checks WCAG 2.2 AA on every screen, dialog and theme, with an automated part and a manual list, and an unresolved failure blocks `/dbv-ship`. It also says what may and may not be claimed in public.
+*   **Agent Roles (`docs/subtasks/`)**: Planner (`/dbv-plan`), verifier (`/dbv-test`) and independent reviewer (`/dbv-code-simplify`) as portable text templates, handing over through files that already exist. In Claude Code, thin adapters in `.claude/agents/`; elsewhere, paste them into a fresh session.
 *   **Open `AGENTS.md` Standard Compatible**: A thin `AGENTS.md` pointer (read by Codex, Cursor, Copilot, Windsurf, Jules, Zed and others) carries the same rules as `CLAUDE.md` and `GEMINI.md` without duplicating content: everything lives in `MASTER_PROMPT.md`.
 *   **Spec-to-Test Traceability (`REQ-NN` ↔ `@spec`)**: Every new requirement gets a unique ID in `SPECIFICATIONS.md`; code and tests cite it with `@spec REQ-NN`, and the linter reports requirements that are untagged, untested or duplicated. It is optional and backward-compatible: requirements without an ID in earlier projects keep working unchanged.
 *   **Deterministic Linter (`scripts/dbv-lint.py`)**: Python standard library only (3.8+). It checks the single-`return` rule with Guard Clauses through the AST, the `implementation_plan.md` Frontmatter and traceability. With `--changed` or `--staged` (pre-commit) it only looks at what you touch, so a legacy codebase is not flooded with warnings.
-*   **Adversarial Review with Evidence and Confidence**: The `<builder>` vs `<adversary>` debate in `/plan` must cite its source (`<evidence>`) and self-assess confidence on three axes (`<confidence_score>`: edge cases, security, concurrency). A `low` axis forces a stop and a request for validation.
+*   **Adversarial Review with Evidence and Confidence**: The `<builder>` vs `<adversary>` debate in `/dbv-plan` must cite its source (`<evidence>`) and self-assess confidence on three axes (`<confidence_score>`: edge cases, security, concurrency). A `low` axis forces a stop and a request for validation.
 *   **Hot/Warm/Cold Context Compression**: A protocol that keeps `memory.md` from degrading the AI's attention in long-lived projects (recent ADRs in full, older ones in one line, history in `memory.archive.md`).
 *   **Subagent Contracts (Scope Lock)**: Each parallel session declares which files it may touch and which requirement-ID range it reserves, to avoid collisions between branches (`docs/PARALLEL_WORK.md`).
 *   **Native Desktop (Tauri v2) & Hybrid AI**: Production guides for desktop apps and a three-tier AI engine (local models, cloud with the key in the OS-native keyring, subscription agents via ACP), with Rust-specific standards (`Result` in IPC commands, no `.unwrap()` at runtime) and bundler-less frontend standards (IIFE).
@@ -155,7 +155,7 @@ Other SDD frameworks such as [Spec Kit](https://github.com/github/spec-kit), [BM
 | **Desktop apps (Win/Mac/Linux) + MS Store / Brew** | ✅ | ➖ | ➖ | ➖ |
 | **AI-Native architecture (Local, Cloud, ACP/MCP)** | ✅ | ➖ | ➖ | ➖ |
 | **Auto-generated cross-platform `start` / `stop` scripts** | ✅ | ➖ | ➖ | ➖ |
-| **Git, Changelog and `/ship` management** | ✅ | ⚠️ Partial | ⚠️ Partial | ⚠️ Partial |
+| **Git, Changelog and `/dbv-ship` management** | ✅ | ⚠️ Partial | ⚠️ Partial | ⚠️ Partial |
 | **Adversarial review of plans and code** | ✅ | ⚠️ Quality gates | ⚠️ Adversarial lenses | ⚠️ Upfront analysis |
 | **Phase gates (graph → commands and skills)** | ✅ | ⚠️ Optional quality gates | ⚠️ Gates inside some skills | ⚠️ Approval between phases |
 | **Memory of discarded approaches** | ✅ | ❌ | ⚠️ Observed pitfalls | ❌ |
@@ -206,22 +206,24 @@ flowchart TD
 <a name="phases"></a>
 ## ⚩️ The 6 Development Phases
 
-Each phase has a **trigger command** you can type in the chat at any time. The AI will always respect this order — never skipping a phase without your approval. A bare command (just `/build`, with no extra text) is enough: the AI treats it as "run this phase now," cascading through any missing prior phase instead of rejecting it.
+To enter a phase, type **“fase build”** (or whichever you need; “build phase” works too) in the chat: it works in any assistant. Where autocomplete is available you can use the shortcut `/dbv-build` (`$dbv-build` in Codex): it reads the same files and does the same thing. The AI will always respect the order, never skipping a phase without your approval; if a prior phase is missing, it runs it first instead of rejecting the request.
 
-| # | Phase | Command | What the AI does | What you do | Output |
+> Names carry the `dbv-` prefix since v3.5.0 because `/plan` and `/ship` clashed with the assistants' own commands.
+
+| # | Phase | Type (or shortcut) | What the AI does | What you do | Output |
 |---|---|---|---|---|---|
-| 1 | **Spec** | `/spec` | Reviews if the requirement is defined in `SPECIFICATIONS.md`. If not, asks clarifying questions before acting. Gives every new requirement an ID (`REQ-NN`). | Describe the feature or change you need. | Updated `SPECIFICATIONS.md` |
-| 2 | **Plan** | `/plan` | **Architect Review:** Validates specs for edge cases first. If valid, breaks the work into atomic steps. For complex tasks, creates `implementation_plan.md` and waits for explicit approval. | Review and approve the plan. | `task.md` + `implementation_plan.md` |
-| 3 | **Build** | `/build` | Implements logic incrementally. Adds file headers, sets up the virtual environment for Python (with `uv` when available), tags code that implements a requirement with `@spec REQ-NN`, generates startup scripts for servers and APIs, updates `CHANGELOG.md [Unreleased]`. | Sit back. Review the code if you wish. | Source code + `CHANGELOG.md` updated |
-| 4 | **Test** | `/test` | Creates and runs unit or integration tests, citing in each one the requirement it validates (`@spec REQ-NN`). A task is **not marked as done** without a passing test. Fixes found bugs and logs them in `CHANGELOG.md`. | Run the tests if you want to confirm locally. | Test files + `CHANGELOG.md` updated |
-| 5 | **Simplify** | `/code-simplify` | Runs the layered review (`docs/REVIEW.md`: Bugs / Security / Compliance) then refactors for clarity. No new features — only polish and Critical fixes. "Clarity over cleverness." | Optional: review and validate the refactor. | Cleaner, simpler code |
-| 6 | **Ship** | `/ship` | Blocks if Critical review findings remain. Updates `README.md`, completes `walkthrough.md`, asks for version type (Patch / Minor / Major), publishes `CHANGELOG.md`, proposes git commit + tag. | Choose the version type and confirm. | Versioned release 🚀 |
+| 1 | **Spec** | «fase spec»<br>`/dbv-spec` | Reviews if the requirement is defined in `SPECIFICATIONS.md`. If not, asks clarifying questions before acting. Gives every new requirement an ID (`REQ-NN`). | Describe the feature or change you need. | Updated `SPECIFICATIONS.md` |
+| 2 | **Plan** | «fase plan»<br>`/dbv-plan` | **Architect Review:** Validates specs for edge cases first. If valid, breaks the work into atomic steps. For complex tasks, creates `implementation_plan.md` and waits for explicit approval. | Review and approve the plan. | `task.md` + `implementation_plan.md` |
+| 3 | **Build** | «fase build»<br>`/dbv-build` | Implements logic incrementally. Adds file headers, sets up the virtual environment for Python (with `uv` when available), tags code that implements a requirement with `@spec REQ-NN`, generates startup scripts for servers and APIs, updates `CHANGELOG.md [Unreleased]`. | Sit back. Review the code if you wish. | Source code + `CHANGELOG.md` updated |
+| 4 | **Test** | «fase test»<br>`/dbv-test` | Creates and runs unit or integration tests, citing in each one the requirement it validates (`@spec REQ-NN`). A task is **not marked as done** without a passing test. Fixes found bugs and logs them in `CHANGELOG.md`. | Run the tests if you want to confirm locally. | Test files + `CHANGELOG.md` updated |
+| 5 | **Simplify** | «fase code-simplify»<br>`/dbv-code-simplify` | Runs the layered review (`docs/REVIEW.md`: Bugs / Security / Compliance) then refactors for clarity. No new features — only polish and Critical fixes. "Clarity over cleverness." | Optional: review and validate the refactor. | Cleaner, simpler code |
+| 6 | **Ship** | «fase ship»<br>`/dbv-ship` | Blocks if Critical review findings remain. Updates `README.md`, completes `walkthrough.md`, asks for version type (Patch / Minor / Major), publishes `CHANGELOG.md`, proposes git commit + tag. | Choose the version type and confirm. | Versioned release 🚀 |
 
-> **Tip:** You can jump to any phase by command. For example, type `/ship` when you're ready to deliver and the AI will handle versioning, changelog and git automatically.
+> **Tip:** You can go straight to any phase. For example, type “fase ship” when you're ready to deliver and the AI will handle versioning, changelog and git (the push is your decision).
 
-> **Optional Phase 7 — Maintain (`/maintain`):** Closes the loop without a human trigger. A deterministic
+> **Optional Phase 7 — Maintain (`/dbv-maintain`):** Closes the loop without a human trigger. A deterministic
 > monitor (CI/cron watching a metric) can invoke the AI read-only to diagnose a deviation and write it as a
-> new `[Detected]` entry in `SPECIFICATIONS.md`, which then re-enters the cycle at `/plan` like any other
+> new `[Detected]` entry in `SPECIFICATIONS.md`, which then re-enters the cycle at `/dbv-plan` like any other
 > requirement. Disabled by default — enable it in `project.config.md`. See [`docs/MAINTAIN.md`](./docs/MAINTAIN.md).
 
 ---
@@ -234,7 +236,10 @@ All control files of the framework reside inside the `dbv-specs-ops/` folder:
 #### `/dbv-specs-ops/docs` folder:
 | File | Purpose |
 |---|---|
-| [`MASTER_PROMPT.md`](./docs/MASTER_PROMPT.md) | The brain of the system. Rules, workflow and constraints the AI must follow. |
+| [`MASTER_PROMPT.md`](./docs/MASTER_PROMPT.md) | The brain of the system: shared rules, boundaries and the phase index. |
+| [`phases/`](./docs/phases/) | Instructions for each phase (`spec.md` … `maintain.md`). The AI only reads those of the phase it enters. |
+| [`BOOTSTRAP.md`](./docs/BOOTSTRAP.md) | Initial configuration. Read once, when a project starts. |
+| [`CODING_STANDARDS.md`](./docs/CODING_STANDARDS.md) | Mandatory coding standards (`<coding_standards>`). Read in build and code-simplify. |
 | [`SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md) | The "What" and "Why". Problem, objectives and acceptance criteria. |
 | [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | The "How". Tech stack, design decisions and system structure. |
 | [`DESIGN.md`](./docs/DESIGN.md) | The "Look". Visual design system: color tokens, typography, spacing and UI components. *(Optional for projects without UI)* |
@@ -245,7 +250,7 @@ All control files of the framework reside inside the `dbv-specs-ops/` folder:
 | [`NATIVE_APPS_RELEASE_CI.md`](./docs/NATIVE_APPS_RELEASE_CI.md) | Cross-platform GitHub Actions CI/CD for native desktop binaries. *(Optional for web projects)* |
 | [`MARKETPLACE_PUBLISHING.md`](./docs/MARKETPLACE_PUBLISHING.md) | App marketplace submission guide & checklist (Microsoft Store, Uptodown, etc.). *(Optional for web projects)* |
 | [`templates/`](./docs/templates/) | AI specification templates (`AI_SPECIFICATIONS.template.md`), bilingual user guide templates (`IA.template.md`, `IA.en.template.md`) and clean `task.md` / `memory.md` templates (`task.template.md`, `memory.template.md`). |
-| [`REVIEW.md`](./docs/REVIEW.md) | Review passes and severities (Bugs / Security / Compliance, including `<coding_standards>`) used by `/code-simplify`. |
+| [`REVIEW.md`](./docs/REVIEW.md) | Review passes and severities (Bugs / Security / Compliance, including `<coding_standards>`) used by `/dbv-code-simplify`. |
 | [`PLATFORMS.md`](./docs/PLATFORMS.md) | Portability contract: what each assistant loads, what is a native accelerator and its portable alternative, and the switch test. |
 | [`FRESHNESS.md`](./docs/FRESHNESS.md) | Currency gate: the code and dependencies the AI writes must not be obsolete or invented. |
 | [`SECURITY.md`](./docs/SECURITY.md) | Security gate: catalogues (OWASP, CWE), finding format and rules for the project's scanners. |
@@ -255,14 +260,14 @@ All control files of the framework reside inside the `dbv-specs-ops/` folder:
 | [`SOURCE_OF_TRUTH.md`](./docs/SOURCE_OF_TRUTH.md) | How to coexist with an external system (Jira, ServiceNow, etc.). *(Optional)* |
 | [`METRICS.md`](./docs/METRICS.md) | Leading/lagging indicators per phase, readable from git history alone. *(Optional)* |
 | [`MAINTAIN.md`](./docs/MAINTAIN.md) | Optional Phase 7 — autonomous loop closure. See callout above. |
-| [`PROCEDURAL_GRAPH.json`](./docs/PROCEDURAL_GRAPH.json) | The phase cycle as transitions with `condition` / `guidance` / `pitfalls`. Single source of the blocks in `.claude/commands/`. |
+| [`PROCEDURAL_GRAPH.json`](./docs/PROCEDURAL_GRAPH.json) | The phase cycle as transitions with `condition` / `guidance` / `pitfalls`. Single source of the final block of each phase file and of the shortcuts. |
 | [`PROCEDURAL_GRAPHS.md`](./docs/PROCEDURAL_GRAPHS.md) | Guide to the phase graph and the Rejection Memory: what was taken from *Procedural Graphs* and what was not, and how to change the graph safely. *(In Spanish)* |
 
 #### `/dbv-specs-ops/` (Framework Root):
 | File | Purpose |
 |---|---|
 | [`project.config.md`](./project.config.md) | Project identity: name, author, license and file header template. Filled by the AI during the bootstrap interview. |
-| [`CHANGELOG.md`](./CHANGELOG.md) | Version history. The AI updates the `[Unreleased]` section during `/build` and `/test`, and publishes it on each `/ship`. |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Version history. The AI updates the `[Unreleased]` section during `/dbv-build` and `/dbv-test`, and publishes it on each `/dbv-ship`. |
 | [`task.md`](./task.md) | The logbook. Quantitative progress (checklist), backlog, and **Context Snapshots**. |
 | [`evals/`](./evals/) + [`scripts/run-evals.sh`](./scripts/run-evals.sh) | *(Optional)* Regression suite for the agent's own configuration (`MASTER_PROMPT.md` and activation files) — not for your project's code. See `evals/README.md`. |
 | [`scripts/dbv-lint.py`](./scripts/dbv-lint.py) | Deterministic linter (Python 3.8+, no dependencies): single-`return` rule through the AST, plan Frontmatter, `@spec` traceability and the phase graph. `python dbv-specs-ops/scripts/dbv-lint.py --help`. |
@@ -275,16 +280,16 @@ All control files of the framework reside inside the `dbv-specs-ops/` folder:
 | [`scripts/guard.py`](./scripts/guard.py) | *(Optional)* PreToolUse hook for Claude Code and Antigravity: denies touching linter config, `--no-verify` and secrets (`docs/GUARDRAILS.md`). |
 | [`scripts/orchestrate.py`](./scripts/orchestrate.py) | *(Optional)* Parallel sessions: one `git worktree` per worker, a scoped brief, and a scope `check` (`docs/PARALLEL_WORK.md`). |
 | [`.github/workflows/dbv-checks.yml`](./.github/workflows/dbv-checks.yml) | The framework's own CI: lint, phase graph, hygiene, links and graders. |
-| [`scripts/release-notes.py`](./scripts/release-notes.py) | GitHub Release from the CHANGELOG (Python 3.8+, `gh`): extracts a version's section (English first when `CHANGELOG.en.md` exists) and creates the Release; `/ship` offers it once per project. |
-| [`scripts/pg-guide.py`](./scripts/pg-guide.py) | Phase graph (Python 3.8+, no dependencies): validates its structure, prints a phase's context (`--node build`) and regenerates the command blocks (`--write-commands`). |
+| [`scripts/release-notes.py`](./scripts/release-notes.py) | GitHub Release from the CHANGELOG (Python 3.8+, `gh`): extracts a version's section (English first when `CHANGELOG.en.md` exists) and creates the Release; `/dbv-ship` offers it once per project. |
+| [`scripts/pg-guide.py`](./scripts/pg-guide.py) | Phase graph (Python 3.8+, no dependencies): validates its structure, prints a phase's context (`--node build`) and regenerates the phase blocks and the shortcuts (`--write`). |
 | [`memory.md`](./memory.md) | **Context and Decisions.** Qualitative knowledge: active context, technical decisions (ADRs), lessons learned, **Rejection Memory** (discarded approaches) and relations map. AI must consult it at session start. |
-| `implementation_plan.md` | Created at the `/plan` phase. Detailed technical plan for the AI to fill in and get approved before building. |
-| `walkthrough.md` | Created at the `/ship` phase. Summary of what was built, tested and delivered. |
+| `implementation_plan.md` | Created at the `/dbv-plan` phase. Detailed technical plan for the AI to fill in and get approved before building. |
+| `walkthrough.md` | Created at the `/dbv-ship` phase. Summary of what was built, tested and delivered. |
 
 #### Framework root (this repo):
 | File | Purpose |
 |---|---|
-| [`.claude/commands/`](./.claude/commands/) | *(Optional, Claude Code only)* Native slash commands for each phase (`/spec` … `/maintain`) with autocomplete; each one carries its phase context, generated from the graph. |
+| [`.claude/commands/`](./.claude/commands/) | *(Optional, Claude Code)* Shortcut for each phase (`/dbv-spec` … `/dbv-maintain`) with autocomplete. It only says which files to read. |
 | [`.agents/skills/`](./.agents/skills/) | *(Optional, Antigravity and Agent Skills-compatible assistants)* One skill per phase generated from the graph. Copy it to the project root, like the commands. |
 
 ---
@@ -302,7 +307,7 @@ Each AI assistant loads context differently. Use the corresponding file:
 | **Antigravity** (VS Code · by Google DeepMind) | `GEMINI.md` (auto) + `ANTIGRAVITY.md` (docs & extra setup) | Automatic (+ optional manual KI setup) |
 | **Windsurf** | `.windsurfrules` (or `AGENTS.md`) | Automatic |
 | **OpenAI Codex, Jules, Zed, Aider, JetBrains Junie and other agents** ([AGENTS.md open standard](https://agents.md)) | `AGENTS.md` | Automatic |
-| **ChatGPT / Gemini Web** | `docs/MASTER_PROMPT.md` | Manual: attach or paste in the first message |
+| **ChatGPT / Gemini Web** | The file generated by `pg-guide.py --bundle` | Manual: attach it to the first message |
 | **Gemini CLI** | `GEMINI.md` | Automatic |
 
 > **About `AGENTS.md`:** it is an open standard stewarded by the Agentic AI Foundation (Linux Foundation). This framework ships it as a thin pointer carrying the same rules as `CLAUDE.md` and `GEMINI.md`. Claude Code (≥ 2.1.277) only reads `AGENTS.md` when no `CLAUDE.md` exists, so with both files nothing is loaded twice. Gemini CLI only reads it if you add `"AGENTS.md"` to `context.fileName` in its `settings.json`; by default it uses `GEMINI.md`.
@@ -328,7 +333,7 @@ Since AI assistants only load configuration files from the workspace root direct
     ```
     Antigravity users (or any assistant with Agent Skills): also copy [`.agents/skills/`](./.agents/skills/) to the root.
     Claude Code users: also copy the [`.claude/commands/`](./.claude/commands/) folder from this repo into
-    your project root to get `/spec`, `/plan`, `/build`, `/test`, `/code-simplify`, `/ship` and `/maintain`
+    your project root to get `/dbv-spec`, `/dbv-plan`, `/dbv-build`, `/dbv-test`, `/dbv-code-simplify`, `/dbv-ship` and `/dbv-maintain`
     as real native slash commands (with autocomplete) instead of plain chat text.
 *   **For GitHub Copilot (`.github/copilot-instructions.md` in root):**
     ```markdown
@@ -356,7 +361,7 @@ Since AI assistants only load configuration files from the workspace root direct
     ```
 
 #### Step 3 — Kick off the session
-Simply write `/spec` (or paste `dbv-specs-ops/docs/MASTER_PROMPT.md` if using a manual interface like ChatGPT web). The AI will start the Engineering Interview to define the application requirements, filling out `dbv-specs-ops/docs/SPECIFICATIONS.md`.
+Simply write “fase spec” (in a web chat without file access, generate a single file —`python dbv-specs-ops/scripts/pg-guide.py --bundle prompt.md`— and attach it). The AI will start the Engineering Interview to define the application requirements, filling out `dbv-specs-ops/docs/SPECIFICATIONS.md`.
 
 ---
 
@@ -451,7 +456,7 @@ Follow the "Adopting an Existing Project" section and use `docs/ADOPTION_PROMPT.
 Make sure it has read `docs/MASTER_PROMPT.md` and that the context is up to date in `task.md`.
 
 **Why does Test come before Simplify?**
-Tests are the safety net a refactor is checked against. Passing tests first means any failure after `/code-simplify` unambiguously came from the refactor, not from a pre-existing bug — "make it work, then make it right."
+Tests are the safety net a refactor is checked against. Passing tests first means any failure after `/dbv-code-simplify` unambiguously came from the refactor, not from a pre-existing bug — "make it work, then make it right."
 
 **How do I contribute?**
 Fork, create a descriptive branch, and open a Pull Request. See the Contributing section below.

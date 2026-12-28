@@ -7,7 +7,7 @@
 # =============================================================================
 """Auditoría determinista de los ficheros que dirigen a la IA. Solo librería estándar (Python 3.8+).
 
-Comprueba tres cosas, sin llamar a ninguna IA y sin depender de ningún asistente:
+Comprueba cuatro cosas, sin llamar a ninguna IA y sin depender de ningún asistente:
 
   1. Activadores (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.windsurfrules`,
      `.github/copilot-instructions.md`): que al menos uno exista, que cada uno apunte a
@@ -22,6 +22,8 @@ Comprueba tres cosas, sin llamar a ninguna IA y sin depender de ningún asistent
      avisa si crecen más de un tamaño orientativo (el número de líneas no sirve: una línea de ADR puede
      ocupar un párrafo) y falla si el índice enlaza a un detalle que no existe (`tasks/*.md`,
      `memory.archive.md`). Ver «Índice y detalle» en `MASTER_PROMPT.md`.
+  4. Ficheros del prompt: los que `MASTER_PROMPT.md` manda leer (`docs/phases/*.md`, `BOOTSTRAP.md`...) existen,
+     y ni él ni las fases crecen tanto que un asistente los reciba recortados.
 
 No sustituye a una revisión humana ni a un escáner de secretos completo: es un filtro barato y
 reproducible. Códigos de salida: 0 = sin errores; 1 = hay errores (o avisos con --strict);
@@ -43,7 +45,11 @@ EXTRA_GLOBS = (
     ".claude/commands/*.md", ".claude/agents/*.md", ".agents/rules/*.md",
     ".agents/skills/*/SKILL.md", ".agents/agents/*.md", ".mcp.json", ".agents/mcp_config.json",
 )
-FRAMEWORK_GLOBS = ("docs/MASTER_PROMPT.md", "docs/subtasks/*.md")
+FRAMEWORK_GLOBS = ("docs/MASTER_PROMPT.md", "docs/BOOTSTRAP.md", "docs/CODING_STANDARDS.md", "docs/phases/*.md",
+                   "docs/subtasks/*.md")
+# Un fichero grande llega recortado a algunos asistentes (Codex corta cada salida a unos 10.000 tokens).
+PROMPT_LIMITS = (("docs/MASTER_PROMPT.md", 16_000), ("docs/phases/*.md", 10_000))
+PROMPT_LINK_RE = re.compile(r"docs/(?:phases/[a-z-]+|BOOTSTRAP|CODING_STANDARDS|REVIEW|MAINTAIN)\.md")
 MAX_FILE_BYTES = 2_000_000
 STARTUP_LIMITS = (("task.md", 8_000), ("memory.md", 16_000))  # bytes orientativos (~200 líneas de 80 caracteres)
 TASK_LINK_RE = re.compile(r"→\s*`?(tasks/[A-Za-z0-9_.-]+\.md)`?")
@@ -262,6 +268,25 @@ def check_agent_adapters(root: Path) -> List[Finding]:
 # --------------------------------------------------------------------------- main
 
 
+def check_prompt_files(root: Path) -> List[Finding]:
+    """Los ficheros que `MASTER_PROMPT.md` manda leer existen, y ninguno crece hasta llegar recortado."""
+    base = framework_dir(root)
+    hallazgos: List[Finding] = []
+    leido = read_text(base / "docs" / "MASTER_PROMPT.md")
+    citados = sorted(set(PROMPT_LINK_RE.findall(leido.value))) if isinstance(leido, Ok) else []
+    for ruta in citados:
+        if not (base / ruta).is_file():
+            hallazgos.append(Finding("error", f"MASTER_PROMPT.md manda leer {ruta}, que no existe: esa parte de las "
+                                              "instrucciones se pierde. Cópialo de la misma versión del framework"))
+    for patron, limite in PROMPT_LIMITS:
+        for fichero in sorted(base.glob(patron)):
+            tamano = fichero.stat().st_size
+            if tamano > limite:
+                hallazgos.append(Finding("warn", f"{shown(fichero, root)}: {tamano} bytes (límite orientativo {limite}); "
+                                                 "algunos asistentes recortan lo que leen. Lleva el detalle a otro fichero"))
+    return hallazgos
+
+
 def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     """Argumentos de línea de comandos."""
     parser = argparse.ArgumentParser(
@@ -280,6 +305,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"❌ La raíz {root} no es un directorio.", file=sys.stderr)
         return 2
     hallazgos = check_activators(root) + check_startup_context(root) + check_agent_adapters(root)
+    hallazgos += check_prompt_files(root)
     ficheros = instruction_files(root)
     for fichero in ficheros:
         hallazgos.extend(scan_file(fichero, root))

@@ -8,12 +8,12 @@ Para cada fase se distingue:
 
 | Fase | Indicador líder | Indicador rezagado |
 |---|---|---|
-| **Spec** | Tiempo desde la primera conversación hasta `SPECIFICATIONS.md` commiteado | % de specs que llegan a `/plan` sin reescritura mayor |
-| **Plan** | Tiempo entre `SPECIFICATIONS.md` y `implementation_plan.md` | Nº de cambios al plan después de empezar `/build` |
+| **Spec** | Tiempo desde la primera conversación hasta `SPECIFICATIONS.md` commiteado | % de specs que llegan a `/dbv-plan` sin reescritura mayor |
+| **Plan** | Tiempo entre `SPECIFICATIONS.md` y `implementation_plan.md` | Nº de cambios al plan después de empezar `/dbv-build` |
 | **Build** | % de tareas que compilan/pasan lint a la primera | Ciclos de retrabajo por tarea (commits de fixup) |
-| **Test** | % de tests que pasan a la primera ejecución | Bugs encontrados en producción vs. en `/test` |
-| **Simplify** | Hallazgos Críticos resueltos antes de `/ship` (ver `REVIEW.md`) | Hallazgos Importantes que reaparecen en la siguiente revisión |
-| **Ship** | Tiempo desde `/ship` hasta el tag publicado | Rollbacks por versión publicada |
+| **Test** | % de tests que pasan a la primera ejecución | Bugs encontrados en producción vs. en `/dbv-test` |
+| **Simplify** | Hallazgos Críticos resueltos antes de `/dbv-ship` (ver `REVIEW.md`) | Hallazgos Importantes que reaparecen en la siguiente revisión |
+| **Ship** | Tiempo desde `/dbv-ship` hasta el tag publicado | Rollbacks por versión publicada |
 | **Maintain** | Tiempo desde banda 2/3 detectada hasta hallazgo redactado en `SPECIFICATIONS.md` | % de hallazgos automáticos que terminan en un fix mergeado |
 
 ## Cómo registrar los datos

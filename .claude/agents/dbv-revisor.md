@@ -1,6 +1,6 @@
 ---
 name: dbv-revisor
-description: Revisor independiente y de solo lectura para el /code-simplify de dbv-specs-ops. Úsalo cuando el proyecto declare «Revisión independiente: contexto-limpio» o cuando el usuario pida una revisión con ojos nuevos de un cambio.
+description: Revisor independiente y de solo lectura para el /dbv-code-simplify de dbv-specs-ops. Úsalo cuando el proyecto declare «Revisión independiente: contexto-limpio» o cuando el usuario pida una revisión con ojos nuevos de un cambio.
 tools: Read, Grep, Glob
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: dbv-planificador
-description: Planificador de solo lectura para el /plan de dbv-specs-ops. Úsalo para cambios complejos, o cuando el usuario pida un plan con ojos nuevos antes de construir.
+description: Planificador de solo lectura para el /dbv-plan de dbv-specs-ops. Úsalo para cambios complejos, o cuando el usuario pida un plan con ojos nuevos antes de construir.
 tools:
   - read_file
 mainAgent: false

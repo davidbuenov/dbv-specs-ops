@@ -1,6 +1,6 @@
 # 📋 Especificaciones: [Nombre del Proyecto]
 
-> **Fase:** `/spec` (Especificación)
+> **Fase:** `/dbv-spec` (Especificación)
 > **Estado:** En Definición / Validado
 > **Última Revisión:** [Fecha]
 
@@ -50,7 +50,7 @@
 *Solo si `project.config.md` declara `Desktop AI Assistant: Yes` (app de escritorio o híbrida con un copiloto de IA integrado). Si el campo no existe, se asume `No`.*
 - [ ] **Arquitectura**: Adoptar el motor de 3 niveles (modelos locales, nube con clave en el llavero nativo del SO y agentes de suscripción vía ACP) descrito en `docs/AI_DESKTOP_ARCHITECTURE.md`.
 - [ ] **Requisitos**: Incorporar a este documento el catálogo `RNF-IA.1..4` y `RF-IA-01..04` de `docs/templates/AI_SPECIFICATIONS.template.md` y adaptarlo al producto.
-- [ ] **Ayuda al usuario**: Generar `docs/IA.md` y `docs/IA.en.md` a partir de `docs/templates/IA.template.md` e `IA.en.template.md` (en `/ship`).
+- [ ] **Ayuda al usuario**: Generar `docs/IA.md` y `docs/IA.en.md` a partir de `docs/templates/IA.template.md` e `IA.en.template.md` (en `/dbv-ship`).
 
 ## 🚫 5. Fuera de Alcance (Out of Scope)
 *Vital para evitar el "scope creep" (crecimiento descontrolado del proyecto).*
@@ -63,7 +63,7 @@
 - **Riesgo:** [Ej: La API externa tiene límites de tasa (Rate limiting)].
   - **Mitigación:** [Ej: Implementar un sistema de caché local].
 - **Riesgo de Seguridad y Privacidad (IA/Datos):** [Ej: Fuga de secretos, inyección de código vulnerable por parte del agente, o alucinación de paquetes dependientes].
-  - **Mitigación:** [Ej: Implementar hooks deterministas de pre-commit con escaneo de secrets como gitleaks, o auditoría obligatoria de dependencias en /code-simplify].
+  - **Mitigación:** [Ej: Implementar hooks deterministas de pre-commit con escaneo de secrets como gitleaks, o auditoría obligatoria de dependencias en /dbv-code-simplify].
 - **Riesgo de Consumo de Contexto de IA / Mal Rastreo de Bots:** [Ej: Los agentes inteligentes consumen demasiados tokens interpretando código HTML complejo o se pierden en los formularios de registro].
   - **Mitigación:** [Ej: Implementar un archivo llms.txt con el mapa web en Markdown y configurar la negociación dinámica de contenido en formato text/markdown].
 
@@ -80,4 +80,4 @@
 - [ ] **Métricas de Trayectoria:** [Ej: Eficiencia en el uso de herramientas MCP, límite de llamadas a la API].
 
 ---
-**Instrucción para la IA:** No pases a la fase `/plan` hasta que las "Preguntas Abiertas" críticas hayan sido resueltas o tengan un camino de solución definido.
+**Instrucción para la IA:** No pases a la fase `/dbv-plan` hasta que las "Preguntas Abiertas" críticas hayan sido resueltas o tengan un camino de solución definido.

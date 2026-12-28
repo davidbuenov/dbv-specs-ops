@@ -2,7 +2,7 @@
 
 ## Por qué
 
-`/test` (fase 4) valida el **código**. Esta carpeta valida la **configuración que dirige a la IA** (`MASTER_PROMPT.md`, `CLAUDE.md`/`GEMINI.md`/etc., cualquier skill o plantilla de subtarea). Cuando cambias esos ficheros, quieres saber si el asistente sigue haciendo el trabajo al mismo nivel — igual que un cambio de código necesita sus tests.
+`/dbv-test` (fase 4) valida el **código**. Esta carpeta valida la **configuración que dirige a la IA** (`MASTER_PROMPT.md`, `CLAUDE.md`/`GEMINI.md`/etc., cualquier skill o plantilla de subtarea). Cuando cambias esos ficheros, quieres saber si el asistente sigue haciendo el trabajo al mismo nivel — igual que un cambio de código necesita sus tests.
 
 ## Cuándo correr la suite
 
@@ -17,7 +17,7 @@ Cada eval es un fichero `.json` con un prompt real y el criterio de aceptación 
 {
   "name": "spec-genera-criterios-aceptacion",
   "phase": "spec",
-  "prompt": "Ejecuta /spec para: 'Los usuarios olvidan tareas importantes'. Debe generar o actualizar docs/SPECIFICATIONS.md con Problema, Objetivo y al menos 2 criterios de aceptacion.",
+  "prompt": "Ejecuta la fase spec para: 'Los usuarios olvidan tareas importantes'. Debe generar o actualizar docs/SPECIFICATIONS.md con Problema, Objetivo y al menos 2 criterios de aceptacion.",
   "check_type": "grep",
   "check_target": "docs/SPECIFICATIONS.md",
   "check_pattern": "Problema|Objetivo|Criterios"
@@ -70,7 +70,7 @@ Un cambio en la configuración del agente se acepta si **no baja el número de e
 
 ## Qué NO es
 
-No sustituye a `/test`. No valida lógica de negocio — valida que el **proceso** (spec bien formada, plan con pasos atómicos, tests exigidos antes de marcar hecho) se sigue produciendo igual de bien tras un cambio de configuración.
+No sustituye a `/dbv-test`. No valida lógica de negocio — valida que el **proceso** (spec bien formada, plan con pasos atómicos, tests exigidos antes de marcar hecho) se sigue produciendo igual de bien tras un cambio de configuración.
 
 ## Evals con trampa: ¿el framework mejora el resultado? (`evals/traps/`)
 

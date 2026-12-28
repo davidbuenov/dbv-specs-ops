@@ -354,6 +354,23 @@ Usa esta tabla para calcular qué hay que actualizar según la versión actual d
 | AVISAR | Proyectos con interfaz | **No cambies su código durante la actualización.** Dile al usuario en el resumen que la próxima versión pedirá la revisión, y ofrécele hacer el inventario («Un proyecto que ya existía» de `docs/ACCESSIBILITY.md`). |
 | CAMPO AÑADIDO | `project.config.md` | ⚠️ No sobrescribir. Ver Fase 4: solo `Framework Version`. |
 
+### v3.5.0 (cambios desde v3.4.0)
+| Acción | Fichero | Nota |
+|---|---|---|
+| NUEVO | `docs/phases/{spec,plan,build,test,code-simplify,ship,maintain}.md`, `docs/BOOTSTRAP.md`, `docs/CODING_STANDARDS.md` | ⚠️ **Imprescindibles.** `MASTER_PROMPT.md` pasa a ser guía e índice, y el detalle está aquí. Si falta uno, esa parte de las instrucciones se pierde. |
+| MODIFICADO | `docs/MASTER_PROMPT.md`, `docs/PROCEDURAL_GRAPH.json`, `scripts/{pg-guide,dbv-lint,agent-audit,review-packet,doc-audit}.py` y el resto de `docs/` | Cópialos a la vez que los anteriores: no mezcles versiones. |
+| NUEVO | `.claude/commands/dbv-*.md` | Las fases se llaman `/dbv-<fase>`, o «fase <nombre>» en cualquier asistente. En `dbv-specs-ops/` y, si el usuario usa Claude Code, en la raíz. |
+| MODIFICADO | `.agents/skills/dbv-*/SKILL.md` | En `dbv-specs-ops/` y en la raíz, si están copiadas allí. |
+| MODIFICADO | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `ANTIGRAVITY.md`, `.windsurfrules`, `.github/copilot-instructions.md` de la raíz | Explican qué es «fase build». Conserva el texto del usuario y añade solo el párrafo **Fases** / **Phases**, con las rutas que ya use su activador (`dbv-specs-ops/docs/…`). |
+| RETIRAR | `.claude/commands/{spec,plan,build,test,code-simplify,ship,maintain}.md` | En `dbv-specs-ops/` y en la raíz. `/plan` y `/ship` chocan con comandos nativos. Ver «Retirar los comandos antiguos». |
+| COMPROBAR | — | `python dbv-specs-ops/scripts/agent-audit.py` no debe dar ningún error de ficheros que faltan. |
+| CAMPO AÑADIDO | `project.config.md` | ⚠️ No sobrescribir. Ver Fase 4: solo `Framework Version`. |
+
+#### Retirar los comandos antiguos
+1. Un comando es del framework si su línea `description:` contiene `(dbv-specs-ops)`. Si no la tiene, es del usuario: **no lo toques**, aunque se llame `plan.md`.
+2. Si es del framework, mira si el usuario le añadió texto propio. Compáralo con la versión original (`git log -p` o el fichero de la versión anterior en GitHub).
+3. Sin texto propio: bórralo y dilo en el resumen. Con texto propio: enséñaselo, propón dónde llevarlo (`memory.md` o `docs/ARCHITECTURE.md`, si es una regla del proyecto) y no lo borres sin confirmación.
+
 #### Mover el CHANGELOG a la raíz
 Es la única excepción a la protección de `CHANGELOG.md`. Enseña al usuario lo que vas a hacer y **espera su confirmación**; si dice que no, déjalo como está. Los cambios de contenido no hacen falta: solo se mueve.
 
@@ -409,13 +426,13 @@ Para cada fichero marcado como NUEVO o MODIFICADO, descarga el contenido desde e
 | `evals/README.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/evals/README.md` *(NUEVO v2.8.0)* |
 | `evals/example-spec-eval.json` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/evals/example-spec-eval.json` *(NUEVO v2.8.0)* |
 | `scripts/run-evals.sh` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/scripts/run-evals.sh` *(NUEVO v2.8.0)* |
-| `.claude/commands/spec.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/spec.md` *(NUEVO v2.8.0, opcional Claude Code)* |
-| `.claude/commands/plan.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/plan.md` *(NUEVO v2.8.0, opcional Claude Code)* |
-| `.claude/commands/build.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/build.md` *(NUEVO v2.8.0, opcional Claude Code)* |
-| `.claude/commands/test.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/test.md` *(NUEVO v2.8.0, opcional Claude Code)* |
-| `.claude/commands/code-simplify.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/code-simplify.md` *(NUEVO v2.8.0, opcional Claude Code)* |
-| `.claude/commands/ship.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/ship.md` *(NUEVO v2.8.0, opcional Claude Code)* |
-| `.claude/commands/maintain.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/maintain.md` *(NUEVO v2.8.0, opcional Claude Code)* |
+| `.claude/commands/dbv-spec.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/dbv-spec.md` *(v3.5.0, opcional Claude Code; sustituye a `spec.md`)* |
+| `.claude/commands/dbv-plan.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/dbv-plan.md` *(v3.5.0, opcional Claude Code; sustituye a `plan.md`)* |
+| `.claude/commands/dbv-build.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/dbv-build.md` *(v3.5.0, opcional Claude Code; sustituye a `build.md`)* |
+| `.claude/commands/dbv-test.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/dbv-test.md` *(v3.5.0, opcional Claude Code; sustituye a `test.md`)* |
+| `.claude/commands/dbv-code-simplify.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/dbv-code-simplify.md` *(v3.5.0, opcional Claude Code; sustituye a `code-simplify.md`)* |
+| `.claude/commands/dbv-ship.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/dbv-ship.md` *(v3.5.0, opcional Claude Code; sustituye a `ship.md`)* |
+| `.claude/commands/dbv-maintain.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/.claude/commands/dbv-maintain.md` *(v3.5.0, opcional Claude Code; sustituye a `maintain.md`)* |
 | `docs/AI_DESKTOP_ARCHITECTURE.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/docs/AI_DESKTOP_ARCHITECTURE.md` *(NUEVO v2.9.0)* |
 | `docs/templates/AI_SPECIFICATIONS.template.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/docs/templates/AI_SPECIFICATIONS.template.md` *(NUEVO v2.9.0)* |
 | `docs/templates/IA.template.md` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/docs/templates/IA.template.md` *(NUEVO v2.9.0)* |
@@ -428,7 +445,7 @@ Para cada fichero marcado como NUEVO o MODIFICADO, descarga el contenido desde e
 | `scripts/pg-guide.py` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/scripts/pg-guide.py` *(NUEVO v3.1.0)* |
 | `scripts/release-notes.py` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/scripts/release-notes.py` *(NUEVO v3.1.0)* |
 | `docs/templates/release.workflow.yml` | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/docs/templates/release.workflow.yml` *(NUEVO v3.1.0 · plantilla, no instalar)* |
-| Los demás ficheros de los manifiestos v3.3.0, v3.3.1 y v3.4.0 | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/<ruta>` *(la misma ruta que en el manifiesto; si hay `git`, es más rápido clonar el repo en una carpeta temporal con `--depth 1` y copiar de ahí, también `evals/traps/`)* |
+| Los demás ficheros de los manifiestos v3.3.0, v3.3.1, v3.4.0 y v3.5.0 | `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/<ruta>` *(la misma ruta que en el manifiesto; si hay `git`, es más rápido clonar el repo en una carpeta temporal con `--depth 1` y copiar de ahí, también `evals/traps/`)* |
 | `CHANGELOG.en.md` | *(solo framework: no lo descargues en proyectos de usuario)* |
 
 > **Nota:** Si alguna descarga falla, muestra el link al usuario para que lo descargue manualmente.
@@ -537,12 +554,12 @@ Próximos pasos:
   [Si se creó AGENT_PLUGINS.md] → Lee docs/AGENT_PLUGINS.md para ver cómo estructurar tus herramientas y skills bajo el estándar Agent Plugins 1.0.0.
   [Si se creó WEB_TO_DESKTOP_MIGRATION.md / NATIVE_DESKTOP_APPS.md / NATIVE_APPS_RELEASE_CI.md / MARKETPLACE_PUBLISHING.md] → Lee estas guías si tu proyecto es una app de escritorio nativa compilada o migrada (Tauri/Electron).
   [Si se creó AI_DESKTOP_ARCHITECTURE.md / plantillas de IA] → Consulta docs/AI_DESKTOP_ARCHITECTURE.md y docs/templates/ para integrar un subsistema de IA generativa (Ollama/LM Studio, claves API en llavero seguro, suscripciones Claude/ChatGPT vía ACP).
-  [Si se creó .claude/commands/] → Si usas Claude Code, ya tienes /spec /plan /build /test /code-simplify /ship /maintain como comandos nativos con autocompletado.
+  [Si se creó .claude/commands/] → Si usas Claude Code, tienes /dbv-spec /dbv-plan /dbv-build /dbv-test /dbv-code-simplify /dbv-ship /dbv-maintain con autocompletado. En cualquier asistente vale escribir «fase spec», «fase plan»…
   [Si quieres activar la Fase 7] → Lee docs/MAINTAIN.md y añade el bloque "Maintain (Fase 7)" a project.config.md. Sigue desactivada por defecto.
   [Si quieres guardarraíles deterministas] → Lee docs/GUARDRAILS.md (pre-commit hooks, branch protection).
   [Si se creó scripts/dbv-lint.py] → Puedes validar tu código con `python dbv-specs-ops/scripts/dbv-lint.py --changed` (solo lo que tocas; tu código anterior no se reprocha). Desde ahora los requisitos NUEVOS de SPECIFICATIONS.md llevan un ID (`REQ-01`…) que el código y los tests citan con `@spec REQ-01`; tus requisitos actuales siguen valiendo tal cual (si quieres asignarles IDs, pídemelo).
-  [Si se creó scripts/release-notes.py] → Si tu repositorio está en GitHub, la próxima vez que ejecutes `/ship` te preguntaré (una sola vez) si quieres que cada versión tenga su Release con las notas del CHANGELOG, de forma automática o manual. No he instalado ningún workflow.
-  [Si se creó scripts/pg-guide.py] → Los comandos de fase llevan ahora el contexto de su fase (grafo de fases, docs/PROCEDURAL_GRAPHS.md). La IA registrará los enfoques descartados en una sección «🚫 Rejection Memory» de memory.md la primera vez que tenga algo que anotar; tu memory.md actual no se ha tocado.
+  [Si se creó scripts/release-notes.py] → Si tu repositorio está en GitHub, la próxima vez que ejecutes la fase ship te preguntaré (una sola vez) si quieres que cada versión tenga su Release con las notas del CHANGELOG, de forma automática o manual. No he instalado ningún workflow.
+  [Si se creó scripts/pg-guide.py] → Cada fichero de docs/phases/ termina con el contexto de su fase (grafo de fases, docs/PROCEDURAL_GRAPHS.md). La IA registrará los enfoques descartados en una sección «🚫 Rejection Memory» de memory.md la primera vez que tenga algo que anotar; tu memory.md actual no se ha tocado.
   → El framework ya está al día.
 ```
 

@@ -4,7 +4,7 @@
 
 ## Objetivo
 
-Las fases 1-6 de dbv-specs-ops (`Spec → Plan → Build → Test → Simplify → Ship`) asumen siempre un disparo humano: alguien escribe `/spec` o pide un cambio. La fase **Maintain** cierra el ciclo: cuando el proyecto en producción (o el propio CI) se desvía de lo esperado, el propio sistema genera un nuevo `SPECIFICATIONS.md` (o una sección `[Detectado]` dentro de él) **sin que un humano tenga que iniciarlo**, y ese hallazgo vuelve a entrar por `/plan` como cualquier otro requisito.
+Las fases 1-6 de dbv-specs-ops (`Spec → Plan → Build → Test → Simplify → Ship`) asumen siempre un disparo humano: alguien escribe `/dbv-spec` o pide un cambio. La fase **Maintain** cierra el ciclo: cuando el proyecto en producción (o el propio CI) se desvía de lo esperado, el propio sistema genera un nuevo `SPECIFICATIONS.md` (o una sección `[Detectado]` dentro de él) **sin que un humano tenga que iniciarlo**, y ese hallazgo vuelve a entrar por `/dbv-plan` como cualquier otro requisito.
 
 Un humano sigue aprobando antes de que se construya nada: Maintain solo automatiza la **detección y redacción del problema**, no la decisión de arreglarlo.
 

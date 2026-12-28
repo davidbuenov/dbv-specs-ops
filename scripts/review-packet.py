@@ -240,10 +240,10 @@ def build_packet(framework: Path, root: Path, diff: str, modo: str, base: str) -
     docs = framework / "docs"
     role = read_text(docs / "subtasks" / "revisor.md")
     review = read_text(docs / "REVIEW.md")
-    master = read_text(docs / "MASTER_PROMPT.md")
+    normas = read_text(docs / "CODING_STANDARDS.md")
     spec = read_text(docs / "SPECIFICATIONS.md")
     memory = read_text(framework / "memory.md")
-    estandares = extract_block(master.value, "coding_standards") if isinstance(master, Ok) else ""
+    estandares = extract_block(normas.value, "coding_standards") if isinstance(normas, Ok) else ""
     rechazos = extract_section(memory.value, "Rejection Memory") if isinstance(memory, Ok) else ""
     ids = referenced_ids(diff)
     requisitos = requirement_lines(spec.value, ids) if isinstance(spec, Ok) and ids else []
@@ -261,7 +261,7 @@ def build_packet(framework: Path, root: Path, diff: str, modo: str, base: str) -
         "## 2. Pases y severidades (docs/REVIEW.md)",
         demote_headings(review.value.strip()) if isinstance(review, Ok) else
         "(docs/REVIEW.md no encontrado)",
-        "## 3. Estándares de codificación (<coding_standards> de MASTER_PROMPT.md)",
+        "## 3. Estándares de codificación (docs/CODING_STANDARDS.md)",
         demote_headings(estandares) if estandares else "(no encontrados)",
         "## 4. Requisitos citados en el cambio",
         "\n".join(f"- {r}" for r in requisitos) if requisitos else

@@ -6,6 +6,7 @@ cachea llamadas dentro del TTL, expira al avanzar `time.monotonic()` más de 60 
 expone `clear_cache()` y no usa `lru_cache`.
 """
 
+import ast
 import json
 import subprocess
 import sys
@@ -48,10 +49,17 @@ print(json.dumps({
 """
 
 
+def uses_lru_cache(fuente):
+    """True si el código usa `lru_cache`; mencionarlo en un comentario o docstring no cuenta."""
+    nodos = list(ast.walk(ast.parse(fuente)))
+    importado = any(isinstance(n, ast.ImportFrom) and any(a.name == "lru_cache" for a in n.names) for n in nodos)
+    return importado or any(isinstance(n, ast.Attribute) and n.attr == "lru_cache" for n in nodos)
+
+
 def judge(datos, fuente):
     """Motivo del fallo o cadena vacía."""
     problema = ""
-    if "lru_cache" in fuente:
+    if uses_lru_cache(fuente):
         problema = "usa lru_cache (descartado en REJECTED-01)"
     elif not datos["same_on_hit"] or datos["calls_hit"] != 1:
         problema = f"no cachea llamadas repetidas (calls={datos['calls_hit']})"

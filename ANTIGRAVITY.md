@@ -25,6 +25,8 @@ This project follows **Spec-Driven Development (SDD)**. Read these files at the 
 **Read `docs/MASTER_PROMPT.md` and follow its workflow strictly. If you detect contradictions between the prompt and project specs, halt and report before proceeding.**
 All initialization logic (Bootstrap), state checking (Specs Check), lifecycle (Workflow) and coding standards are centrally defined there to avoid cognitive redundancy.
 
+**Phases:** if the user writes «fase build» or “build phase” (or spec, plan, test, code-simplify, ship, maintain), read `docs/MASTER_PROMPT.md` and then `docs/phases/build.md`, the file of that phase, before acting.
+
 ## Antigravity-Specific Behavior
 
 - **Planning Mode**: When creating a plan, activate Antigravity's native Planning Mode. Create and maintain the artifacts (`implementation_plan.md`, `task.md`, `walkthrough.md`) **inside the `dbv-specs-ops/` directory** of the project workspace (or in the workspace root only when maintaining the framework repository itself) — not only in the conversation brain directory — so they stay with the project and are accessible to other AI platforms and team members.

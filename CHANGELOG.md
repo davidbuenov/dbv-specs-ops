@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Sin publicar] / [Unreleased]
 
+### Added
+- **Instrucciones por fase** (`docs/phases/*.md`, `docs/BOOTSTRAP.md`, `docs/CODING_STANDARDS.md`): `MASTER_PROMPT.md` se queda con las reglas comunes y el índice (de 44 a 14 KB), y el detalle de cada fase se lee al entrar en ella. El texto se ha movido sin cambiar reglas. Un fichero de 44 KB puede llegar recortado a algunos asistentes.
+- Cada fase termina con una lista breve de lo que hay que mostrar para cerrarla.
+- `pg-guide.py --write` / `--check` (fases, comandos y skills a la vez) y `--bundle` (todo en un fichero, para chats web).
+- `agent-audit.py` falla si falta un fichero que `MASTER_PROMPT.md` manda leer, y avisa si el prompt crece demasiado. `dbv-lint.py` avisa si quedan comandos antiguos en la raíz.
+
+### Changed
+- **Las fases se piden escribiendo «fase spec», «fase plan»…**, que funciona en cualquier asistente. Los atajos pasan a ser `/dbv-<fase>` (`$dbv-<fase>` en Codex) y leen los mismos ficheros. `/plan` y `/ship` chocaban con comandos nativos; en Claude Code, `/ship` ni siquiera se cargaba.
+- `docs/PLATFORMS.md`: Codex, Grok Build (antes Cursor) y Copilot leen las skills del framework, según su documentación. Se corrige el camino portable: escribir `/spec` a secas no llega a la IA en algunos asistentes.
+
+### Removed
+- Comandos `/spec`, `/plan`, `/build`, `/test`, `/code-simplify`, `/ship` y `/maintain`. `docs/UPGRADE_PROMPT.md` explica cómo retirarlos de un proyecto.
+
 ---
 
 ## [3.4.0] — 2026-12-13

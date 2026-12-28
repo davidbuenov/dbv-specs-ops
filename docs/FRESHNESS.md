@@ -6,11 +6,11 @@ Un asistente escribe con lo que aprendió en su entrenamiento. Eso produce tres 
 
 | Dónde | Qué se exige | Quién lo comprueba |
 | --- | --- | --- |
-| `/plan` | Cada dependencia o API externa **nueva** se verifica en la documentación oficial vigente y se cita la fuente en `<evidence>`. Lo que no se puede verificar se marca «no verificada» en el plan. | La IA (Architect Review) |
-| `/test` | Los tests se ejecutan con los avisos de deprecación como errores si el stack lo permite, y se ejecuta `dep-audit.py`. | Los tests y el script |
-| `/code-simplify` | El pase de Cumplimiento de `docs/REVIEW.md` repasa la vigencia: una API o versión obsoleta sin verificar es **Importante**; una dependencia que no existe en su registro es **Crítico**. | El revisor |
+| `/dbv-plan` | Cada dependencia o API externa **nueva** se verifica en la documentación oficial vigente y se cita la fuente en `<evidence>`. Lo que no se puede verificar se marca «no verificada» en el plan. | La IA (Architect Review) |
+| `/dbv-test` | Los tests se ejecutan con los avisos de deprecación como errores si el stack lo permite, y se ejecuta `dep-audit.py`. | Los tests y el script |
+| `/dbv-code-simplify` | El pase de Cumplimiento de `docs/REVIEW.md` repasa la vigencia: una API o versión obsoleta sin verificar es **Importante**; una dependencia que no existe en su registro es **Crítico**. | El revisor |
 
-Las reglas viven en `<coding_standards>` §6 de `MASTER_PROMPT.md` y en el grafo de fases (`PROCEDURAL_GRAPH.json`), así que cada comando y cada skill de fase las lleva.
+Las reglas viven en `docs/CODING_STANDARDS.md` §6 y en el grafo de fases (`PROCEDURAL_GRAPH.json`), y se leen en las fases build y code-simplify.
 
 ## Qué verifica la IA y qué verifica el script
 

@@ -21,6 +21,8 @@ This project follows **Spec-Driven Development (SDD)**. Read these files at the 
 **Read `docs/MASTER_PROMPT.md` and follow its workflow strictly. If you detect contradictions between the prompt and project specs, halt and report before proceeding.**
 All initialization logic (Bootstrap), state checking (Specs Check), lifecycle (Workflow) and coding standards are centrally defined there to avoid cognitive redundancy.
 
+**Phases:** if the user writes «fase build» or “build phase” (or spec, plan, test, code-simplify, ship, maintain), read `docs/MASTER_PROMPT.md` and then `docs/phases/build.md`, the file of that phase, before acting.
+
 ## Antigravity-Specific Behavior
 
 *(Only applies when running in Antigravity / VS Code · Google DeepMind)*

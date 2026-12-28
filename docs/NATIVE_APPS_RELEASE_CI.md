@@ -21,7 +21,7 @@ actualizador) y otras se automatizan por CI, el patrón que funciona bien es:
   acción de release lo crea; si ya existe, añade los artefactos nuevos sin tocar los existentes.
 - El mantenedor completa ese mismo borrador subiendo a mano los artefactos de la plataforma no automatizada,
   y lo **publica** cuando están todos. Este paso es el que más se olvida: el CI termina en verde y el Release
-  sigue siendo invisible para los usuarios (y para el actualizador de la app). Por eso `/ship` no se cierra hasta
+  sigue siendo invisible para los usuarios (y para el actualizador de la app). Por eso `/dbv-ship` no se cierra hasta
   ejecutarlo:
 
   ```bash

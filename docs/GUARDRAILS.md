@@ -11,7 +11,7 @@ Regla general: **una instrucción en `MASTER_PROMPT.md` es una skill (recomendac
 | Mecanismo | Qué garantiza | Coste de montarlo |
 |---|---|---|
 | **Git pre-commit hook** (`.git/hooks/pre-commit` o `pre-commit` framework) | Bloquea el commit si no hay test nuevo/actualizado para el fichero tocado, o si `CHANGELOG.md [Unreleased]` no se ha tocado | Bajo |
-| **Branch protection / required checks** (GitHub, GitLab) | Impide el merge si el pipeline de CI no ha pasado `/test` | Bajo (config de plataforma) |
+| **Branch protection / required checks** (GitHub, GitLab) | Impide el merge si el pipeline de CI no ha pasado `/dbv-test` | Bajo (config de plataforma) |
 | **CI job dedicado** | Ejecuta lint/test/build en cada push y falla el pipeline si algo no pasa. El propio framework trae `.github/workflows/dbv-checks.yml` con sus validadores | Medio |
 | **`.gitattributes` / CODEOWNERS** | Exige revisión humana en rutas protegidas (migraciones, infra) | Bajo |
 | **`scripts/dbv-lint.py`** (en pre-commit o CI) | Aplica por AST la regla de un solo `return` en Python; opcionalmente comprueba Frontmatter del plan, trazabilidad `@spec` y que el grafo de fases sea válido y esté sincronizado con `.claude/commands/` | Bajo (solo Python 3.8+) |
@@ -40,7 +40,7 @@ fi
 ## Ejemplo: guardarraíl para la regla "un solo `return`"
 
 Si en la práctica la IA sigue sin respetar de forma consistente `<coding_standards>` §1 de
-`MASTER_PROMPT.md` (un solo `return` + guard clauses) aunque esté declarada "obligatoria", esa es
+`CODING_STANDARDS.md` (un solo `return` + guard clauses) aunque esté declarada "obligatoria", esa es
 justo la señal de que ya no basta con un pase de revisión advisory (`docs/REVIEW.md`) — hace falta
 un control que no dependa de que el modelo se acuerde.
 
@@ -130,7 +130,7 @@ Añade en `project.config.md`:
 ```markdown
 ## Guardarraíles activos
 - Pre-commit: sí/no
-- Linter dbv-lint.py (en /code-simplify): sí/no
+- Linter dbv-lint.py (en /dbv-code-simplify): sí/no
 - Branch protection en CI: sí/no
 - Hooks nativos de plataforma (si aplica): <cuál y qué bloquea>
 ```

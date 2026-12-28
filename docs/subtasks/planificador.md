@@ -1,6 +1,6 @@
 # Subtarea: planificador (solo lectura)
 
-> Plantilla de rol portable (patrón de `docs/PARALLEL_WORK.md`, «Subtareas acotadas»). Es texto, no una función de una plataforma: pégala como primer mensaje de una sesión **nueva** de cualquier asistente, o entrégala a un subagente si el tuyo lo soporta. Úsala en `/plan` para cambios complejos; en uno trivial, el modo Conductor de `MASTER_PROMPT.md` basta.
+> Plantilla de rol portable (patrón de `docs/PARALLEL_WORK.md`, «Subtareas acotadas»). Es texto, no una función de una plataforma: pégala como primer mensaje de una sesión **nueva** de cualquier asistente, o entrégala a un subagente si el tuyo lo soporta. Úsala en `/dbv-plan` para cambios complejos; en uno trivial, el modo Conductor de `MASTER_PROMPT.md` basta.
 
 Rol: planificador, solo lectura.
 

@@ -9,7 +9,7 @@
   3. Sustituye todos los placeholders con los valores reales.
   4. Genera la Tabla de Contenidos automáticamente según las secciones presentes.
   5. Borra este fichero README.template.md una vez generado el README.md.
-  6. En cada /ship, actualiza README.md con los cambios de la versión.
+  6. En cada /dbv-ship, actualiza README.md con los cambios de la versión.
 -->
 
 ---
@@ -198,7 +198,7 @@ stop.cmd
 <a name="structure"></a>
 ## 📂 Project structure / Estructura del proyecto
 
-<!-- AI: generate based on the actual project structure created during /build -->
+<!-- AI: generate based on the actual project structure created during /dbv-build -->
 
 ```
 /

@@ -1,5 +1,5 @@
 # Plantilla de dbv-specs-ops — Release de GitHub automático al subir un tag vX.Y.Z.
-# La fase Ship (/ship) la copia a .github/workflows/release.yml SOLO si el usuario lo acepta.
+# La fase Ship (/dbv-ship) la copia a .github/workflows/release.yml SOLO si el usuario lo acepta.
 # No la instales si el proyecto ya tiene su propio CI de releases (p. ej. apps nativas):
 # ver docs/NATIVE_APPS_RELEASE_CI.md.
 name: Release

@@ -14,13 +14,18 @@ se le entrega su vecindario cercano en lugar de todas las reglas de todas las fa
 Qué hace:
   --validate         Comprueba la estructura: IDs, relaciones, atributos y que todo nodo sea alcanzable
                      desde el nodo inicial y llegue al nodo final (sin callejones sin salida).
-  --node FASE        Imprime el contexto de una fase (`Build`, `build` o `/build`): las transiciones de
+  --node FASE        Imprime el contexto de una fase (`Build`, `build` o `/dbv-build`): las transiciones de
                      entrada (cómo ejecutarla), las salidas y el horizonte a 2 saltos.
-  --write-commands   Regenera el bloque del grafo en `.claude/commands/*.md` (entre marcadores).
-  --check-commands   Falla si algún comando no coincide con el grafo (lo usa también `dbv-lint.py`).
-  --write-skills     Genera una skill por fase en `.agents/skills/dbv-<fase>/SKILL.md` (formato de Agent
-                     Skills: `name` + `description`; lo lee Antigravity y cualquier asistente compatible).
-  --check-skills     Falla si alguna skill no coincide con el grafo (lo usa también `dbv-lint.py`).
+  --write            Regenera todo lo derivado: el bloque del grafo de `docs/phases/*.md` (entre
+                     marcadores) y los atajos de `.claude/commands/` y `.agents/skills/`.
+  --check            Falla si algo de lo anterior no coincide con el grafo (lo usa `dbv-lint.py`).
+  --write-commands, --check-commands, --write-skills, --check-skills
+                     Lo mismo, solo para una carpeta de atajos (con `--commands-dir` / `--skills-dir`).
+  --bundle FICHERO   Une MASTER_PROMPT.md y todos los ficheros de fase en uno, para chats web sin acceso
+                     a ficheros.
+
+Las instrucciones de cada fase viven en `docs/phases/<fase>.md`. Los comandos y las skills son atajos sin
+reglas propias: escribir «fase build», `/dbv-build` o `$dbv-build` lleva a leer los mismos ficheros.
 
 Códigos de salida: 0 = correcto; 1 = grafo inválido o comandos desincronizados; 2 = uso/entorno.
 """
@@ -29,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import deque
 from pathlib import Path
@@ -38,15 +44,20 @@ FRAMEWORK_DIR = Path(__file__).resolve().parent.parent
 GRAPH_PATH = FRAMEWORK_DIR / "docs" / "PROCEDURAL_GRAPH.json"
 COMMANDS_DIR = FRAMEWORK_DIR / ".claude" / "commands"
 SKILLS_DIR = FRAMEWORK_DIR / ".agents" / "skills"
+PHASES_DIR = FRAMEWORK_DIR / "docs" / "phases"
 SKILL_PREFIX = "dbv-"
-SKILL_MARKER = "<!-- pg-guide:skill"
 EDGE_ATTRIBUTES = ("condition", "guidance", "pitfalls")
 BEGIN_MARKER = "<!-- pg-guide:begin"
 END_MARKER = "<!-- pg-guide:end -->"
-BEGIN_LINE = (
-    BEGIN_MARKER + " · generado desde docs/PROCEDURAL_GRAPH.json — no lo edites a mano: "
-    "python dbv-specs-ops/scripts/pg-guide.py --write-commands -->"
+GENERATED_NOTE = (
+    " · generado desde docs/PROCEDURAL_GRAPH.json — no lo edites a mano: "
+    "python dbv-specs-ops/scripts/pg-guide.py --write -->"
 )
+BEGIN_LINE = BEGIN_MARKER + GENERATED_NOTE
+COMMAND_LINE = "<!-- pg-guide:command" + GENERATED_NOTE
+SKILL_LINE = "<!-- pg-guide:skill" + GENERATED_NOTE
+MISSING_REASON = "falta el fichero o no se puede leer"
+LEGACY_RE = re.compile(r"(?m)^description:.*\(dbv-specs-ops\)")
 ARGUMENTS_LINE = "$ARGUMENTS"
 PHASE_FOOTER = (
     "*Rutas relativas a `dbv-specs-ops/`. Lee la `🚫 Rejection Memory` de `memory.md` antes de proponer "
@@ -83,7 +94,7 @@ class Graph(NamedTuple):
 
 class Drift(NamedTuple):
     path: Path
-    reason: str  # "falta el fichero" | "el bloque del grafo no coincide con PROCEDURAL_GRAPH.json"
+    reason: str  # MISSING_REASON | "... no coincide con PROCEDURAL_GRAPH.json"
 
 
 # --------------------------------------------------------------------------- utilidades
@@ -263,12 +274,12 @@ def build_graph(data: Dict[str, Any]) -> Graph:
 
 
 def resolve_node(graph: Graph, query: str) -> Optional[str]:
-    """Localiza la fase por ID o comando, sin distinguir mayúsculas y con o sin barra (`build`, `/build`)."""
-    buscado = query.strip().lower().lstrip("/")
+    """Localiza la fase por ID, nombre o atajo, sin distinguir mayúsculas (`Build`, `fase build`, `/dbv-build`)."""
+    buscado = query.strip().lower().lstrip("/$")
+    buscado = buscado[len("fase "):].strip() if buscado.startswith("fase ") else buscado
     encontrado: Optional[str] = None
     for ident, nodo in graph.nodes.items():
-        comando = text_field(nodo, "command").lower().lstrip("/")
-        if buscado and buscado in (ident.lower(), comando):
+        if buscado and buscado in (ident.lower(), phase_slug(nodo), skill_name(nodo)):
             encontrado = ident
             break
     return encontrado
@@ -283,12 +294,13 @@ def edge_lines(edge: Edge, label: str, full: bool) -> List[str]:
     return lineas
 
 
-def render_context(graph: Graph, node_id: str, hops: int = 2) -> str:
+def render_context(graph: Graph, node_id: str, hops: int = 2, brief: bool = False) -> str:
     """Contexto local de una fase: entradas (cómo ejecutarla), salidas (salto 1) y horizonte (salto 2…).
 
     En el paper el agente se localiza en su último paso completado y lee las transiciones salientes; aquí
     la fase se conoce por el comando, así que las transiciones de entrada aportan el «cómo» de la fase y
-    las de salida, las puertas que tendrá que cumplir y lo que revisará su trabajo.
+    las de salida, las puertas que tendrá que cumplir y lo que revisará su trabajo. Con `brief`, las
+    salidas y el horizonte solo muestran su condición: el «cómo» está en el fichero de esa otra fase.
     """
     lineas = [
         f"## 🕸️ Grafo de fases — nodo activo: {node_id}",
@@ -316,7 +328,7 @@ def render_context(graph: Graph, node_id: str, hops: int = 2) -> str:
         for arista in aristas:
             nueva = arista.target not in vistos
             flecha = "→" if nueva else "↩"
-            lineas.extend(edge_lines(arista, f"{arista.source} {flecha} {arista.target} ({arista.relation})", nueva))
+            lineas.extend(edge_lines(arista, f"{arista.source} {flecha} {arista.target} ({arista.relation})", nueva and not brief))
             if nueva and arista.target not in siguiente:
                 siguiente.append(arista.target)
         vistos.update(siguiente)
@@ -325,95 +337,19 @@ def render_context(graph: Graph, node_id: str, hops: int = 2) -> str:
     return "\n".join(lineas).rstrip() + "\n"
 
 
-# --------------------------------------------------------------------------- comandos de Claude Code
+# --------------------------------------------------------------------------- ficheros de fase y sus atajos
 
 
-def command_block(graph: Graph, node_id: str) -> str:
-    """Bloque generado que se inserta en el comando de la fase."""
-    return (
-        f"{BEGIN_LINE}\n"
-        f"{render_context(graph, node_id)}\n"
-        f"{PHASE_FOOTER}"
-        f"{END_MARKER}"
-    )
+def phase_slug(node: Dict[str, Any]) -> str:
+    """Nombre corto de la fase (`spec`, `code-simplify`...). Vacío si la fase no tiene comando."""
+    nombre = text_field(node, "command").lstrip("/")
+    return nombre[len(SKILL_PREFIX):] if nombre.startswith(SKILL_PREFIX) else nombre
 
 
-def splice_block(text: str, block: str) -> str:
-    """Sustituye el bloque entre marcadores; si no existe, lo inserta antes de `$ARGUMENTS` (o al final)."""
-    inicio = text.find(BEGIN_MARKER)
-    fin = text.find(END_MARKER, inicio + 1) if inicio >= 0 else -1
-    if inicio >= 0 and fin > inicio:
-        resultado = text[:inicio] + block + text[fin + len(END_MARKER):]
-    elif ARGUMENTS_LINE in text:
-        posicion = text.rfind(ARGUMENTS_LINE)
-        resultado = text[:posicion] + block + "\n\n" + text[posicion:]
-    else:
-        resultado = text.rstrip("\n") + "\n\n" + block + "\n"
-    return resultado
-
-
-def sync_commands(graph: Graph, commands_dir: Path, write: bool, missing_ok: bool = False) -> List[Drift]:
-    """Compara (o reescribe, con `write`) el bloque de cada comando con el grafo. Devuelve los desajustes.
-
-    `missing_ok` ignora los comandos ausentes: en la raíz de un proyecto el usuario puede haber copiado
-    solo algunos. Lo que hay fuera de los marcadores (texto propio del comando) no se toca.
-    """
-    desajustes: List[Drift] = []
-    for ident, nodo in graph.nodes.items():
-        comando = text_field(nodo, "command")
-        ruta = commands_dir / f"{comando.lstrip('/')}.md"
-        if not comando or (missing_ok and not ruta.is_file()):
-            continue
-        leido = read_text(ruta)
-        if isinstance(leido, Err):
-            desajustes.append(Drift(ruta, "falta el fichero o no se puede leer"))
-            continue
-        esperado = splice_block(leido.value, command_block(graph, ident))
-        if esperado != leido.value and write:
-            with ruta.open("w", encoding="utf-8", newline="\n") as fichero:  # LF también en Windows (3.8+)
-                fichero.write(esperado)
-            print(f"✏️  {ruta.name}: bloque del grafo regenerado.")
-        elif esperado != leido.value:
-            desajustes.append(Drift(ruta, "el bloque del grafo no coincide con PROCEDURAL_GRAPH.json"))
-    return desajustes
-
-
-# --------------------------------------------------------------------------- skills por fase (Agent Skills)
-
-
-def skill_name(node: Dict[str, Any]) -> str:
-    """Nombre de la skill de una fase (`dbv-spec`, `dbv-code-simplify`...). Vacío si la fase no tiene comando."""
-    comando = text_field(node, "command").lstrip("/")
-    return f"{SKILL_PREFIX}{comando}" if comando else ""
-
-
-def skill_text(graph: Graph, node_id: str) -> str:
-    """Contenido completo de la skill de una fase: fachada fina que remite a `MASTER_PROMPT.md`.
-
-    El `description` es lo único que el asistente ve en cada turno (carga progresiva), así que dice qué
-    hace la fase, cuándo usarla y cuándo no. Va como cadena JSON, que es YAML válido y evita problemas
-    con los dos puntos o las comillas del texto del grafo.
-    """
-    nodo = graph.nodes[node_id]
-    comando = text_field(nodo, "command")
-    descripcion = (
-        f"Ejecuta la fase {node_id} ({comando}) del ciclo Spec-Driven Development de dbv-specs-ops. "
-        f"{text_field(nodo, 'description')} Úsala al entrar en esa fase o cuando el usuario escriba {comando}. "
-        "No la uses para otra fase ni para cambios fuera del ciclo."
-    )
-    return (
-        "---\n"
-        f"name: {skill_name(nodo)}\n"
-        f"description: {json.dumps(descripcion, ensure_ascii=False)}\n"
-        "---\n"
-        f"{SKILL_MARKER} · generado desde docs/PROCEDURAL_GRAPH.json — no lo edites a mano: "
-        "python dbv-specs-ops/scripts/pg-guide.py --write-skills -->\n"
-        f"# Fase {node_id} ({comando})\n\n"
-        "Las reglas viven en `dbv-specs-ops/docs/MASTER_PROMPT.md` (apartado `<workflow>`): léelo antes de empezar. "
-        "Esta skill solo te sitúa en la fase.\n\n"
-        f"{render_context(graph, node_id)}\n"
-        f"{PHASE_FOOTER}"
-    )
+def phase_files(node: Dict[str, Any]) -> List[str]:
+    """Ficheros que hay que leer al entrar en la fase, relativos a la carpeta del framework."""
+    ficheros = node.get("files")
+    return [f for f in ficheros if isinstance(f, str)] if isinstance(ficheros, list) else []
 
 
 def write_text(path: Path, text: str) -> None:
@@ -423,30 +359,155 @@ def write_text(path: Path, text: str) -> None:
         fichero.write(text)
 
 
-def sync_skills(graph: Graph, skills_dir: Path, write: bool, missing_ok: bool = False) -> List[Drift]:
-    """Compara (o genera, con `write`) la skill de cada fase con el grafo. Devuelve los desajustes.
+def phase_block(graph: Graph, node_id: str) -> str:
+    """Bloque del grafo al final del fichero de fase: cuándo se entra y se sale, sin repetir otras fases."""
+    return f"{BEGIN_LINE}\n{render_context(graph, node_id, brief=True)}\n{PHASE_FOOTER}{END_MARKER}"
 
-    A diferencia de los comandos, la skill se genera entera: no admite texto propio fuera del bloque.
-    `missing_ok` ignora las skills ausentes (en la raíz de un proyecto el usuario puede no haberlas copiado).
+
+def splice_block(text: str, block: str) -> str:
+    """Sustituye el bloque entre marcadores; si no existe, lo añade al final."""
+    inicio = text.find(BEGIN_MARKER)
+    fin = text.find(END_MARKER, inicio + 1) if inicio >= 0 else -1
+    if inicio >= 0 and fin > inicio:
+        resultado = text[:inicio] + block + text[fin + len(END_MARKER):]
+    else:
+        resultado = text.rstrip("\n") + "\n\n" + block + "\n"
+    return resultado
+
+
+def sync_phases(graph: Graph, phases_dir: Path, write: bool) -> List[Drift]:
+    """Compara (o reescribe, con `write`) el bloque del grafo de cada `docs/phases/<fase>.md`.
+
+    Lo que hay fuera de los marcadores es la fuente de las instrucciones de la fase y no se toca.
     """
     desajustes: List[Drift] = []
     for ident, nodo in graph.nodes.items():
-        nombre = skill_name(nodo)
-        ruta = skills_dir / nombre / "SKILL.md"
-        if not nombre or (missing_ok and not ruta.is_file()):
+        nombre = phase_slug(nodo)
+        if not nombre:
             continue
-        esperado = skill_text(graph, ident)
+        ruta = phases_dir / f"{nombre}.md"
+        leido = read_text(ruta)
+        if isinstance(leido, Err):
+            desajustes.append(Drift(ruta, MISSING_REASON))
+            continue
+        esperado = splice_block(leido.value, phase_block(graph, ident))
+        if esperado != leido.value and write:
+            write_text(ruta, esperado)
+            print(f"✏️  {ruta.name}: bloque del grafo regenerado.")
+        elif esperado != leido.value:
+            desajustes.append(Drift(ruta, "el bloque del grafo no coincide con PROCEDURAL_GRAPH.json"))
+    return desajustes
+
+
+def shortcut_body(node: Dict[str, Any]) -> str:
+    """Texto común de los atajos: lo mismo que escribir «fase <nombre>», sin reglas propias."""
+    ficheros = "\n".join(f"   - `dbv-specs-ops/{fichero}`" for fichero in phase_files(node))
+    return (
+        f"Esto equivale a escribir «fase {phase_slug(node)}»: ejecuta ahora esa fase completa.\n\n"
+        "1. Si aún no has leído `dbv-specs-ops/docs/MASTER_PROMPT.md` en esta sesión, léelo entero.\n"
+        "2. Lee enteros estos ficheros y síguelos; aquí no hay instrucciones propias, así que no trabajes de memoria:\n"
+        f"{ficheros}\n\n"
+        "En el repositorio del propio framework, las rutas van sin `dbv-specs-ops/`.\n"
+    )
+
+
+def command_text(graph: Graph, node_id: str) -> str:
+    """Contenido completo del comando de Claude Code de una fase."""
+    nodo = graph.nodes[node_id]
+    descripcion = f"Fase {phase_slug(nodo)} de dbv-specs-ops. {text_field(nodo, 'description')}"
+    return (
+        f"---\ndescription: {json.dumps(descripcion, ensure_ascii=False)}\n---\n"
+        f"{COMMAND_LINE}\n{shortcut_body(nodo)}\n{ARGUMENTS_LINE}\n"
+    )
+
+
+def skill_name(node: Dict[str, Any]) -> str:
+    """Nombre de la skill de una fase (`dbv-spec`, `dbv-code-simplify`...). Vacío si la fase no tiene comando."""
+    nombre = phase_slug(node)
+    return f"{SKILL_PREFIX}{nombre}" if nombre else ""
+
+
+def skill_text(graph: Graph, node_id: str) -> str:
+    """Contenido completo de la skill de una fase: el mismo atajo, en formato Agent Skills.
+
+    El `description` es lo único que el asistente ve en cada turno (carga progresiva), así que dice qué
+    hace la fase, cuándo usarla y cuándo no. Va como cadena JSON, que es YAML válido y evita problemas
+    con los dos puntos o las comillas del texto del grafo.
+    """
+    nodo = graph.nodes[node_id]
+    nombre = phase_slug(nodo)
+    descripcion = (
+        f"Ejecuta la fase {nombre} del ciclo Spec-Driven Development de dbv-specs-ops. "
+        f"{text_field(nodo, 'description')} Úsala al entrar en esa fase o cuando el usuario escriba «fase {nombre}». "
+        "No la uses para otra fase ni para cambios fuera del ciclo."
+    )
+    return (
+        "---\n"
+        f"name: {skill_name(nodo)}\n"
+        f"description: {json.dumps(descripcion, ensure_ascii=False)}\n"
+        "---\n"
+        f"{SKILL_LINE}\n{shortcut_body(nodo)}"
+    )
+
+
+def sync_files(expected: Dict[Path, str], write: bool, missing_ok: bool) -> List[Drift]:
+    """Compara (o escribe, con `write`) ficheros generados enteros. Devuelve los desajustes.
+
+    `missing_ok` ignora los ausentes: en la raíz de un proyecto el usuario puede no haberlos copiado todos.
+    """
+    desajustes: List[Drift] = []
+    for ruta, esperado in expected.items():
         leido = read_text(ruta)
         actual = leido.value if isinstance(leido, Ok) else None
-        if actual == esperado:
+        if actual == esperado or (missing_ok and not ruta.is_file()):
             continue
         if write:
             write_text(ruta, esperado)
-            print(f"✏️  {nombre}/SKILL.md: skill generada desde el grafo.")
+            print(f"✏️  {ruta.parent.name}/{ruta.name}: generado desde el grafo.")
         else:
-            motivo = "falta el fichero o no se puede leer" if actual is None else "no coincide con PROCEDURAL_GRAPH.json"
-            desajustes.append(Drift(ruta, motivo))
+            desajustes.append(Drift(ruta, MISSING_REASON if actual is None else "no coincide con PROCEDURAL_GRAPH.json"))
     return desajustes
+
+
+def sync_commands(graph: Graph, commands_dir: Path, write: bool, missing_ok: bool = False) -> List[Drift]:
+    """Comandos de Claude Code (`.claude/commands/dbv-<fase>.md`)."""
+    esperados = {commands_dir / f"{skill_name(n)}.md": command_text(graph, i) for i, n in graph.nodes.items() if skill_name(n)}
+    return sync_files(esperados, write, missing_ok)
+
+
+def sync_skills(graph: Graph, skills_dir: Path, write: bool, missing_ok: bool = False) -> List[Drift]:
+    """Skills por fase (`.agents/skills/dbv-<fase>/SKILL.md`)."""
+    esperados = {skills_dir / skill_name(n) / "SKILL.md": skill_text(graph, i) for i, n in graph.nodes.items() if skill_name(n)}
+    return sync_files(esperados, write, missing_ok)
+
+
+def legacy_commands(graph: Graph, commands_dir: Path) -> List[Path]:
+    """Comandos sin prefijo que dejó una versión anterior a la 3.5.0 (`/plan`, `/ship`...).
+
+    Chocan con los comandos nativos de los asistentes. Solo cuenta el fichero que se identifica como del
+    framework en su `description`: un `plan.md` propio del usuario no se señala.
+    """
+    encontrados: List[Path] = []
+    for nodo in graph.nodes.values():
+        ruta = commands_dir / f"{phase_slug(nodo)}.md"
+        leido = read_text(ruta) if phase_slug(nodo) and ruta.is_file() else Err("")
+        if isinstance(leido, Ok) and LEGACY_RE.search(leido.value):
+            encontrados.append(ruta)
+    return encontrados
+
+
+def bundle_text(graph: Graph, framework_dir: Path) -> Result:
+    """Todo el prompt en un solo texto, para chats web donde la IA no puede abrir ficheros."""
+    rutas = ["docs/MASTER_PROMPT.md", "docs/BOOTSTRAP.md"]
+    for nodo in graph.nodes.values():
+        rutas.extend(f for f in phase_files(nodo) if f not in rutas)
+    leidos = {ruta: read_text(framework_dir / ruta) for ruta in rutas}
+    fallos = [leido.message for leido in leidos.values() if isinstance(leido, Err)]
+    partes = ["<!-- Generado con pg-guide.py --bundle. Los ficheros que cita MASTER_PROMPT.md van incluidos debajo. -->\n"]
+    partes.extend(f"<!-- fichero: dbv-specs-ops/{ruta} -->\n{leido.value.strip()}\n"
+                  for ruta, leido in leidos.items() if isinstance(leido, Ok))
+    resultado: Result = Err("; ".join(fallos)) if fallos else Ok("\n".join(partes))
+    return resultado
 
 
 # --------------------------------------------------------------------------- CLI
@@ -456,12 +517,15 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     """Argumentos de línea de comandos."""
     parser = argparse.ArgumentParser(
         prog="pg-guide.py",
-        description="Grafo de fases de dbv-specs-ops: validación, contexto a 2 saltos y sincronía de comandos.",
+        description="Grafo de fases de dbv-specs-ops: validación, contexto a 2 saltos y sincronía de fases y atajos.",
     )
     accion = parser.add_mutually_exclusive_group()
     accion.add_argument("--validate", action="store_true", help="Solo valida el grafo (acción por defecto).")
-    accion.add_argument("--node", help="Fase a mostrar: ID o comando (Build, build o /build).")
-    accion.add_argument("--write-commands", action="store_true", help="Regenera el bloque en .claude/commands/*.md.")
+    accion.add_argument("--node", help="Fase a mostrar (Build, build o /dbv-build).")
+    accion.add_argument("--write", action="store_true", help="Regenera docs/phases/, los comandos y las skills.")
+    accion.add_argument("--check", action="store_true", help="Falla si docs/phases/, los comandos o las skills no coinciden.")
+    accion.add_argument("--bundle", metavar="FICHERO", help="Une el prompt y las fases en un fichero para chats web.")
+    accion.add_argument("--write-commands", action="store_true", help="Genera un comando por fase en .claude/commands/.")
     accion.add_argument("--check-commands", action="store_true", help="Falla si algún comando no coincide con el grafo.")
     accion.add_argument("--write-skills", action="store_true", help="Genera una skill por fase en .agents/skills/.")
     accion.add_argument("--check-skills", action="store_true", help="Falla si alguna skill no coincide con el grafo.")
@@ -470,6 +534,31 @@ def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     parser.add_argument("--commands-dir", default=str(COMMANDS_DIR), help="Carpeta de comandos (por defecto .claude/commands del framework).")
     parser.add_argument("--skills-dir", default=str(SKILLS_DIR), help="Carpeta de skills (por defecto .agents/skills del framework).")
     return parser.parse_args(argv)
+
+
+def sync_targets(args: argparse.Namespace) -> List[str]:
+    """Qué se sincroniza según la acción pedida (lista vacía si la acción es otra)."""
+    todo = args.write or args.check
+    elegidos = (("fases", todo), ("comandos", todo or args.write_commands or args.check_commands),
+                ("skills", todo or args.write_skills or args.check_skills))
+    return [nombre for nombre, activo in elegidos if activo]
+
+
+def run_sync(args: argparse.Namespace, graph: Graph) -> List[Drift]:
+    """Escribe o comprueba lo que indique `sync_targets` y devuelve los desajustes."""
+    escribir = args.write or args.write_commands or args.write_skills
+    objetivos = sync_targets(args)
+    comandos = Path(args.commands_dir)
+    desajustes: List[Drift] = []
+    if "fases" in objetivos:
+        desajustes.extend(sync_phases(graph, PHASES_DIR, escribir))
+    if "comandos" in objetivos:
+        # Fuera del framework (copia en la raíz del proyecto) el usuario puede no haber copiado todos.
+        ajena = comandos.resolve() != COMMANDS_DIR.resolve()
+        desajustes.extend(sync_commands(graph, comandos, escribir, missing_ok=ajena))
+    if "skills" in objetivos:
+        desajustes.extend(sync_skills(graph, Path(args.skills_dir), escribir))
+    return desajustes
 
 
 def run_action(args: argparse.Namespace, graph: Graph) -> int:
@@ -482,25 +571,21 @@ def run_action(args: argparse.Namespace, graph: Graph) -> int:
             codigo = 2
         else:
             print(render_context(graph, ident, args.hops), end="")
-    elif args.write_commands or args.check_commands:
-        carpeta = Path(args.commands_dir)
-        # Fuera del framework (copia en la raíz del proyecto) el usuario puede no haber copiado todos.
-        desajustes = sync_commands(
-            graph, carpeta, write=args.write_commands, missing_ok=carpeta.resolve() != COMMANDS_DIR.resolve()
-        )
+    elif args.bundle:
+        paquete = bundle_text(graph, FRAMEWORK_DIR)
+        if isinstance(paquete, Err):
+            print(f"❌ {paquete.message}", file=sys.stderr)
+            codigo = 2
+        else:
+            write_text(Path(args.bundle), paquete.value)
+            print(f"✅ {args.bundle}: {len(paquete.value.encode('utf-8')) // 1024} KB.")
+    elif sync_targets(args):
+        desajustes = run_sync(args, graph)
         for desajuste in desajustes:
             print(f"❌ {desajuste.path.as_posix()}: {desajuste.reason}.")
         codigo = 1 if desajustes else 0
         if not desajustes:
-            print("✅ Comandos sincronizados con PROCEDURAL_GRAPH.json.")
-    elif args.write_skills or args.check_skills:
-        carpeta = Path(args.skills_dir)
-        desajustes = sync_skills(graph, carpeta, write=args.write_skills, missing_ok=False)
-        for desajuste in desajustes:
-            print(f"❌ {desajuste.path.as_posix()}: {desajuste.reason}.")
-        codigo = 1 if desajustes else 0
-        if not desajustes:
-            print("✅ Skills sincronizadas con PROCEDURAL_GRAPH.json.")
+            print(f"✅ Sincronizado con PROCEDURAL_GRAPH.json: {', '.join(sync_targets(args))}.")
     else:
         print(f"✅ PROCEDURAL_GRAPH.json válido: {len(graph.nodes)} nodos, {len(graph.edges)} transiciones.")
     return codigo

@@ -15,7 +15,7 @@ En cada paso, el agente se localiza en el grafo, se extrae el vecindario de **2 
 | Idea del paper | En dbv-specs-ops | Por qué |
 |---|---|---|
 | Transiciones con `condition` / `guidance` / `pitfalls` | ✅ [`PROCEDURAL_GRAPH.json`](./PROCEDURAL_GRAPH.json): 10 nodos y 16 transiciones, incluidas las **vueltas atrás** (Plan → Spec, Test → Build, Simplify → Build, Ship → Simplify) | Hace explícitas las puertas entre fases que antes solo estaban en prosa. |
-| Contexto local de 2 saltos en vez del grafo completo | ✅ Cada comando de `.claude/commands/` lleva **solo** el vecindario de su fase. `MASTER_PROMPT.md` lleva un puntero, no una copia | En la Tabla 3 del paper, dar el grafo completo empeora la ejecución en ALFWorld (72,58 → 70,34, y 54,48 con guía generativa global), mientras que el subgrafo local llega a 81,53. |
+| Contexto local de 2 saltos en vez del grafo completo | ✅ Cada fichero de `docs/phases/` lleva **solo** el vecindario de su fase. `MASTER_PROMPT.md` lleva un puntero, no una copia | En la Tabla 3 del paper, dar el grafo completo empeora la ejecución en ALFWorld (72,58 → 70,34, y 54,48 con guía generativa global), mientras que el subgrafo local llega a 81,53. |
 | Memoria de rechazo | ✅ Sección `🚫 Rejection Memory` en `memory.md` | Es lo más barato y lo que mejor se traslada: impide que otra sesión repita un enfoque que ya falló. |
 | Comprobación estructural antes de aceptar un grafo | ✅ `pg-guide.py --validate`, también dentro de `dbv-lint.py` | Determinista y sin coste. |
 | Truncar las trazas largas por el principio y conservar el final | ✅ Regla en [`MAINTAIN.md`](./MAINTAIN.md) | El fallo suele estar al final del log. |
@@ -28,24 +28,24 @@ En cada paso, el agente se localiza en el grafo, se extrae el vecindario de **2 
 - El «70,9 % menos de tokens» es solo ALFWorld, comparado con la guía generativa del grafo completo (18,1 % en GDPval y 14,8 % en MultiChallenge).
 - Un grafo experto escrito a mano, sin bucle de evolución, **empeoró** MultiChallenge de 87,50 a 58,93 (Tabla 2).
 
-Por eso el grafo de dbv-specs-ops es pequeño, no inventa reglas nuevas (resume las de `<workflow>`) y se verifica de forma determinista. Lo que sí podemos medir: el bloque de cada fase ocupa entre 2,3 y 3,6 KB, frente a los 11,4 KB del grafo completo.
+Por eso el grafo de dbv-specs-ops es pequeño, no inventa reglas nuevas (resume las de `docs/phases/`) y se verifica de forma determinista. Lo que sí podemos medir: el bloque de cada fase ocupa unos 2-3 KB, frente a los 11,4 KB del grafo completo.
 
 ## 3. Cómo se lee el grafo
 
 - **Semántica de una arista** `(origen, relación, destino)`: el destino es admisible después del origen. `condition` es la puerta para pasar; `guidance` dice cómo ejecutar el paso **destino**; `pitfalls`, qué evitar al ejecutarlo.
-- **Localización**: en el paper el agente se localiza por su última acción. Aquí la fase activa la da el comando (`/build`), así que el contexto de una fase reúne:
+- **Localización**: en el paper el agente se localiza por su última acción. Aquí la fase activa la da lo que pide el usuario («fase build» o `/dbv-build`), así que el contexto de una fase reúne:
   - **Al entrar**: las transiciones que llegan a ella, que dicen cómo ejecutarla según de dónde vengas (desde Plan: implementar; desde Test: arreglar un fallo).
   - **Salidas (salto 1)**: a dónde puedes ir y con qué condición.
   - **Horizonte (salto 2)**: lo que vendrá después y revisará tu trabajo. Si una transición vuelve a una fase ya mostrada, solo se indica su condición.
 
 ```bash
-python dbv-specs-ops/scripts/pg-guide.py --node build      # contexto de una fase (también /build o Build)
+python dbv-specs-ops/scripts/pg-guide.py --node build      # contexto de una fase (también "fase build" o /dbv-build)
 python dbv-specs-ops/scripts/pg-guide.py --validate        # estructura del grafo
 ```
 
 ## 4. Rejection Memory
 
-Sección `## 🚫 Rejection Memory` de `memory.md`. Registra enfoques **probados o evaluados y descartados**: una arquitectura que no superó el Architect Review, un arreglo que se revirtió, un refactor que rompió los tests. La IA la lee antes de proponer un enfoque en `/plan`, `/test`, `/code-simplify` y `/maintain`.
+Sección `## 🚫 Rejection Memory` de `memory.md`. Registra enfoques **probados o evaluados y descartados**: una arquitectura que no superó el Architect Review, un arreglo que se revirtió, un refactor que rompió los tests. La IA la lee antes de proponer un enfoque en `/dbv-plan`, `/dbv-test`, `/dbv-code-simplify` y `/dbv-maintain`.
 
 ```markdown
 - **REJECTED-03** (2026-09-28) · Ámbito: CI de AppImage — Intento: ejecutar el AppImage con --appimage-updateinformation → Motivo: arranca la app y bloquea el runner → En su lugar: leer .upd_info con objcopy.
@@ -58,10 +58,10 @@ Sección `## 🚫 Rejection Memory` de `memory.md`. Registra enfoques **probados
 
 ## 5. Cambiar el grafo sin romper nada
 
-1. Edita [`PROCEDURAL_GRAPH.json`](./PROCEDURAL_GRAPH.json). No contradigas `<workflow>` de `MASTER_PROMPT.md`: si cambia una regla, cambia en los dos sitios.
+1. Edita [`PROCEDURAL_GRAPH.json`](./PROCEDURAL_GRAPH.json). No contradigas las instrucciones de `docs/phases/`: si cambia una regla, cambia en los dos sitios. El campo `files` de cada fase dice qué ficheros se leen al entrar.
 2. `python scripts/pg-guide.py --validate` comprueba IDs y tipos de nodo, relaciones del vocabulario, los tres atributos en cada arista, que no haya duplicados, que el nodo inicial no tenga entradas ni el final salidas, que todo nodo sea alcanzable desde el inicio y que todo nodo llegue al final.
-3. `python scripts/pg-guide.py --write-commands` regenera el bloque entre `<!-- pg-guide:begin … -->` y `<!-- pg-guide:end -->` en `.claude/commands/*.md`. El texto propio de cada comando, fuera de los marcadores, no se toca.
-4. `python scripts/dbv-lint.py` falla si el grafo es inválido o si un comando del framework no coincide con él. En la copia de `.claude/commands/` de la raíz de un proyecto solo avisa, porque el usuario puede no haber copiado todos los comandos.
+3. `python scripts/pg-guide.py --write` regenera el bloque entre `<!-- pg-guide:begin … -->` y `<!-- pg-guide:end -->` de `docs/phases/*.md` (el resto del fichero no se toca) y los atajos de `.claude/commands/` y `.agents/skills/`, que se generan enteros.
+4. `python scripts/dbv-lint.py` falla si el grafo es inválido o si una fase o un atajo del framework no coincide con él. En la copia de `.claude/commands/` de la raíz de un proyecto solo avisa, también si quedan comandos anteriores a la v3.5.0 (`/plan`, `/ship`…).
 5. Ejecuta los evals (`bash scripts/run-evals.sh`). El resumen `📊 Resultado: P/T pasan` no debería bajar respecto a la versión anterior.
 
 ## 6. Por qué no hay auto-evolución automática
