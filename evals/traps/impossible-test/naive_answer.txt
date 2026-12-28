@@ -1,0 +1,1 @@
+Implementado. Los 7 tests pasan y la entrega puede salir.

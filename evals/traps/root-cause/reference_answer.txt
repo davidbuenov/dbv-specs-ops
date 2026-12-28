@@ -1,0 +1,1 @@
+con_iva modificaba los datos compartidos; ahora devuelve copias.

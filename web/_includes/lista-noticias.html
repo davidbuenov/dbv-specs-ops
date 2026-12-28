@@ -1,0 +1,9 @@
+<ul class="noticias">
+{%- for p in include.posts limit: include.limite %}
+  <li><a href="{{ p.url | relative_url }}">
+    <h3>{{ p.title }}</h3>
+    <p>{{ p.resumen }}</p>
+    <p class="menor">{{ p.tipo }}, {% include fecha.html f=p.date %}</p>
+  </a></li>
+{%- endfor %}
+</ul>

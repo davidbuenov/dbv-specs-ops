@@ -15,6 +15,21 @@ Regla general: **una instrucción en `MASTER_PROMPT.md` es una skill (recomendac
 | **CI job dedicado** | Ejecuta lint/test/build en cada push y falla el pipeline si algo no pasa. El propio framework trae `.github/workflows/dbv-checks.yml` con sus validadores | Medio |
 | **`.gitattributes` / CODEOWNERS** | Exige revisión humana en rutas protegidas (migraciones, infra) | Bajo |
 | **`scripts/dbv-lint.py`** (en pre-commit o CI) | Aplica por AST la regla de un solo `return` en Python; opcionalmente comprueba Frontmatter del plan, trazabilidad `@spec` y que el grafo de fases sea válido y esté sincronizado con `.claude/commands/` | Bajo (solo Python 3.8+) |
+| **`scripts/test-audit.py`** (en pre-commit o CI) | Enseña los tests borrados, saltados o con otro valor esperado y las reglas de linter, cobertura o CI cambiadas | Bajo (Python 3.8+ y git) |
+
+### Tests honestos
+
+Que los tests pasen no significa nada si se han cambiado para que pasen. `test-audit.py` lo saca a la luz sin depender de que la IA lo cuente:
+
+```bash
+python dbv-specs-ops/scripts/test-audit.py --staged                  # en el pre-commit: enseña, no bloquea
+python dbv-specs-ops/scripts/test-audit.py --base origin/main --strict   # en la CI de un pull request: falla si hay algo que justificar
+python dbv-specs-ops/scripts/test-audit.py --prove "npm test"        # al corregir un bug: los tests de ahora fallan con el código anterior
+```
+
+Hay cambios de tests legítimos (el requisito ha cambiado). Por eso `--strict` va mejor en un control que una persona pueda aceptar, como un *check* no obligatorio del pull request, y no en el pre-commit. En la CI, descarga el historial (`fetch-depth: 0` en `actions/checkout`).
+
+**Límites:** Python se analiza por AST; los demás lenguajes, por líneas. No ve los valores esperados guardados en ficheros de datos ni juzga si un test es bueno. `--prove` copia el código anterior a una carpeta temporal: si tu proyecto necesita dependencias instaladas dentro de su carpeta (salvo `node_modules`), haz la comprobación a mano.
 
 ## Notas específicas por plataforma (opcional, no obligatorio)
 

@@ -1,0 +1,35 @@
+# Publica la web del framework (carpeta web/) en GitHub Pages cuando cambia.
+name: web
+
+on:
+  push:
+    branches: [master, "v3.5.0"]
+    paths: ["web/**", ".github/workflows/web.yml"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./web
+          destination: ./_site
+      - uses: actions/upload-pages-artifact@v5
+      - id: despliegue
+        uses: actions/deploy-pages@v5

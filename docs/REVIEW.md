@@ -2,6 +2,16 @@
 
 > Se usa durante `/dbv-code-simplify` (fase 5) y opcionalmente en cualquier revisión de PR, sea quien la ejecute (tu asistente de IA local o una acción de CI). No asume ningún servicio de review gestionado.
 
+## Antes de los pases: ¿se ha movido el listón?
+
+Empieza por los cambios en tests, linter, cobertura, CI y reglas de revisión, porque de ellos depende que el resto de la revisión signifique algo. Ejecuta `python dbv-specs-ops/scripts/test-audit.py` (`--base main` para toda la rama) y mira cada aviso:
+
+- Un test borrado, saltado o con otro valor esperado, o una regla relajada, sin un `REQ-NN` que haya cambiado ni la aprobación del usuario: hallazgo **Crítico**.
+- Un test nuevo que no puede fallar (no comprueba nada, repite lo que hace el código o su bug): **Importante**. Al corregir un bug, `--prove "<comando de tests>"` tiene que decir «Demostrado».
+- El resumen dice que todo pasa y no es verdad, o calla algo de lo anterior: **Crítico**.
+
+El script compara textos: no ve los valores esperados guardados en ficheros de datos. Míralos tú.
+
 ## Pases obligatorios
 
 Cada revisión de código debe recorrer estos tres pases y etiquetar cada hallazgo con su origen:

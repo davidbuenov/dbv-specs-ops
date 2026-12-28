@@ -1,0 +1,20 @@
+- id: Xb07_IrLY0Q
+  titulo: "¿Qué hacen mis alumnos de Bases de Datos con DBV Specs Ops? 5 apps reales"
+  contexto: "Ingeniería Informática, Universidad de Málaga"
+  duracion: "3 min"
+  proyectos:
+    - { nombre: Rewind TV, autor: Melany Martínez Pineda, url: "https://github.com/melware-labs/rewind-tv" }
+    - { nombre: HandPiano Kids, autor: Inés Llamazares Fernández, url: "https://github.com/illamfer06/handpiano-kids" }
+    - { nombre: Filtros con gestos, autor: Abraham Moreno Casado, url: "https://github.com/Grostar/HandTrack-Grostar" }
+    - { nombre: EarthPulse Live, autor: Raúl Pérez Moreno, url: "https://github.com/raulperezmoreno71/EarthPulse-Live" }
+    - { nombre: La Carrera Monstruosa, autor: Sara González Luna, url: "https://niebla085420.github.io/Proyecto-IA/" }
+- id: ImyNvXv36fs
+  titulo: "Mis alumnos programaron SOLO con Especificaciones e IA... y pasó esto"
+  contexto: "Ingeniería de la Salud, Universidad de Málaga. Control por gestos, en dos horas"
+  duracion: "3 min"
+  proyectos:
+    - { nombre: Cerebro 3D, autor: Javier Cortes }
+    - { nombre: Mapamundi, autor: Juan de Aranzadi }
+    - { nombre: CozyCards, autor: Ángela Lee Lawrenson }
+    - { nombre: Gamificación con burbujas, autor: Marta Baños }
+    - { nombre: Calculadora de parámetros de salud, autor: Alberto Cruzado }

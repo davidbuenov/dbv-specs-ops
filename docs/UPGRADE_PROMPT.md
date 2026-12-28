@@ -359,6 +359,8 @@ Usa esta tabla para calcular qué hay que actualizar según la versión actual d
 |---|---|---|
 | NUEVO | `docs/phases/{spec,plan,build,test,code-simplify,ship,maintain}.md`, `docs/BOOTSTRAP.md`, `docs/CODING_STANDARDS.md` | ⚠️ **Imprescindibles.** `MASTER_PROMPT.md` pasa a ser guía e índice, y el detalle está aquí. Si falta uno, esa parte de las instrucciones se pierde. |
 | MODIFICADO | `docs/MASTER_PROMPT.md`, `docs/PROCEDURAL_GRAPH.json`, `scripts/{pg-guide,dbv-lint,agent-audit,review-packet,doc-audit}.py` y el resto de `docs/` | Cópialos a la vez que los anteriores: no mezcles versiones. |
+| NO INSTALAR | `web/`, `.github/workflows/web.yml` | Son la web del framework. |
+| NUEVO | `scripts/test-audit.py` | Tests honestos. Si el proyecto está en el nivel Recomendado o Avanzado, ofrece añadirlo a su *pre-commit* o CI (`docs/GUARDRAILS.md`, «Tests honestos»). |
 | NUEVO | `.claude/commands/dbv-*.md` | Las fases se llaman `/dbv-<fase>`, o «fase <nombre>» en cualquier asistente. En `dbv-specs-ops/` y, si el usuario usa Claude Code, en la raíz. |
 | MODIFICADO | `.agents/skills/dbv-*/SKILL.md` | En `dbv-specs-ops/` y en la raíz, si están copiadas allí. |
 | MODIFICADO | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `ANTIGRAVITY.md`, `.windsurfrules`, `.github/copilot-instructions.md` de la raíz | Explican qué es «fase build». Conserva el texto del usuario y añade solo el párrafo **Fases** / **Phases**, con las rutas que ya use su activador (`dbv-specs-ops/docs/…`). |
@@ -390,7 +392,7 @@ Es la única excepción a la protección de `CHANGELOG.md`. Enseña al usuario l
 > - Los **activadores** (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `ANTIGRAVITY.md`, `.windsurfrules`, `.github/copilot-instructions.md`) y `.claude/commands/*.md` se actualizan en la **raíz** del proyecto. Si el usuario ha añadido contenido propio a un activador, **conserva ese contenido**: basta con que el activador apunte a `dbv-specs-ops/docs/MASTER_PROMPT.md` o incluya la «nota de rutas» de la versión nueva.
 > - Si el usuario copió el repositorio completo a `dbv-specs-ops/` (lo que indica el README), dentro de esa carpeta hay además **copias inertes** de los activadores (`CLAUDE.md`, `GEMINI.md`, `ANTIGRAVITY.md`, `.windsurfrules`, `.github/copilot-instructions.md`) y de `.claude/commands/`: ningún asistente las lee. No es una instalación rara: actualízalas como cualquier otro fichero del framework. Las que cuentan son las de la **raíz** (se actualizan conservando el contenido del usuario). Si el usuario usa Claude Code y no tiene `.claude/commands/` en la raíz, dilo en el resumen final.
 > - En macOS/Linux, tras descargar los scripts ejecuta `chmod +x dbv-specs-ops/scripts/dbv-lint.py dbv-specs-ops/scripts/pg-guide.py dbv-specs-ops/scripts/release-notes.py dbv-specs-ops/scripts/run-evals.sh`.
-> - **Si el proyecto trae el framework con `git subtree`** (hay commits `Squashed 'dbv-specs-ops/'` o un workflow de sincronización): haz el `subtree pull` en vez de descargar, pero **no termines ahí**. Comprueba que los ficheros protegidos siguen siendo los del proyecto, copia a la raíz lo que el manifiesto sitúa en la raíz y sigue con las Fases 4, 5 y 6. El subtree trae además ficheros propios del repositorio del framework (`tasks/`, `tests/`, `memory.archive.md`): si hablan del framework y no del proyecto, propón borrarlos de `dbv-specs-ops/`. Al borrarlos, el siguiente `subtree pull` puede chocar en esas rutas (*modify/delete*): se resuelve con `git rm` sobre ellas, conservando las que sean del proyecto. `scripts/sync-dbv-specs-ops.sh` de `dbv-tauri-starter` lo hace solo.
+> - **Si el proyecto trae el framework con `git subtree`** (hay commits `Squashed 'dbv-specs-ops/'` o un workflow de sincronización): haz el `subtree pull` en vez de descargar, pero **no termines ahí**. Comprueba que los ficheros protegidos siguen siendo los del proyecto, copia a la raíz lo que el manifiesto sitúa en la raíz y sigue con las Fases 4, 5 y 6. El subtree trae además ficheros propios del repositorio del framework (`tasks/`, `tests/`, `web/`, `memory.archive.md`): si hablan del framework y no del proyecto, propón borrarlos de `dbv-specs-ops/`. Al borrarlos, el siguiente `subtree pull` puede chocar en esas rutas (*modify/delete*): se resuelve con `git rm` sobre ellas, conservando las que sean del proyecto. `scripts/sync-dbv-specs-ops.sh` de `dbv-tauri-starter` lo hace solo.
 
 ### Opción A: Descarga automática (si tienes acceso a red)
 
@@ -567,7 +569,7 @@ Próximos pasos:
 
    > **¿Qué nivel de comprobaciones quieres en este proyecto?**
    > 1. **Mínimo:** como hasta ahora. Las 6 fases, `task.md` y `memory.md`.
-   > 2. **Recomendado:** añade comprobaciones automáticas en cada commit y en la CI (`dbv-lint`, `doc-audit`, `dep-audit` y `agent-audit`). Solo necesita Python 3.8+.
+   > 2. **Recomendado:** añade comprobaciones automáticas en cada commit y en la CI (`dbv-lint`, `test-audit`, `doc-audit`, `dep-audit` y `agent-audit`). Solo necesita Python 3.8+.
    > 3. **Avanzado:** además, las piezas que elijas entre guardarraíl en vivo (`guard.py`), revisión independiente y sesiones paralelas (`orchestrate.py`).
 
    - No instales nada de los niveles 2 y 3 antes de que responda. No elijas tú el nivel, aunque uno te parezca mejor.

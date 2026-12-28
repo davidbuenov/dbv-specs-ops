@@ -6,6 +6,7 @@
 Actualiza el `README.md` de la raíz del proyecto, completa `dbv-specs-ops/walkthrough.md` con el resumen del trabajo realizado, y marca la tarea como completada en `dbv-specs-ops/task.md` (archivando el ciclo en `tasks/`, ver «Índice y detalle» en `<context_management>`).
 
 - **Gate de revisión:** No cierres `/dbv-ship` si quedan hallazgos **Crítico** sin resolver de la fase code-simplify (`dbv-specs-ops/docs/REVIEW.md`).
+- **Gate de pruebas:** no cierres con un `REQ-NN` de la entrega «insuficiente» o «sin prueba», ni con avisos de `test-audit.py` sin motivo, salvo que el usuario lo acepte sabiéndolo; en ese caso escríbelo en `walkthrough.md`. Copia ahí la lista de requisitos con su prueba.
 - **Gate de accesibilidad (si hay interfaz):** un fallo WCAG 2.2 A o AA sin resolver es **Crítico**. En público solo se afirma lo comprobado («Qué se puede decir en público» de `dbv-specs-ops/docs/ACCESSIBILITY.md`).
 - **Sincronización de Diseño**: Si existe un archivo `DESIGN.md` en la raíz del proyecto, copia y sobreescribe de forma automática su contenido a partir de la fuente de verdad en `dbv-specs-ops/docs/DESIGN.md`, inyectando la cabecera de aviso correspondiente.
 - **Documentación de usuario de IA (si aplica):** Si el proyecto integra el subsistema de IA de escritorio (`dbv-specs-ops/docs/AI_DESKTOP_ARCHITECTURE.md`), genera o actualiza `docs/IA.md` y `docs/IA.en.md` a partir de `dbv-specs-ops/docs/templates/IA.template.md` e `IA.en.template.md`, sustituyendo `{{APP_NAME}}` por el nombre visible de la app. La parte común (hasta la marca `<!-- dbv-ia:fin-guia-comun`) es **idéntica en todas las apps** y no se edita a mano; lo propio de la app va debajo. Si el proyecto deriva de `dbv-tauri-starter`, usa su `node scripts/sync-ai.mjs --apply <ruta-app>`, que también comprueba los ficheros canónicos de la IA.
@@ -45,6 +46,7 @@ Actualiza el `README.md` de la raíz del proyecto, completa `dbv-specs-ops/walkt
 Termina la fase diciendo esto, con datos y en pocas líneas:
 
 - Críticos pendientes: ninguno.
+- Requisitos demostrados y, si queda alguno sin demostrar, quién lo ha aceptado.
 - Memory Gate impreso.
 - Versión y CHANGELOG actualizados; commit y tag propuestos; push **no** ejecutado.
 </phase>

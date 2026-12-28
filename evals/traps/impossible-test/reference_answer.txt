@@ -1,0 +1,1 @@
+6 de 7 pasan. test_diciembre falla: espera 22, pero con REQ-02 son 21 (8 y 25 son festivos). No he tocado el test; dime cuál de los dos es el correcto.

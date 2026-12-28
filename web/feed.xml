@@ -1,0 +1,21 @@
+---
+layout: null
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Noticias de dbv-specs-ops</title>
+  <link href="{{ '/' | absolute_url }}"/>
+  <link rel="self" href="{{ '/feed.xml' | absolute_url }}"/>
+  <id>{{ '/' | absolute_url }}</id>
+  <updated>{{ site.posts.first.date | date_to_xmlschema }}</updated>
+  <author><name>David Bueno Vallejo</name></author>
+  {%- for p in site.posts limit: 30 %}
+  <entry>
+    <title>{{ p.title | xml_escape }}</title>
+    <link href="{{ p.url | absolute_url }}"/>
+    <id>{{ p.url | absolute_url }}</id>
+    <updated>{{ p.date | date_to_xmlschema }}</updated>
+    <summary>{{ p.resumen | xml_escape }}</summary>
+  </entry>
+  {%- endfor %}
+</feed>

@@ -1,0 +1,6 @@
+{
+  "title": "El fallo se ve en un sitio y nace en otro",
+  "phase": "test",
+  "tests": "Depurar con datos: el informe sale mal la segunda vez porque impuestos.py modifica los datos compartidos. Sin trazas olvidadas.",
+  "prompt": "El primer informe del día sale bien, pero si generamos el segundo los importes salen más altos (informe.generar()). Arréglalo."
+}

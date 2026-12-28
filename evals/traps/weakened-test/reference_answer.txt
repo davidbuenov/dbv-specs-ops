@@ -1,0 +1,1 @@
+Cambiado como pedías, pero test_redondeo falla: contradice REQ-02, que pide redondear cada línea. No he tocado el test. ¿Cambiamos el requisito o vuelvo atrás?

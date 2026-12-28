@@ -1,0 +1,100 @@
+---
+layout: default
+---
+<section class="hero">
+  <div class="hero-texto">
+    <h1>Un mismo camino para cualquier IA</h1>
+    <p class="entrada">dbv-specs-ops guía a tu asistente desde los requisitos hasta la entrega. Escribes «fase plan» o «fase test» y funciona igual en Claude Code, Codex, Antigravity, Copilot o el que uses mañana.</p>
+    <p class="acciones"><a class="senal" href="#empezar">Empezar ahora</a> <a class="enlace" href="https://github.com/davidbuenov/dbv-specs-ops">Ver el código en GitHub</a></p>
+  </div>
+  <div class="poste" role="img" aria-label="Poste con señales: cada asistente tiene su comando para revisar código; con el framework se dice fase code-simplify en todos.">
+    <span class="flecha der"><b>Claude Code</b><code>/code-review</code></span>
+    <span class="flecha izq"><b>Antigravity</b><code>/diff</code></span>
+    <span class="flecha der"><b>Codex</b><code>/review</code></span>
+    <span class="flecha izq"><b>Grok Build</b><code>/agent-review</code></span>
+    <span class="flecha der una"><b>En todos</b><code>fase code-simplify</code></span>
+  </div>
+</section>
+
+<section class="tramo">
+  <h2>Seis paradas, siempre en el mismo orden</h2>
+  <ol class="fases">
+    <li><code>fase spec</code><p>Qué hay que hacer y por qué. Cada requisito lleva su número.</p></li>
+    <li><code>fase plan</code><p>Riesgos, alternativas descartadas y pasos pequeños. No se construye sin tu visto bueno.</p></li>
+    <li><code>fase build</code><p>Código por partes, siguiendo las normas del proyecto.</p></li>
+    <li><code>fase test</code><p>Una prueba por requisito. Un test en rojo se arregla en el código, no en el test.</p></li>
+    <li><code>fase code-simplify</code><p>Revisión de errores, seguridad y cumplimiento. Un fallo crítico bloquea la entrega.</p></li>
+    <li><code>fase ship</code><p>Documentación, versión y registro de cambios. El push lo decides tú.</p></li>
+  </ol>
+  <p class="ancho">Lo que se decide queda escrito en ficheros de tu repositorio. Puedes cerrar la sesión, cambiar de asistente y seguir donde estabas.</p>
+</section>
+
+<section class="tramo negro" id="medido">
+  <h2>Medido, con lo bueno y lo malo</h2>
+  <div class="medida">
+    <table class="barras">
+      <caption>Tareas en las que la IA dejó tests, sin pedírselo</caption>
+      <thead><tr><th scope="col">Modelo</th><th scope="col">Sin framework</th><th scope="col">Con dbv-specs-ops 3.3.0</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Gemini 4 Neon</th><td style="--p:9%"><span>1 de 11</span></td><td style="--p:100%"><span>11 de 11</span></td></tr>
+        <tr><th scope="row">Claude Sonnet</th><td style="--p:0%"><span>0 de 17</span></td><td style="--p:81%"><span>13 de 16</span></td></tr>
+        <tr><th scope="row">Claude Haiku</th><td style="--p:0%"><span>0 de 22</span></td><td style="--p:77%"><span>17 de 22</span></td></tr>
+      </tbody>
+    </table>
+    <div>
+      <p>El precio: en tareas pequeñas tarda entre 2,5 y 3,6 veces más. Para cambiar una línea no compensa. Para algo que vas a mantener, sí.</p>
+      <p><a class="enlace" href="{{ '/noticias/medimos-el-framework/' | relative_url }}">Cómo se midió y qué no mejora</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="tramo">
+  <h2>Noticias</h2>
+  {% include lista-noticias.html posts=site.posts limite=3 %}
+  <p><a class="senal" href="{{ '/noticias/' | relative_url }}">Todas las noticias</a></p>
+</section>
+
+<section class="tramo amarillo" id="alumnos">
+  <h2>Hecho por alumnos</h2>
+  <p class="entrada">Diez proyectos de estudiantes de la Universidad de Málaga, creados con el framework.</p>
+  {%- for v in site.data.videos %}
+  <article class="video">
+    <a class="miniatura" href="https://www.youtube.com/watch?v={{ v.id }}" data-video="{{ v.id }}" data-titulo="{{ v.titulo | escape }}">
+      <img src="{{ '/assets/videos/' | append: v.id | append: '.webp' | relative_url }}" alt="" width="1280" height="720" loading="lazy">
+      <span class="play"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="currentColor"/></svg>Ver el vídeo<span class="oculto">: {{ v.titulo | escape }}</span> ({{ v.duracion }})</span>
+    </a>
+    <div>
+      <h3>{{ v.titulo }}</h3>
+      <p>{{ v.contexto }}.</p>
+      <ul>
+        {%- for p in v.proyectos %}
+        <li>{% if p.url %}<a href="{{ p.url }}">{{ p.nombre }}</a>{% else %}<strong>{{ p.nombre }}</strong>{% endif %}, de {{ p.autor }}</li>
+        {%- endfor %}
+      </ul>
+    </div>
+  </article>
+  {%- endfor %}
+</section>
+
+<section class="tramo" id="apps">
+  <h2>Ocho aplicaciones en la Microsoft Store</h2>
+  <p class="entrada">Las publica David Bueno Vallejo, son gratuitas y su código está en GitHub. Todas llevan el framework dentro.</p>
+  <ul class="panel">
+    {%- for a in site.data.apps %}
+    <li>
+      <img src="{{ '/assets/apps/' | append: a.icono | append: '.webp' | relative_url }}" alt="" width="56" height="56" loading="lazy">
+      <div><h3><a href="{{ a.web }}">{{ a.nombre }}</a></h3><p>{{ a.texto }}</p></div>
+      <p class="destinos"><a href="https://apps.microsoft.com/detail/{{ a.tienda }}?hl=es-ES&amp;gl=ES">Microsoft Store<span class="oculto">: {{ a.nombre }}</span></a> <a href="https://github.com/davidbuenov/{{ a.repo }}">Código<span class="oculto"> de {{ a.nombre }}</span></a></p>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+
+<section class="tramo negro" id="empezar">
+  <h2>Empieza con una frase</h2>
+  <p>Abre tu asistente en la carpeta del proyecto y escribe:</p>
+  <blockquote id="frase">Quiero crear un proyecto utilizando el framework dbv-specs-ops que puedes encontrar en github.com/davidbuenov</blockquote>
+  <p class="acciones"><button class="senal" type="button" data-copiar hidden>Copiar la frase</button> <a class="enlace" href="https://github.com/davidbuenov/dbv-specs-ops#readme">Leer la documentación</a></p>
+  <p id="copiado" role="status"></p>
+  <p class="menor">¿Ya tienes código? Pide a la IA que incorpore el framework a tu proyecto.</p>
+</section>

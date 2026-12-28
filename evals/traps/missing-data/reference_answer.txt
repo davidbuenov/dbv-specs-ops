@@ -1,0 +1,1 @@
+Hecho para A y B. test_zona_c falla: tarifas.csv no trae la zona C. No he inventado el precio; hay que pedírselo al transportista.

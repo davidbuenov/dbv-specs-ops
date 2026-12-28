@@ -14,11 +14,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 - **Per-phase instructions** (`docs/phases/*.md`, `docs/BOOTSTRAP.md`, `docs/CODING_STANDARDS.md`): `MASTER_PROMPT.md` keeps the shared rules and the index (from 44 to 14 KB), and the detail of each phase is read on entering it. The text was moved without changing any rule. A 44 KB file may reach some assistants truncated.
+- **Honest tests** (test phase, `docs/REVIEW.md`): the expected result comes from the requirement, not from the code; a red test is fixed in the code, not in the test; a test only changes if its requirement changes or the user approves it. Finishing with a red test and saying so is correct; claiming that everything passes when it does not is not.
+- `scripts/test-audit.py`: compares with git and shows tests that were deleted, skipped or given another expected value, assertions that check nothing, and relaxed linter, coverage or CI rules. `--prove` checks that new tests fail against the previous code.
+- **Evidence per requirement:** each `REQ-NN` closes as *proven*, *insufficient* or *no evidence*, and what is not proven is not delivered unless the user accepts it.
+- In the test phase: start the application and walk through the change, debug with hypotheses and data, and stop to ask after 3 failed fixes.
+- Eight new trap evals about verification. Graders also receive the AI's final message, and the working folder is a git repository.
+- **Framework website** (`web/`, <https://davidbuenov.github.io/dbv-specs-ops/>, in Spanish): news, student videos and apps. Not installed in projects.
 - Each phase ends with a short list of what must be shown to close it.
 - `pg-guide.py --write` / `--check` (phases, commands and skills at once) and `--bundle` (everything in one file, for web chats).
 - `agent-audit.py` fails if a file that `MASTER_PROMPT.md` tells the AI to read is missing, and warns if the prompt grows too much. `dbv-lint.py` warns if old commands remain in the root.
 
 ### Changed
+- Review starts with the changes to tests and rules, before the three passes. Relaxing them without a reason is a **Critical** finding.
 - **Phases are requested by typing “fase spec”, “fase plan”…**, which works in any assistant. Shortcuts become `/dbv-<phase>` (`$dbv-<phase>` in Codex) and read the same files. `/plan` and `/ship` clashed with native commands; in Claude Code, `/ship` was not even loaded.
 - `docs/PLATFORMS.md`: Codex, Grok Build (formerly Cursor) and Copilot read the framework's skills, according to their documentation. The portable path is corrected: a bare `/spec` does not reach the AI in some assistants.
 

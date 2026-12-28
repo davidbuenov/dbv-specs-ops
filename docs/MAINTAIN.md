@@ -49,6 +49,8 @@ Dos reglas, tomadas de *Procedural Graphs* ([arXiv:2609.09153](https://arxiv.org
 
 2. **Consulta la Rejection Memory antes de proponer una causa o un arreglo.** La sección `## 🚫 Rejection Memory` de `memory.md` recoge los arreglos que ya se probaron y se revirtieron. Si el diagnóstico apunta a uno de ellos, el hallazgo lo dice y explica qué ha cambiado.
 
+3. **Una causa es una hipótesis hasta que un dato la confirma.** Anota las que has considerado y qué línea del log confirma o descarta cada una. Si ninguna queda confirmada, escribe «causa sin confirmar».
+
 > El paper usa además un bucle que modifica su propio grafo y solo conserva un cambio si la puntuación en un conjunto de validación no baja. Maintain **no** lo hace, porque no hay ese conjunto de validación y cada ejecución es una llamada no determinista al CLI. El motivo está en `docs/PROCEDURAL_GRAPHS.md` §6.
 
 ## Qué NO hace Maintain

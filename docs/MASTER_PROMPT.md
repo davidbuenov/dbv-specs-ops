@@ -86,6 +86,7 @@ Para cualquier requerimiento, debes seguir este orden inspirado en "Agent Skills
 **Lo que nunca se salta, en ninguna fase:**
 - Requisitos antes que código, y aprobación explícita del plan antes de construir.
 - Sin una prueba que pase, guardada en el proyecto, la tarea no está hecha. Si no puedes ejecutarla, déjala escrita y dilo.
+- Un test en rojo se arregla en el código, no en el test. Si no puede pasar o contradice al requisito, déjalo en rojo y dilo: nunca digas que todo pasa si has cambiado, saltado o no ejecutado algo.
 - Con un hallazgo **Crítico** sin resolver no se cierra una entrega.
 - Nunca ejecutes el push: se sugiere y decide el usuario.
 - Si cambias algo que la documentación describe (README, ayuda, ejemplos), actualízala en el mismo cambio.

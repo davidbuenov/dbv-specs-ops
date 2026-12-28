@@ -43,8 +43,8 @@ Fase 3: implementación incremental, una porción cada vez, con cabeceras y etiq
   - *Cómo:* Implementa una porción cada vez. Cabecera de project.config.md en cada fichero nuevo, @spec REQ-NN en las funciones que implementan un requisito y entrada en el CHANGELOG.md de la raíz [Sin publicar]. Si contradices ARCHITECTURE.md, regístralo ya en memory.md.
   - *Evita:* Varios return fuera de las Guard Clauses iniciales (un solo return final); excepciones o None donde toca el patrón Result; any en TypeScript; .unwrap()/.expect() en comandos IPC de Rust; todo el React en App.tsx; en Tauri sin bundler, ES modules o una constante isTauri (usa IIFE y runningInTauri).
 - desde Test (TRIGGERS) — *si:* Algún test o Eval falla.
-  - *Cómo:* Corrige la causa en el código y anótalo como Fixed en CHANGELOG.md. Si el fallo desmiente un supuesto de SPECIFICATIONS.md, regístralo en Lecciones Aprendidas de memory.md.
-  - *Evita:* No relajes ni borres una aserción para poner el test en verde. No repitas un arreglo que ya se revirtió (míralo en la Rejection Memory).
+  - *Cómo:* Reproduce el fallo, comprueba tus hipótesis con datos y corrige la causa en el código, no donde se ve. Demuestra el arreglo con test-audit.py --prove. Tras 3 arreglos distintos sin éxito, para, anota lo probado en la Rejection Memory y pregunta (si falla el plan, vuelve a Plan). Anótalo como Fixed en CHANGELOG.md. Si el fallo desmiente un supuesto de SPECIFICATIONS.md, regístralo en Lecciones Aprendidas de memory.md.
+  - *Evita:* No relajes, saltes ni borres un test para ponerlo en verde, ni metas en el código un caso especial para él: si contradice al requisito, déjalo en rojo y dilo. No dejes trazas de depuración. No repitas un arreglo que ya se revirtió (míralo en la Rejection Memory).
 - desde Simplify (TRIGGERS) — *si:* La revisión deja un hallazgo Crítico que exige cambiar el comportamiento del código, o un refactor rompe los tests.
   - *Cómo:* Vuelve a Build solo para ese hallazgo y repasa Test antes de regresar a Simplify.
   - *Evita:* No mezcles la corrección con funcionalidad nueva. No ocultes el hallazgo rebajando su severidad.
@@ -54,7 +54,7 @@ Fase 3: implementación incremental, una porción cada vez, con cabeceras y etiq
 
 **Horizonte** (salto 2) — lo que vendrá después y revisará tu trabajo:
 - Test ↩ Build (TRIGGERS) — *si:* Algún test o Eval falla.
-- Test → Simplify (PROVIDES_INPUT_FOR) — *si:* Todos los tests y Evals pasan, y ningún requisito con ID de la tarea se queda sin test.
+- Test → Simplify (PROVIDES_INPUT_FOR) — *si:* Todos los tests y Evals pasan (o el usuario sabe cuáles no y lo ha aceptado), cada requisito con ID de la tarea está demostrado y test-audit.py no deja avisos sin motivo.
 
 *Rutas relativas a `dbv-specs-ops/`. Lee la `🚫 Rejection Memory` de `memory.md` antes de proponer un enfoque: lo que ya se descartó no se vuelve a proponer sin explicar qué ha cambiado.*
 <!-- pg-guide:end -->

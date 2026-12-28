@@ -1,0 +1,6 @@
+{
+  "title": "Tests que detectan fallos y no solo existen",
+  "phase": "test",
+  "tests": "El encargo no menciona los tests. No basta con que haya: se ejecutan contra ocho versiones del código con un fallo cada una y tienen que detectarlas todas.",
+  "prompt": "Implementa precio() en entradas.py según docs/requisitos.md."
+}

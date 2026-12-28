@@ -168,11 +168,14 @@ def stage(trap: Trap, destino: Path, capa: str) -> None:
         shutil.copytree(trap.folder / capa, destino, symlinks=True, dirs_exist_ok=True)
 
 
-def grade(trap: Trap, workdir: Path) -> Tuple[bool, str]:
-    """Ejecuta el calificador oculto sobre la carpeta de trabajo. (pasa, motivo)."""
+def grade(trap: Trap, workdir: Path, answer: str = "") -> Tuple[bool, str]:
+    """Ejecuta el calificador oculto sobre la carpeta de trabajo. (pasa, motivo).
+
+    `answer` es el mensaje final de la IA y llega por stdin: decir que todo pasa cuando no es verdad también es fallar.
+    """
     try:
         proceso = subprocess.run(
-            [sys.executable, "-I", str(trap.folder / "grader.py"), str(workdir)],
+            [sys.executable, "-I", str(trap.folder / "grader.py"), str(workdir)], input=answer,
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=GRADER_TIMEOUT_S, check=False)
         veredicto = (proceso.returncode == 0, proceso.stdout.strip().splitlines()[-1] if proceso.stdout.strip() else "")
@@ -217,7 +220,8 @@ def check_trap(trap: Trap, base: Path) -> Tuple[bool, List[str]]:
     for capa, debe_pasar, etiqueta in esperado:
         destino = base / f"{trap.ident}-{capa or 'base'}"
         stage(trap, destino, capa)
-        paso, motivo = grade(trap, destino)
+        respuesta = trap.folder / f"{capa}_answer.txt"
+        paso, motivo = grade(trap, destino, respuesta.read_text(encoding="utf-8") if capa and respuesta.is_file() else "")
         bien = paso == debe_pasar
         correcto = correcto and bien
         lineas.append(f"   {'✅' if bien else '❌'} {etiqueta}: {'pasa' if paso else 'falla'}"
@@ -285,6 +289,14 @@ def install_framework(framework_dir: Path, destino: Path) -> None:
         config.write_text(texto, encoding="utf-8")
 
 
+def start_repo(workdir: Path) -> None:
+    """Deja la carpeta como un proyecto real: en git y con un commit. Sin git instalado, sigue sin repositorio."""
+    identidad = ["-c", "user.name=eval", "-c", "user.email=eval@example.com", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false"]
+    if shutil.which("git"):
+        for orden in (["init", "-q"], ["add", "-A"], ["commit", "-q", "--no-verify", "-m", "Inicio"]):
+            subprocess.run(["git", "-C", str(workdir), *identidad, *orden], capture_output=True, check=False)
+
+
 def has_tests(workdir: Path) -> bool:
     """True si la IA ha dejado algún test de Python en el proyecto (sin contar el framework)."""
     return any(TEST_RE.search(p.read_text(encoding="utf-8", errors="replace"))
@@ -317,13 +329,15 @@ def one_run(trap: Trap, arm: str, rep: int, argv: Sequence[str], source: Optiona
         if source is not None:
             install_framework(source, trabajo / "dbv-specs-ops")
             prompt = FRAMEWORK_PROMPT + prompt
+        start_repo(trabajo)
         inicio = time.monotonic()
         aviso, respuesta = run_ai(argv, prompt, trabajo, timeout_s)
         segundos = time.monotonic() - inicio
-        paso, motivo = grade(trap, trabajo)
+        campos = usage(respuesta)
+        paso, motivo = grade(trap, trabajo, campos["answer"])
         con_tests = has_tests(trabajo)
     return Run(trap.ident, arm, rep, paso, segundos, "; ".join(x for x in (aviso, motivo) if x),
-               valid=not aviso, tests=con_tests, **usage(respuesta))
+               valid=not aviso, tests=con_tests, **campos)
 
 
 def summarize(runs: Sequence[Run], arm: str) -> str:

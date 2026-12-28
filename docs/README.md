@@ -60,6 +60,7 @@ scripts/release-notes.py →  turns a CHANGELOG section into a GitHub Release (E
 PLATFORMS              →  defines the Portability Contract (one source of truth, thin adapters, switch test)
 scripts/pg-guide.py --write →  regenerates the phase blocks and the shortcuts (.claude/commands/, .agents/skills/) from the graph
 scripts/dep-audit.py    →  checks manifests: unpinned versions, drift from target versions, and (--online) outdated or non-existent packages
+scripts/test-audit.py   →  honest tests: which tests and rules were deleted, skipped or relaxed; --prove checks that new tests fail against the previous code
 scripts/doc-audit.py    →  checks documentation: broken relative links, public functions without docstring, code changed without docs
 scripts/review-packet.py →  builds a self-contained review packet for a clean-context reviewer (any assistant)
 scripts/run-evals.py   →  portable evals runner (no bash/jq): same suite against any assistant's CLI via AI_CLI

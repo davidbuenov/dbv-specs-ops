@@ -2,7 +2,7 @@
 
 > *The blueprint that turns any AI assistant into a disciplined Senior Engineer.*
 
-<p align="right">🇬🇧 English · <a href="./README.md">🇪🇸 Leer en español</a></p>
+<p align="right"><a href="https://davidbuenov.github.io/dbv-specs-ops/">🌐 Website (ES)</a> · 🇬🇧 English · <a href="./README.md">🇪🇸 Leer en español</a></p>
 
 ![Version](https://img.shields.io/badge/version-3.4.0-blue)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
@@ -119,7 +119,8 @@ Prefer to do it yourself? See the [manual installation](#manual).
 *   **Portability Contract (`docs/PLATFORMS.md`)**: One source of truth and thin per-assistant adapters. Moving from Claude Code to Antigravity, Codex or Copilot never requires touching specs, tasks or memory; it includes the "switch test" and `scripts/agent-audit.py`, which checks that every activation file loads the same rules.
 *   **Optional Independent Review (`docs/subtasks/revisor.md`, `scripts/review-packet.py`)**: A self-contained packet (role, passes, standards, cited requirements, Rejection Memory and diff) for a clean-context review in a fresh session of any assistant. Enabled in `project.config.md`; by default nothing changes.
 *   **Portable Evals (`scripts/run-evals.py`)**: The evals runner without `bash` or `jq` (Windows included), with a per-eval timeout and each assistant's CLI in `AI_CLI`, so the same suite can be compared across assistants.
-*   **Trap Evals (`scripts/trap-evals.py`, `evals/traps/`)**: Measures whether the framework improves the outcome, not just whether the process is followed: ten tasks with a realistic trap (deprecated API, unparameterised SQL, a key pasted in the prompt, a stale README…), deterministic graders the AI never sees, and several arms (without the framework, with it, and with earlier versions) compared with a Wilson interval and an exact McNemar test. `validate` checks the graders without any AI.
+*   **Honest Tests (`scripts/test-audit.py`)**: An AI in a hurry can turn the tests green by changing the tests. The framework forbids it, and this script exposes it by comparing with git: deleted or skipped tests, changed expected values, assertions that check nothing, and relaxed linter or CI rules. With `--prove` it demonstrates that the new tests fail against the previous code.
+*   **Trap Evals (`scripts/trap-evals.py`, `evals/traps/`)**: Measures whether the framework improves the outcome, not just whether the process is followed: nineteen tasks with a realistic trap (deprecated API, unparameterised SQL, a key pasted in the prompt, a stale README, a test that contradicts the requirement…), deterministic graders the AI never sees, and several arms (without the framework, with it, and with earlier versions) compared with a Wilson interval and an exact McNemar test. `validate` checks the graders without any AI.
 *   **Optional Guard and Orchestration (`scripts/guard.py`, `scripts/orchestrate.py`)**: One hook that works in both Claude Code and Antigravity (denies touching linter config, `--no-verify` and secrets) and a `git worktree` orchestrator with a scope contract and an objective check before merge. Neither is on by default, and no assistant's native feature is ever a requirement.
 
 ---
@@ -132,7 +133,7 @@ You do not need all of it. Start at the minimum level and move up only when the 
 | Level | Who it is for | What it includes | What you have to do |
 | :--- | :--- | :--- | :--- |
 | **Minimum** | Any project | The 6 phases, specifications, `task.md` and `memory.md` | Nothing beyond the one-sentence install |
-| **Recommended** | Projects you will publish or maintain | The above plus the AI-free checks: `dbv-lint.py`, `doc-audit.py`, `dep-audit.py` and `agent-audit.py` | Have Python 3.8+. Ask the AI to add them to *pre-commit* or CI ([`docs/GUARDRAILS.md`](./docs/GUARDRAILS.md)) |
+| **Recommended** | Projects you will publish or maintain | The above plus the AI-free checks: `dbv-lint.py`, `test-audit.py`, `doc-audit.py`, `dep-audit.py` and `agent-audit.py` | Have Python 3.8+. Ask the AI to add them to *pre-commit* or CI ([`docs/GUARDRAILS.md`](./docs/GUARDRAILS.md)) |
 | **Advanced** | Teams, or agents working unsupervised | Live guard (`guard.py`), independent review, parallel sessions (`orchestrate.py`), evals and the Maintain phase | Enable each piece in `project.config.md` or in your assistant's settings. None is on by default |
 
 ---
@@ -274,11 +275,13 @@ All control files of the framework reside inside the `dbv-specs-ops/` folder:
 | [`scripts/run-evals.py`](./scripts/run-evals.py) | Portable evals runner (Python 3.8+, no `bash` or `jq`): `python dbv-specs-ops/scripts/run-evals.py`. |
 | [`scripts/review-packet.py`](./scripts/review-packet.py) | *(Optional)* Self-contained review packet for a clean-context reviewer (`--staged`, `--base REF`). |
 | [`scripts/agent-audit.py`](./scripts/agent-audit.py) | Audit of the files that steer the AI: consistent activators, hidden characters, pasted secrets. |
+| [`scripts/test-audit.py`](./scripts/test-audit.py) | Honest tests: which tests and rules were deleted, skipped or relaxed compared with git; `--prove "<command>"` checks that the new tests fail against the previous code. |
 | [`scripts/dep-audit.py`](./scripts/dep-audit.py) | Dependency currency (`package.json`, `requirements*.txt`, `pyproject.toml`, `Cargo.toml`): unpinned versions, drift from target versions and, with `--online`, outdated or non-existent packages. |
 | [`scripts/doc-audit.py`](./scripts/doc-audit.py) | Documentation: broken relative links, public Python functions without a docstring and (with `--changed`) code changed without docs. |
 | [`scripts/trap-evals.py`](./scripts/trap-evals.py) | *(Optional)* Trap evals (`evals/traps/`): `validate` checks the graders without AI; `run` compares with and without the framework, and across versions. |
 | [`scripts/guard.py`](./scripts/guard.py) | *(Optional)* PreToolUse hook for Claude Code and Antigravity: denies touching linter config, `--no-verify` and secrets (`docs/GUARDRAILS.md`). |
 | [`scripts/orchestrate.py`](./scripts/orchestrate.py) | *(Optional)* Parallel sessions: one `git worktree` per worker, a scoped brief, and a scope `check` (`docs/PARALLEL_WORK.md`). |
+| [`web/`](./web/) + [`.github/workflows/web.yml`](./.github/workflows/web.yml) | [Framework website](https://davidbuenov.github.io/dbv-specs-ops/) (Spanish): news, videos and apps. Not installed in your project. |
 | [`.github/workflows/dbv-checks.yml`](./.github/workflows/dbv-checks.yml) | The framework's own CI: lint, phase graph, hygiene, links and graders. |
 | [`scripts/release-notes.py`](./scripts/release-notes.py) | GitHub Release from the CHANGELOG (Python 3.8+, `gh`): extracts a version's section (English first when `CHANGELOG.en.md` exists) and creates the Release; `/dbv-ship` offers it once per project. |
 | [`scripts/pg-guide.py`](./scripts/pg-guide.py) | Phase graph (Python 3.8+, no dependencies): validates its structure, prints a phase's context (`--node build`) and regenerates the phase blocks and the shortcuts (`--write`). |

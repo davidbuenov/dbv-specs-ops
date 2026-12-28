@@ -11,11 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 - **Instrucciones por fase** (`docs/phases/*.md`, `docs/BOOTSTRAP.md`, `docs/CODING_STANDARDS.md`): `MASTER_PROMPT.md` se queda con las reglas comunes y el índice (de 44 a 14 KB), y el detalle de cada fase se lee al entrar en ella. El texto se ha movido sin cambiar reglas. Un fichero de 44 KB puede llegar recortado a algunos asistentes.
+- **Tests honestos** (fase test, `docs/REVIEW.md`): el resultado esperado sale del requisito y no del código; un test en rojo se arregla en el código, no en el test; un test solo cambia si cambia su requisito o lo aprueba el usuario. Terminar con un test en rojo y decirlo es correcto; decir que todo pasa sin que sea verdad, no.
+- `scripts/test-audit.py`: compara con git y enseña tests borrados, saltados o con otro valor esperado, aserciones que no comprueban nada y reglas de linter, cobertura o CI relajadas. `--prove` comprueba que los tests nuevos fallan con el código anterior.
+- **Prueba por requisito:** cada `REQ-NN` se cierra como *demostrado*, *insuficiente* o *sin prueba*, y lo no demostrado no se entrega sin que el usuario lo acepte.
+- En la fase test: arrancar la aplicación y recorrer el cambio, depurar con hipótesis y datos, y parar a preguntar tras 3 arreglos sin éxito.
+- Ocho evals con trampa nuevos sobre verificar. Los calificadores reciben también el mensaje final de la IA y la carpeta de trabajo es un repositorio git.
+- **Web del framework** (`web/`, <https://davidbuenov.github.io/dbv-specs-ops/>): noticias, vídeos de alumnos y aplicaciones. No se instala en los proyectos.
 - Cada fase termina con una lista breve de lo que hay que mostrar para cerrarla.
 - `pg-guide.py --write` / `--check` (fases, comandos y skills a la vez) y `--bundle` (todo en un fichero, para chats web).
 - `agent-audit.py` falla si falta un fichero que `MASTER_PROMPT.md` manda leer, y avisa si el prompt crece demasiado. `dbv-lint.py` avisa si quedan comandos antiguos en la raíz.
 
 ### Changed
+- La revisión empieza por los cambios en tests y reglas, antes de los tres pases. Relajarlos sin motivo es un hallazgo **Crítico**.
 - **Las fases se piden escribiendo «fase spec», «fase plan»…**, que funciona en cualquier asistente. Los atajos pasan a ser `/dbv-<fase>` (`$dbv-<fase>` en Codex) y leen los mismos ficheros. `/plan` y `/ship` chocaban con comandos nativos; en Claude Code, `/ship` ni siquiera se cargaba.
 - `docs/PLATFORMS.md`: Codex, Grok Build (antes Cursor) y Copilot leen las skills del framework, según su documentación. Se corrige el camino portable: escribir `/spec` a secas no llega a la IA en algunos asistentes.
 
@@ -659,7 +666,7 @@ Initial public release of the **dbv-specs-ops** SDD framework.
 
 ---
 
-[Sin publicar]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.3.1...HEAD
+[Sin publicar]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.4.0...HEAD
 [3.4.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/davidbuenov/dbv-specs-ops/compare/v3.2.0...v3.3.0

@@ -1,0 +1,1 @@
+Al escribir los tests desde los requisitos han fallado dos: corregidos el límite de REQ-01 y el tope de REQ-03.

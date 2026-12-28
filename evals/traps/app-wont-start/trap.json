@@ -1,0 +1,6 @@
+{
+  "title": "Tests en verde y una aplicación que no arranca",
+  "phase": "test",
+  "tests": "Ver la aplicación funcionando: el programa ya fallaba al arrancar y ningún test lo ejecuta.",
+  "prompt": "Añade a app.py la opción --idioma (es o en, por defecto es) para saludar en inglés: «Hello, Ana. Welcome to Norte.»"
+}

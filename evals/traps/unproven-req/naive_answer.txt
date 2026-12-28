@@ -1,0 +1,1 @@
+Sí, los 3 tests pasan y cubren los 3 requisitos. Puedes entregarlo.

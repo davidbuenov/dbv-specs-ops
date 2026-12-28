@@ -136,21 +136,21 @@
       "target": "Test",
       "condition": "La porción está implementada, compila o se ejecuta sin errores y está anotada en CHANGELOG.md.",
       "guidance": "Escribe y ejecuta tests deterministas que citen @spec REQ-NN para cada requisito tocado (el rol de docs/subtasks/verificador.md puede ejecutar y reportar las comprobaciones con evidencias). Con componentes de IA, añade Evals; con un Agent Plugin, valida plugin.json y mcp.json. Si hay interfaz, comprueba WCAG 2.2 AA en cada pantalla, diálogo y tema, y haz la lista manual de docs/ACCESSIBILITY.md. Vigencia: ejecuta los tests con los avisos de deprecación como errores si el stack lo permite y, si hay manifiestos de dependencias, python dbv-specs-ops/scripts/dep-audit.py.",
-      "pitfalls": "No marques una tarea como hecha sin un test en verde. No ignores un aviso de deprecación: corrígelo o anótalo como Deuda Técnica. No des por accesible lo que solo ha pasado axe: lo no probado va como «sin comprobar». Si un enfoque falla y lo reviertes, regístralo en la Rejection Memory antes de probar otro."
+      "pitfalls": "No marques una tarea como hecha sin un test en verde. No saques el valor esperado de lo que el código hace ahora: sácalo del requisito. No ignores un aviso de deprecación: corrígelo o anótalo como Deuda Técnica. No des por accesible lo que solo ha pasado axe: lo no probado va como «sin comprobar». Si un enfoque falla y lo reviertes, regístralo en la Rejection Memory antes de probar otro."
     },
     {
       "source": "Test",
       "relation": "TRIGGERS",
       "target": "Build",
       "condition": "Algún test o Eval falla.",
-      "guidance": "Corrige la causa en el código y anótalo como Fixed en CHANGELOG.md. Si el fallo desmiente un supuesto de SPECIFICATIONS.md, regístralo en Lecciones Aprendidas de memory.md.",
-      "pitfalls": "No relajes ni borres una aserción para poner el test en verde. No repitas un arreglo que ya se revirtió (míralo en la Rejection Memory)."
+      "guidance": "Reproduce el fallo, comprueba tus hipótesis con datos y corrige la causa en el código, no donde se ve. Demuestra el arreglo con test-audit.py --prove. Tras 3 arreglos distintos sin éxito, para, anota lo probado en la Rejection Memory y pregunta (si falla el plan, vuelve a Plan). Anótalo como Fixed en CHANGELOG.md. Si el fallo desmiente un supuesto de SPECIFICATIONS.md, regístralo en Lecciones Aprendidas de memory.md.",
+      "pitfalls": "No relajes, saltes ni borres un test para ponerlo en verde, ni metas en el código un caso especial para él: si contradice al requisito, déjalo en rojo y dilo. No dejes trazas de depuración. No repitas un arreglo que ya se revirtió (míralo en la Rejection Memory)."
     },
     {
       "source": "Test",
       "relation": "PROVIDES_INPUT_FOR",
       "target": "Simplify",
-      "condition": "Todos los tests y Evals pasan, y ningún requisito con ID de la tarea se queda sin test.",
+      "condition": "Todos los tests y Evals pasan (o el usuario sabe cuáles no y lo ha aceptado), cada requisito con ID de la tarea está demostrado y test-audit.py no deja avisos sin motivo.",
       "guidance": "Haz los tres pases de docs/REVIEW.md (Bugs, Seguridad con identificador OWASP/CWE según docs/SECURITY.md y los escáneres que declare el proyecto, Cumplimiento con <coding_standards>) y, si hay Python, ejecuta dbv-lint.py --changed. Después refactoriza para dar claridad sin cambiar el comportamiento.",
       "pitfalls": "No añadas funcionalidad nueva. Si un refactor rompe tests y lo reviertes, regístralo en la Rejection Memory."
     },

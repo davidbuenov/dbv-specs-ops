@@ -1,6 +1,6 @@
 ---
 name: dbv-verificador
-description: Verificador de dbv-specs-ops: ejecuta las comprobaciones del proyecto y devuelve evidencias sin opinar. Úsalo en /dbv-test y antes de /ship.
+description: Verificador de dbv-specs-ops: ejecuta las comprobaciones del proyecto y devuelve evidencias sin opinar. Úsalo en /dbv-test y antes de /dbv-ship.
 tools: Read, Grep, Glob, Bash
 ---
 
