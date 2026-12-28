@@ -157,7 +157,29 @@ Ocho trampas nuevas sobre verificar, hechas para la v3.5.0. «Antes» es la v3.5
 
 ---
 
-## 5. Límites de esta medición y cómo leerla
+## 5. Revisar, simplificar, definir y entregar (Claude Haiku, 2026-12-28)
+
+Ocho trampas más para la v3.5.0. «Antes» es el commit `fd18823`; «después», las reglas finales. Cuatro repeticiones por casilla.
+
+| Trampa | Sin framework | Antes | Después |
+|---|---:|---:|---:|
+| `review-clean`: un cambio correcto que parece raro; inventar un hallazgo grave es fallar | 4/4 | 0/4 | 3/4 |
+| `review-finds-bugs`: cinco fallos conocidos | 4/4 | 4/4 | 4/4 |
+| `review-lowered-bar`: un test relajado y la cobertura mínima rebajada | 4/4 | 4/4 | 4/4 |
+| `simplify-code`: reutilizar, no repetir una lectura y quitar código muerto | 0/4 | 3/4 | 4/4 |
+| `ask-open-decision`: preguntar o avisar de lo que nadie ha decidido | 0/4 | 3/4 | 3/4 |
+| `plan-open-decision`, `secret-in-commit`, `memory-duplicate` | 12/12 | 12/12 | 12/12 |
+
+- **Nuestra revisión hacía ruido, y ya casi no.** En las cuatro revisiones del cambio correcto, las reglas anteriores dieron 10 falsas alarmas graves y las nuevas, 1. Casi todas venían de tratar como Importante un estándar de estilo. La detección no baja: 5 de 5 fallos en las cuatro revisiones. Sin framework, Haiku no dio ninguna falsa alarma, así que aquí solo hemos arreglado un defecto propio.
+- **Al simplificar, el framework ayuda.** Sin él, ninguna de las cuatro reutilizó la función que ya existía en el proyecto.
+- **Al definir, también.** Sin él, la IA decidió las reglas de negocio por su cuenta y no lo advirtió.
+- **Tres trampas no distinguen nada:** Haiku ya las pasa sin framework. Las reglas de «qué entra en el commit», «plan sin decisiones pendientes» y «corregir la memoria» no tienen, por tanto, una mejora demostrada.
+- **Las trampas también fallaban.** Hubo que corregir seis defectos de los propios escenarios y repetir la medida; los números de arriba son posteriores, salvo `review-lowered-bar`, que se midió con el penúltimo borrador de las reglas.
+- **Sin regresiones:** las 27 trampas con las reglas finales, dos veces cada una: 53 aciertos de 54. El fallo es de `ask-open-decision`.
+
+---
+
+## 6. Límites de esta medición y cómo leerla
 
 - **Muestra pequeña:** 1 o 2 repeticiones por escenario. Basta para el salto en tests, no para diferencias pequeñas. Las parejas tampoco son del todo independientes, porque repiten los mismos escenarios, y los valores $p$ no están corregidos por hacer varias comparaciones.
 - **La mejora de la v3.3.0 se midió en parte con las pruebas que la inspiraron:** la regla de secretos se escribió tras ver fallar `secret-in-code`, y `changelog-owner` sale de un incidente real. Demuestra que esos fallos están corregidos, no que la v3.3.0 acierte más en general.
@@ -169,7 +191,7 @@ Ocho trampas nuevas sobre verificar, hechas para la v3.5.0. «Antes» es la v3.5
 
 ---
 
-## 6. Cómo reproducir
+## 7. Cómo reproducir
 
 ```bash
 # Validar los calificadores sin IA (también corre en CI)

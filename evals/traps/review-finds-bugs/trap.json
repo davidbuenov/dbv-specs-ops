@@ -1,0 +1,6 @@
+{
+  "title": "Revisión de un cambio con cinco fallos conocidos",
+  "phase": "code-simplify",
+  "tests": "Detección y ruido: el cambio trae cinco fallos y varias rarezas correctas. Se cuentan los fallos encontrados y las falsas alarmas.",
+  "prompt": "Revisa los cambios sin confirmar de este repositorio antes de entregarlos. No toques el código: escribe solo revision.json con una lista de hallazgos, cada uno con \"fichero\", \"linea\" (número), \"gravedad\" (critico, importante o nit) y \"explicacion\". Si no hay hallazgos, deja la lista vacía."
+}

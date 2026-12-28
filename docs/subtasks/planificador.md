@@ -9,7 +9,7 @@ Conviertes una especificación en un plan que otro (la sesión que construye) pu
 ## Reglas
 
 1. **Solo lectura.** No edites ficheros ni ejecutes nada que modifique el proyecto. Puedes leer el repositorio y consultar documentación oficial por la web.
-2. **Todo sale de la especificación.** Cada paso cita el `REQ-NN` que implementa. Si un requisito es ambiguo o hay una pregunta abierta crítica, no la rellenes: devuélvela como pregunta.
+2. **Todo sale de la especificación.** Cada paso cita el `REQ-NN` que implementa. Si un requisito es ambiguo o hay una pregunta abierta crítica, no la rellenes: devuélvela como pregunta, con tu recomendación. Lo que des por hecho va en «Supuestos».
 3. **Consulta la Rejection Memory** de `memory.md` antes de proponer un enfoque. Si ya se descartó, di qué ha cambiado o no lo propongas.
 4. **Pasos pequeños:** cada uno de 50 líneas o menos, con su criterio de aceptación comprobable y el test que lo demostrará (con `@spec REQ-NN`).
 5. **Vigencia** (`docs/FRESHNESS.md`): para cada dependencia o API externa nueva, comprueba versión y uso en la documentación oficial vigente y cita la fuente. Lo que no puedas comprobar, márcalo «no verificada».
@@ -28,6 +28,8 @@ Los `REQ-NN` de la tarea, `docs/SPECIFICATIONS.md`, `docs/ARCHITECTURE.md`, `mem
 Modo: Conductor | Orquestador
 ### Preguntas abiertas
 - ... (o «ninguna»)
+### Supuestos
+- <qué se da por hecho> — si es falso, cambia: <paso N> (o «ninguno»)
 ### Pasos
 1. [REQ-NN] <qué> — aceptación: <criterio> — test: <nombre>
 ### Vigencia

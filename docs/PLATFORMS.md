@@ -37,7 +37,7 @@ Rutas de Antigravity verificadas en sesión real el 2026-12-12: `AGENTS.md` y `G
 |---|---|---|
 | Entrar en una fase | `/dbv-<fase>` (`$dbv-<fase>` en Codex), con autocompletado | Escribir **«fase spec»**, «fase plan»… Es la forma principal: es texto normal y llega siempre. Los dos caminos leen los mismos ficheros, `docs/phases/<fase>.md`. No uses `/spec` a secas: Codex y Claude Code rechazan en su terminal un comando con `/` que no conocen, y `/plan` y `/ship` son nativos |
 | Atajos por fase | `.claude/commands/dbv-<fase>.md` y `.agents/skills/dbv-<fase>/SKILL.md`, generados desde el grafo. La carga de skills se verificó en sesión real de Antigravity el 2026-12-12, con el formato anterior a la v3.5.0 | La forma hablada, que hace lo mismo |
-| Revisor con contexto limpio | `.claude/agents/dbv-revisor.md` | `python dbv-specs-ops/scripts/review-packet.py` y pegar el paquete en una sesión nueva de cualquier asistente (`docs/REVIEW.md`) |
+| Revisor con contexto limpio | `.claude/agents/dbv-revisor.md` | `python dbv-specs-ops/scripts/review-packet.py` y pegar el paquete en una sesión nueva de cualquier asistente (`docs/REVIEW.md`). Con `--plan`, la segunda opinión es sobre el plan |
 | Subagentes / tareas acotadas | Subagentes nativos | Plantillas de `docs/subtasks/` pegadas como mensaje (`docs/PARALLEL_WORK.md`) |
 | Guardarraíles | Un mismo `scripts/guard.py` como hook de Claude Code o de Antigravity (opcional) | git pre-commit y CI (`docs/GUARDRAILS.md`) |
 | Varias sesiones en paralelo | `workspace: branch` al invocar un subagente en Antigravity (worktree aislado; no probado en sesión real) | `python dbv-specs-ops/scripts/orchestrate.py plan\|start\|check\|clean` y un asistente por carpeta (`docs/PARALLEL_WORK.md`) |
@@ -48,6 +48,19 @@ Rutas de Antigravity verificadas en sesión real el 2026-12-12: `AGENTS.md` y `G
 | Documentación al día | — | `python dbv-specs-ops/scripts/doc-audit.py --changed` |
 | Seguridad con criterio externo | MCP o plugin de seguridad del asistente, si lo hay | `docs/SECURITY.md` y los escáneres que declare `project.config.md` |
 | Comprobar que los activadores cargan lo mismo | — | `python dbv-specs-ops/scripts/agent-audit.py` |
+
+## Que la revisión nativa use nuestros criterios (opcional)
+
+Varios asistentes traen su propia revisión (`/code-review`, `/review`, Bugbot…), que no conoce `docs/REVIEW.md` si nadie se lo dice:
+
+| Asistente | Fichero que lee su revisión | Qué hacer |
+|---|---|---|
+| Claude Code | `REVIEW.md` en la raíz | Copia `docs/templates/REVIEW.template.md` como `REVIEW.md` |
+| Grok Build (Bugbot) | `.cursor/BUGBOT.md` | Copia la misma plantilla como `.cursor/BUGBOT.md` |
+| Codex | `AGENTS.md` | Nada: ya remite a `docs/REVIEW.md` |
+| Copilot, en las *pull requests* | `.github/copilot-instructions.md` y `AGENTS.md` | Nada: ya remiten a `docs/REVIEW.md` |
+
+Según la documentación de cada uno (diciembre de 2026); no probado en sesión real. La plantilla es un resumen: si cambias los criterios, cambia `docs/REVIEW.md` y vuelve a copiarla. No la instales sin que el usuario lo pida.
 
 ## La prueba del cambio
 

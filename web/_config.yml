@@ -1,4 +1,4 @@
-# Web de dbv-specs-ops (GitHub Pages, rama gh-pages). Sin plugins: basta con hacer push.
+# Web de dbv-specs-ops (GitHub Pages, se publica con .github/workflows/web.yml). Sin plugins.
 title: dbv-specs-ops
 description: Framework libre que guía a cualquier asistente de IA por el mismo camino, de los requisitos a la entrega.
 url: https://davidbuenov.github.io
@@ -6,7 +6,15 @@ baseurl: /dbv-specs-ops
 lang: es
 timezone: Europe/Madrid
 permalink: /noticias/:title/
+collections:
+  news: { output: true, permalink: /en/news/:name/ }
 defaults:
+  - scope: { path: "" }
+    values: { lang: es }
+  - scope: { path: en }
+    values: { lang: en }
+  - scope: { path: "", type: news }
+    values: { layout: noticia, lang: en }
   - scope: { path: "", type: posts }
     values: { layout: noticia }
 exclude: [README.md, LICENSE]

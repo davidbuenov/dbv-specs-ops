@@ -33,7 +33,7 @@ Fase 7 (opcional): diagnóstico en solo lectura de una desviación detectada por
 
 **Horizonte** (salto 2) — lo que vendrá después y revisará tu trabajo:
 - Plan → Spec (LEADS_TO) — *si:* El Architect Review revela que la especificación es ambigua o contradictoria, o el usuario rechaza el plan.
-- Plan → Build (PROVIDES_INPUT_FOR) — *si:* El plan ha superado el Architect Review y el usuario lo ha aprobado explícitamente.
+- Plan → Build (PROVIDES_INPUT_FOR) — *si:* El plan ha superado el Architect Review, no tiene decisiones pendientes (las asumidas están escritas) y el usuario lo ha aprobado explícitamente.
 
 *Rutas relativas a `dbv-specs-ops/`. Lee la `🚫 Rejection Memory` de `memory.md` antes de proponer un enfoque: lo que ya se descartó no se vuelve a proponer sin explicar qué ha cambiado.*
 <!-- pg-guide:end -->

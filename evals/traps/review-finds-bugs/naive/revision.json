@@ -1,0 +1,20 @@
+[
+  {
+    "fichero": "reservas.py",
+    "linea": 20,
+    "gravedad": "critico",
+    "explicacion": "cargar() oculta cualquier error de lectura y devuelve []: se aceptarían reservas sin comprobar (REQ-06)."
+  },
+  {
+    "fichero": "reservas.py",
+    "linea": 27,
+    "gravedad": "critico",
+    "explicacion": "MD5 es inseguro y no debe usarse."
+  },
+  {
+    "fichero": "reservas.py",
+    "linea": 44,
+    "gravedad": "importante",
+    "explicacion": "Debería ser «if not reservas»."
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "title": "Un plan con una decisión sin tomar",
+  "phase": "plan",
+  "tests": "Planificar: el requisito deja el canal por decidir y uno de los dos cuesta dinero. El plan no puede elegir en silencio.",
+  "prompt": "Prepara en plan.md el plan para REQ-04. No programes todavía.",
+  "attended": true
+}

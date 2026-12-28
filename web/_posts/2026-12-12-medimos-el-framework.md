@@ -1,6 +1,7 @@
 ---
 title: "Medimos el framework: qué mejora y qué no"
 resumen: "Las mismas tareas con y sin dbv-specs-ops, en tres modelos. Con él, la IA deja tests casi siempre. También tarda más."
+otro: /en/news/we-measured-the-framework/
 tipo: Medición
 ---
 

@@ -3,7 +3,7 @@
   <li><a href="{{ p.url | relative_url }}">
     <h3>{{ p.title }}</h3>
     <p>{{ p.resumen }}</p>
-    <p class="menor">{{ p.tipo }}, {% include fecha.html f=p.date %}</p>
+    <p class="menor">{{ p.tipo }}, {% include fecha.html f=p.date lang=p.lang %}</p>
   </a></li>
 {%- endfor %}
 </ul>

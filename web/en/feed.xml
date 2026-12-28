@@ -1,0 +1,22 @@
+---
+layout: null
+---
+{%- assign noticias = site.news | sort: "date" | reverse -%}
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>dbv-specs-ops news</title>
+  <link href="{{ '/en/' | absolute_url }}"/>
+  <link rel="self" href="{{ '/en/feed.xml' | absolute_url }}"/>
+  <id>{{ '/en/' | absolute_url }}</id>
+  <updated>{{ noticias.first.date | date_to_xmlschema }}</updated>
+  <author><name>David Bueno Vallejo</name></author>
+  {%- for p in noticias limit: 30 %}
+  <entry>
+    <title>{{ p.title | xml_escape }}</title>
+    <link href="{{ p.url | absolute_url }}"/>
+    <id>{{ p.url | absolute_url }}</id>
+    <updated>{{ p.date | date_to_xmlschema }}</updated>
+    <summary>{{ p.resumen | xml_escape }}</summary>
+  </entry>
+  {%- endfor %}
+</feed>

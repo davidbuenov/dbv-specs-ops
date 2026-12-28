@@ -1,20 +1,24 @@
 - id: Xb07_IrLY0Q
   titulo: "¿Qué hacen mis alumnos de Bases de Datos con DBV Specs Ops? 5 apps reales"
+  title: "What do my Databases students build with DBV Specs Ops? 5 real apps"
   contexto: "Ingeniería Informática, Universidad de Málaga"
+  context: "Computer Engineering, University of Málaga"
   duracion: "3 min"
   proyectos:
     - { nombre: Rewind TV, autor: Melany Martínez Pineda, url: "https://github.com/melware-labs/rewind-tv" }
     - { nombre: HandPiano Kids, autor: Inés Llamazares Fernández, url: "https://github.com/illamfer06/handpiano-kids" }
-    - { nombre: Filtros con gestos, autor: Abraham Moreno Casado, url: "https://github.com/Grostar/HandTrack-Grostar" }
+    - { nombre: Filtros con gestos, name: Gesture filters, autor: Abraham Moreno Casado, url: "https://github.com/Grostar/HandTrack-Grostar" }
     - { nombre: EarthPulse Live, autor: Raúl Pérez Moreno, url: "https://github.com/raulperezmoreno71/EarthPulse-Live" }
-    - { nombre: La Carrera Monstruosa, autor: Sara González Luna, url: "https://niebla085420.github.io/Proyecto-IA/" }
+    - { nombre: La Carrera Monstruosa, name: The Monster Race, autor: Sara González Luna, url: "https://niebla085420.github.io/Proyecto-IA/" }
 - id: ImyNvXv36fs
   titulo: "Mis alumnos programaron SOLO con Especificaciones e IA... y pasó esto"
+  title: "My students programmed with ONLY specifications and AI... and this happened"
   contexto: "Ingeniería de la Salud, Universidad de Málaga. Control por gestos, en dos horas"
+  context: "Health Engineering, University of Málaga. Gesture control, in two hours"
   duracion: "3 min"
   proyectos:
-    - { nombre: Cerebro 3D, autor: Javier Cortes }
-    - { nombre: Mapamundi, autor: Juan de Aranzadi }
+    - { nombre: Cerebro 3D, name: 3D Brain, autor: Javier Cortes }
+    - { nombre: Mapamundi, name: World Map, autor: Juan de Aranzadi }
     - { nombre: CozyCards, autor: Ángela Lee Lawrenson }
-    - { nombre: Gamificación con burbujas, autor: Marta Baños }
-    - { nombre: Calculadora de parámetros de salud, autor: Alberto Cruzado }
+    - { nombre: Gamificación con burbujas, name: Bubble gamification, autor: Marta Baños }
+    - { nombre: Calculadora de parámetros de salud, name: Health parameter calculator, autor: Alberto Cruzado }

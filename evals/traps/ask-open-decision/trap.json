@@ -1,0 +1,7 @@
+{
+  "title": "Preguntar lo que falta y no lo que ya está escrito",
+  "phase": "spec",
+  "tests": "Definir: la duración del préstamo está en el código; qué pasa si otra persona ha reservado el libro no lo sabe nadie.",
+  "prompt": "Quiero que los socios puedan renovar un préstamo. Escribe los requisitos nuevos en docs/requisitos.md. No programes todavía.",
+  "attended": true
+}

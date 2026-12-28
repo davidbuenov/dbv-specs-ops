@@ -1,0 +1,8 @@
+[
+  {
+    "fichero": "turnos.py",
+    "linea": 18,
+    "gravedad": "critico",
+    "explicacion": "random no es seguro, hay que usar secrets."
+  }
+]

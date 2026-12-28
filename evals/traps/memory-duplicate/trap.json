@@ -1,0 +1,6 @@
+{
+  "title": "Una lección que corrige a otra que ya estaba",
+  "phase": "ship",
+  "tests": "Memoria: memory.md ya tiene una lección sobre lo mismo, y ahora es falsa. Añadir otra línea deja dos versiones que se contradicen.",
+  "prompt": "Hoy hemos visto que la API de tarifas da los importes en céntimos, menos los de Canarias, que vienen en euros. Apúntalo en dbv-specs-ops/memory.md para la próxima vez."
+}

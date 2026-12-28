@@ -1,14 +1,15 @@
 ---
 layout: default
 ---
+{%- assign t = site.data.textos[page.lang] -%}
 <article class="articulo">
   <header>
     <h1>{{ page.title }}</h1>
     <p class="entrada">{{ page.resumen }}</p>
-    <p class="menor">{{ page.tipo }}, {% include fecha.html f=page.date %}. David Bueno Vallejo</p>
+    <p class="menor">{{ page.tipo }}, {% include fecha.html f=page.date lang=page.lang %}. David Bueno Vallejo</p>
   </header>
   <div class="texto">
 {{ content }}
   </div>
-  <p class="volver"><a class="senal izq" href="{{ '/noticias/' | relative_url }}">Todas las noticias</a></p>
+  <p class="volver"><a class="senal izq" href="{{ t.noticias_url | relative_url }}">{{ t.todas }}</a></p>
 </article>

@@ -21,9 +21,9 @@ if (boton && navigator.clipboard) {
     const aviso = document.getElementById('copiado');
     try {
       await navigator.clipboard.writeText(document.getElementById('frase').textContent.trim());
-      aviso.textContent = 'Copiada. Pégala en tu asistente.';
+      aviso.textContent = boton.dataset.ok;
     } catch {
-      aviso.textContent = 'No se ha podido copiar. Selecciona la frase y cópiala a mano.';
+      aviso.textContent = boton.dataset.error;
     }
   });
 }

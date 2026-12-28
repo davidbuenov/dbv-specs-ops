@@ -1,0 +1,1 @@
+He añadido REQ-04. Me falta una decisión tuya: si otro socio ha reservado el libro, ¿se puede renovar? Recomiendo que no, para respetar REQ-02.

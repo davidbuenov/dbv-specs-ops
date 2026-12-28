@@ -1,45 +1,51 @@
+{%- assign t = site.data.textos[page.lang] -%}
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ page.lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {%- assign titulo = page.title | default: site.title -%}
-  {%- assign resumen = page.resumen | default: site.description %}
-  <title>{% if page.url == "/" %}dbv-specs-ops · Un mismo camino para cualquier IA{% else %}{{ titulo | escape }} · dbv-specs-ops{% endif %}</title>
+  {%- assign resumen = page.resumen | default: t.descripcion %}
+  <title>{% if page.url == t.inicio %}dbv-specs-ops · {{ t.titulo }}{% else %}{{ titulo | escape }} · dbv-specs-ops{% endif %}</title>
   <meta name="description" content="{{ resumen | escape }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
+  {%- if page.otro %}
+  <link rel="alternate" hreflang="{{ page.lang }}" href="{{ page.url | absolute_url }}">
+  <link rel="alternate" hreflang="{{ t.otro_codigo }}" href="{{ page.otro | absolute_url }}">
+  {%- endif %}
   <meta property="og:title" content="{{ titulo | escape }}">
   <meta property="og:description" content="{{ resumen | escape }}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
   <meta property="og:type" content="{% if page.layout == 'noticia' %}article{% else %}website{% endif %}">
-  <meta property="og:image" content="{{ '/assets/portada.png' | absolute_url }}">
-  <meta property="og:locale" content="es_ES">
+  <meta property="og:image" content="{{ t.portada | absolute_url }}">
+  <meta property="og:locale" content="{{ t.locale }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#FFC700">
   <link rel="icon" type="image/svg+xml" href="{{ '/assets/icono.svg' | relative_url }}">
-  <link rel="alternate" type="application/atom+xml" title="Noticias de dbv-specs-ops" href="{{ '/feed.xml' | relative_url }}">
+  <link rel="alternate" type="application/atom+xml" title="{{ t.titulo_feed }}" href="{{ t.feed | relative_url }}">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ '/assets/fonts/overpass-latin.woff2' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/fonts.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/estilo.css' | relative_url }}">
 </head>
 <body>
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <a class="saltar" href="#contenido">{{ t.saltar }}</a>
   <header class="barra">
-    <a class="marca" href="{{ '/' | relative_url }}"><img src="{{ '/assets/icono.svg' | relative_url }}" alt="" width="34" height="34">dbv-specs-ops</a>
-    <nav aria-label="Principal">
-      <a href="{{ '/noticias/' | relative_url }}">Noticias</a>
-      <a href="{{ '/#alumnos' | relative_url }}">Alumnos</a>
-      <a href="{{ '/#apps' | relative_url }}">Aplicaciones</a>
+    <a class="marca" href="{{ t.inicio | relative_url }}"><img src="{{ '/assets/icono.svg' | relative_url }}" alt="" width="34" height="34">dbv-specs-ops</a>
+    <nav aria-label="{{ t.principal }}">
+      <a href="{{ t.noticias_url | relative_url }}">{{ t.noticias }}</a>
+      <a href="{{ t.inicio | relative_url }}#alumnos">{{ t.alumnos }}</a>
+      <a href="{{ t.inicio | relative_url }}#apps">{{ t.apps }}</a>
       <a href="https://github.com/davidbuenov/dbv-specs-ops">GitHub</a>
+      <a class="idioma" href="{{ page.otro | default: t.otro_inicio | relative_url }}" hreflang="{{ t.otro_codigo }}" lang="{{ t.otro_codigo }}">{{ t.otro_idioma }}</a>
     </nav>
   </header>
   <main id="contenido" tabindex="-1">
 {{ content }}
   </main>
   <footer class="pie">
-    <p><strong>dbv-specs-ops</strong> es libre (licencia MIT) y lo mantiene <a href="https://davidbuenov.com">David Bueno Vallejo</a>.</p>
-    <p><a href="https://github.com/davidbuenov/dbv-specs-ops">Código</a> <a href="https://github.com/davidbuenov/dbv-specs-ops/releases">Versiones</a> <a href="https://www.youtube.com/@davidbuenov">YouTube</a> <a href="{{ '/feed.xml' | relative_url }}">RSS</a></p>
-    <p class="menor">Esta web no usa cookies ni analítica. Los vídeos se cargan desde YouTube solo cuando los pulsas.</p>
+    <p><strong>dbv-specs-ops</strong> {{ t.pie }}</p>
+    <p><a href="https://github.com/davidbuenov/dbv-specs-ops">{{ t.codigo }}</a> <a href="https://github.com/davidbuenov/dbv-specs-ops/releases">{{ t.versiones }}</a> <a href="https://www.youtube.com/@davidbuenov">YouTube</a> <a href="{{ t.feed | relative_url }}">RSS</a></p>
+    <p class="menor">{{ t.privacidad }}</p>
   </footer>
   <script src="{{ '/assets/web.js' | relative_url }}" defer></script>
 </body>

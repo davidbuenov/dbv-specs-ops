@@ -8,9 +8,11 @@ Se publica sola en <https://davidbuenov.github.io/dbv-specs-ops/> al subir cambi
   ---
   title: "Título"
   resumen: "Una o dos frases."
+  otro: /en/news/short-title/   # la misma noticia en inglés
   tipo: Análisis   # Análisis, Comparativa, Medición, Versión…
   ---
   ```
 
-- **Añadir una aplicación o un vídeo:** edita `_data/apps.yml` o `_data/videos.yml`.
+- **En inglés:** crea también `_news/short-title.md`, con `date:` y `otro: /noticias/titulo-corto/`. La portada en inglés es `en/index.html` y los textos comunes de los dos idiomas están en `_data/textos.yml`.
+- **Añadir una aplicación o un vídeo:** edita `_data/apps.yml` o `_data/videos.yml` (cada texto lleva su versión inglesa: `text`, `title`, `context`, `name`).
 - **Verla en local:** `jekyll serve` y abre `http://localhost:4000/dbv-specs-ops/`.

@@ -1,0 +1,103 @@
+---
+layout: default
+otro: /
+---
+<section class="hero">
+  <div class="hero-texto">
+    <h1>One road for any AI</h1>
+    <p class="entrada">dbv-specs-ops guides your assistant from requirements to delivery. You type “plan phase” or “test phase” and it works the same in Claude Code, Codex, Antigravity, Copilot or whatever you use tomorrow.</p>
+    <p class="acciones"><a class="senal" href="#empezar">Get started</a> <a class="enlace" href="https://github.com/davidbuenov/dbv-specs-ops">See the code on GitHub</a></p>
+  </div>
+  <div class="poste" role="img" aria-label="Signpost: each assistant has its own command for reviewing code; with the framework you say code-simplify phase in all of them.">
+    <span class="flecha der"><b>Claude Code</b><code>/code-review</code></span>
+    <span class="flecha izq"><b>Antigravity</b><code>/diff</code></span>
+    <span class="flecha der"><b>Codex</b><code>/review</code></span>
+    <span class="flecha izq"><b>Grok Build</b><code>/agent-review</code></span>
+    <span class="flecha der una"><b>In all</b><code>code-simplify phase</code></span>
+  </div>
+</section>
+
+<section class="tramo">
+  <h2>Six stops, always in the same order</h2>
+  <ol class="fases">
+    <li><code>spec phase</code><p>What to do and why. Every requirement gets a number.</p></li>
+    <li><code>plan phase</code><p>Risks, discarded alternatives and small steps. Nothing is built without your approval.</p></li>
+    <li><code>build phase</code><p>Code in small parts, following the project’s rules.</p></li>
+    <li><code>test phase</code><p>One test per requirement. A failing test is fixed in the code, not in the test.</p></li>
+    <li><code>code-simplify phase</code><p>Review of bugs, security and compliance. A critical failure blocks delivery.</p></li>
+    <li><code>ship phase</code><p>Documentation, version and changelog. You decide when to push.</p></li>
+  </ol>
+  <p class="ancho">Decisions are written down in files in your repository. You can close the session, switch assistants and carry on where you left off.</p>
+</section>
+
+<section class="tramo negro" id="medido">
+  <h2>Measured, the good and the bad</h2>
+  <div class="medida">
+    <table class="barras">
+      <caption>Tasks in which the AI left tests without being asked</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Without framework</th><th scope="col">With dbv-specs-ops 3.3.0</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Gemini 4 Neon</th><td style="--p:9%"><span>1 of 11</span></td><td style="--p:100%"><span>11 of 11</span></td></tr>
+        <tr><th scope="row">Claude Sonnet</th><td style="--p:0%"><span>0 of 17</span></td><td style="--p:81%"><span>13 of 16</span></td></tr>
+        <tr><th scope="row">Claude Haiku</th><td style="--p:0%"><span>0 of 22</span></td><td style="--p:77%"><span>17 of 22</span></td></tr>
+      </tbody>
+    </table>
+    <div>
+      <p>The price: small tasks take 2.5 to 3.6 times as long. It is not worth it for a one-line change. It is for something you will maintain.</p>
+      <p><a class="enlace" href="{{ '/en/news/we-measured-the-framework/' | relative_url }}">How it was measured and what it does not improve</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="tramo">
+  {%- assign noticias = site.news | sort: "date" | reverse %}
+  <h2>News</h2>
+  {% include lista-noticias.html posts=noticias limite=3 %}
+  <p><a class="senal" href="{{ '/en/news/' | relative_url }}">All news</a></p>
+</section>
+
+<section class="tramo amarillo" id="alumnos">
+  <h2>Made by students</h2>
+  <p class="entrada">Ten projects by students at the University of Málaga, created with the framework. The videos are in Spanish.</p>
+  {%- for v in site.data.videos %}
+  <article class="video">
+    <a class="miniatura" href="https://www.youtube.com/watch?v={{ v.id }}" data-video="{{ v.id }}" data-titulo="{{ v.title | escape }}">
+      <img src="{{ '/assets/videos/' | append: v.id | append: '.webp' | relative_url }}" alt="" width="1280" height="720" loading="lazy">
+      <span class="play"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="currentColor"/></svg>Watch the video<span class="oculto">: {{ v.title | escape }}</span> ({{ v.duracion }})</span>
+    </a>
+    <div>
+      <h3>{{ v.title }}</h3>
+      <p>{{ v.context }}.</p>
+      <ul>
+        {%- for p in v.proyectos %}
+        <li>{% assign nombre = p.name | default: p.nombre %}{% if p.url %}<a href="{{ p.url }}">{{ nombre }}</a>{% else %}<strong>{{ nombre }}</strong>{% endif %}, by {{ p.autor }}</li>
+        {%- endfor %}
+      </ul>
+    </div>
+  </article>
+  {%- endfor %}
+</section>
+
+<section class="tramo" id="apps">
+  <h2>Eight apps in the Microsoft Store</h2>
+  <p class="entrada">Published by David Bueno Vallejo, free of charge and with their code on GitHub. They were all built with the framework inside.</p>
+  <ul class="panel">
+    {%- for a in site.data.apps %}
+    <li>
+      <img src="{{ '/assets/apps/' | append: a.icono | append: '.webp' | relative_url }}" alt="" width="56" height="56" loading="lazy">
+      <div><h3><a href="{{ a.web }}">{{ a.nombre }}</a></h3><p>{{ a.text }}</p></div>
+      <p class="destinos"><a href="https://apps.microsoft.com/detail/{{ a.tienda }}?hl=en-US&amp;gl=US">Microsoft Store<span class="oculto">: {{ a.nombre }}</span></a> <a href="https://github.com/davidbuenov/{{ a.repo }}">Code<span class="oculto"> for {{ a.nombre }}</span></a></p>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+
+<section class="tramo negro" id="empezar">
+  <h2>Start with one sentence</h2>
+  <p>Open your assistant in the project folder and type:</p>
+  <blockquote id="frase">I want to create a project using the dbv-specs-ops framework you can find at github.com/davidbuenov</blockquote>
+  <p class="acciones"><button class="senal" type="button" data-copiar data-ok="Copied. Paste it into your assistant." data-error="Could not copy. Select the sentence and copy it by hand." hidden>Copy the sentence</button> <a class="enlace" href="https://github.com/davidbuenov/dbv-specs-ops/blob/master/README.en.md">Read the documentation</a></p>
+  <p id="copiado" role="status"></p>
+  <p class="menor">Already have code? Ask the AI to add the framework to your project.</p>
+  <p class="menor">Already using dbv-specs-ops? Type: “Upgrade dbv-specs-ops in this project to the latest version from github.com/davidbuenov/dbv-specs-ops”.</p>
+</section>

@@ -62,7 +62,7 @@ scripts/pg-guide.py --write →  regenerates the phase blocks and the shortcuts 
 scripts/dep-audit.py    →  checks manifests: unpinned versions, drift from target versions, and (--online) outdated or non-existent packages
 scripts/test-audit.py   →  honest tests: which tests and rules were deleted, skipped or relaxed; --prove checks that new tests fail against the previous code
 scripts/doc-audit.py    →  checks documentation: broken relative links, public functions without docstring, code changed without docs
-scripts/review-packet.py →  builds a self-contained review packet for a clean-context reviewer (any assistant)
+scripts/review-packet.py →  builds a self-contained review packet for a clean-context reviewer (any assistant); --plan asks for a second opinion on a plan
 scripts/run-evals.py   →  portable evals runner (no bash/jq): same suite against any assistant's CLI via AI_CLI
 scripts/trap-evals.py  →  trap evals (evals/traps/): measures whether the framework improves the outcome, with and without it
 scripts/guard.py       →  optional PreToolUse hook (Claude Code and Antigravity): denies linter-config edits, --no-verify and secrets

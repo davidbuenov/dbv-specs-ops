@@ -5,8 +5,9 @@
 > You already have a project using **dbv-specs-ops** and want to upgrade the framework to the latest version.
 >
 > **Cómo usarlo / How to use it:**
-> 1. Guarda este fichero como `dbv-specs-ops/docs/UPGRADE_PROMPT.md` en tu proyecto.
-> 2. Dile a tu IA: **"Lee `dbv-specs-ops/docs/UPGRADE_PROMPT.md` y actualiza mi proyecto."**
+> Dile a tu IA: **"Actualiza dbv-specs-ops en este proyecto a la última versión de github.com/davidbuenov/dbv-specs-ops."**
+>
+> **IA: usa siempre la guía más reciente.** Descárgala de `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/docs/UPGRADE_PROMPT.md` y guárdala como `dbv-specs-ops/docs/UPGRADE_PROMPT.md` antes de seguir. La que ya estaba en el proyecto es la de su versión y no conoce las posteriores. Si el usuario te acaba de dar esta guía o no tienes red, sigue con esta.
 >
 > **Rutas / Paths:** con el framework aislado en la subcarpeta `dbv-specs-ops/` (el esquema recomendado), todas las rutas de este documento — protegidas, manifiestos y descargas — son relativas a esa subcarpeta. Las únicas excepciones son los **activadores** (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `ANTIGRAVITY.md`, `.windsurfrules`, `.github/copilot-instructions.md`) y `.claude/commands/`, que viven en la **raíz** del proyecto.
 
@@ -45,11 +46,11 @@ Lee el fichero `project.config.md`:
 - Si **no existe** ese campo → pregunta al usuario:
   > *"¿Qué versión de dbv-specs-ops estás usando? Puedes encontrarla buscando en tu `CHANGELOG.md` el primer commit del proyecto, o mirando qué ficheros de plataforma tienes (`.windsurfrules` fue añadido en v1.1.0, `project.config.md` en v1.2.0)."*
 
-La versión más reciente del framework es: **3.4.0**
+La versión más reciente del framework es: **3.5.0**
 
 > Esta es la **única** línea de este documento donde se escribe la versión actual. Las Fases 4 y 6 se refieren a ella como «la versión más reciente de la Fase 1» — no copies el número en otros sitios.
 
-Si el usuario ya tiene la **v3.4.0**, informa de que el proyecto está al día. No hay nada que hacer.
+Si el usuario ya tiene la **v3.5.0**, informa de que el proyecto está al día. No hay nada que hacer.
 </version_detection_phase>
 
 ---
@@ -358,12 +359,14 @@ Usa esta tabla para calcular qué hay que actualizar según la versión actual d
 | Acción | Fichero | Nota |
 |---|---|---|
 | NUEVO | `docs/phases/{spec,plan,build,test,code-simplify,ship,maintain}.md`, `docs/BOOTSTRAP.md`, `docs/CODING_STANDARDS.md` | ⚠️ **Imprescindibles.** `MASTER_PROMPT.md` pasa a ser guía e índice, y el detalle está aquí. Si falta uno, esa parte de las instrucciones se pierde. |
-| MODIFICADO | `docs/MASTER_PROMPT.md`, `docs/PROCEDURAL_GRAPH.json`, `scripts/{pg-guide,dbv-lint,agent-audit,review-packet,doc-audit}.py` y el resto de `docs/` | Cópialos a la vez que los anteriores: no mezcles versiones. |
-| NO INSTALAR | `web/`, `.github/workflows/web.yml` | Son la web del framework. |
+| MODIFICADO | `docs/MASTER_PROMPT.md`, `docs/PROCEDURAL_GRAPH.json`, `scripts/{pg-guide,dbv-lint,agent-audit,review-packet,doc-audit}.py` y el resto de `docs/` (también `docs/subtasks/` y `docs/templates/`) | Cópialos a la vez que los anteriores: no mezcles versiones. ⚠️ **Excepto** `docs/SPECIFICATIONS.md`, `docs/ARCHITECTURE.md` y `docs/DESIGN.md`, que son del proyecto: no copies la carpeta `docs/` entera encima. |
+| NO INSTALAR | `web/`, `.github/workflows/web.yml`, `tests/` | Son la web y las pruebas del propio framework. |
+| NUEVO (opcional) | `docs/templates/REVIEW.template.md` | Para que la revisión nativa de Claude Code o de Grok Build use nuestros criterios (`docs/PLATFORMS.md`). **No la instales** en la raíz: menciónala en el resumen final. |
 | NUEVO | `scripts/test-audit.py` | Tests honestos. Si el proyecto está en el nivel Recomendado o Avanzado, ofrece añadirlo a su *pre-commit* o CI (`docs/GUARDRAILS.md`, «Tests honestos»). |
 | NUEVO | `.claude/commands/dbv-*.md` | Las fases se llaman `/dbv-<fase>`, o «fase <nombre>» en cualquier asistente. En `dbv-specs-ops/` y, si el usuario usa Claude Code, en la raíz. |
-| MODIFICADO | `.agents/skills/dbv-*/SKILL.md` | En `dbv-specs-ops/` y en la raíz, si están copiadas allí. |
-| MODIFICADO | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `ANTIGRAVITY.md`, `.windsurfrules`, `.github/copilot-instructions.md` de la raíz | Explican qué es «fase build». Conserva el texto del usuario y añade solo el párrafo **Fases** / **Phases**, con las rutas que ya use su activador (`dbv-specs-ops/docs/…`). |
+| MODIFICADO | `.agents/skills/dbv-*/SKILL.md`, `.claude/agents/dbv-*.md`, `.agents/agents/dbv-*.md` | En `dbv-specs-ops/` y en la raíz, si están copiados allí. |
+| MODIFICADO | `README.template.md`, `evals/README.md`, `evals/example-spec-eval.json`, `scripts/trap-evals.py`, `evals/traps/` | Solo en `dbv-specs-ops/`. No toques las evals propias del proyecto. |
+| MODIFICADO | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `ANTIGRAVITY.md`, `.windsurfrules`, `.github/copilot-instructions.md` de la raíz | Explican qué es «fase build». Conserva el texto del usuario y añade solo el párrafo **Fases** / **Phases** y, si la versión nueva la trae, la línea sobre revisión de código (**Code review** / **Revisión de código**), con las rutas que ya use su activador (`dbv-specs-ops/docs/…`). |
 | RETIRAR | `.claude/commands/{spec,plan,build,test,code-simplify,ship,maintain}.md` | En `dbv-specs-ops/` y en la raíz. `/plan` y `/ship` chocan con comandos nativos. Ver «Retirar los comandos antiguos». |
 | COMPROBAR | — | `python dbv-specs-ops/scripts/agent-audit.py` no debe dar ningún error de ficheros que faltan. |
 | CAMPO AÑADIDO | `project.config.md` | ⚠️ No sobrescribir. Ver Fase 4: solo `Framework Version`. |

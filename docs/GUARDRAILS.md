@@ -36,7 +36,7 @@ Hay cambios de tests legítimos (el requisito ha cambiado). Por eso `--strict` v
 Si el asistente usado sí soporta un mecanismo propio de enforcement, puede añadirse como capa extra — nunca como sustituto de lo anterior, porque solo cubre a esa IA concreta:
 
 - **Claude Code** y **Antigravity**: soportan hooks que pueden bloquear una acción antes de ejecutarla. `scripts/guard.py` es un único script para los dos (sección siguiente).
-- **GitHub Copilot / Cursor / Windsurf / Gemini CLI**: no tienen un hook equivalente que este framework haya verificado; el guardarraíl real para estos vive en git/CI, como en la tabla de arriba.
+- **GitHub Copilot / Grok Build (antes Cursor) / Windsurf / Gemini CLI**: no tienen un hook equivalente que este framework haya verificado; el guardarraíl real para estos vive en git/CI, como en la tabla de arriba.
 
 ## Ejemplo mínimo (pre-commit agnóstico)
 

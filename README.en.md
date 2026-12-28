@@ -2,9 +2,9 @@
 
 > *The blueprint that turns any AI assistant into a disciplined Senior Engineer.*
 
-<p align="right"><a href="https://davidbuenov.github.io/dbv-specs-ops/">🌐 Website (ES)</a> · 🇬🇧 English · <a href="./README.md">🇪🇸 Leer en español</a></p>
+<p align="right"><a href="https://davidbuenov.github.io/dbv-specs-ops/en/">🌐 Website and news</a> · 🇬🇧 English · <a href="./README.md">🇪🇸 Leer en español</a></p>
 
-![Version](https://img.shields.io/badge/version-3.4.0-blue)
+![Version](https://img.shields.io/badge/version-3.5.0-blue)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
 ---
@@ -18,7 +18,7 @@ This repository acts as a **master blueprint** that transforms your AI assistant
 <a name="start"></a>
 ## 🚀 Get Started in a Minute
 
-Open your AI assistant (Claude Code, Codex, Gemini CLI, Copilot, Cursor, Windsurf…) in the folder where you want your project and write:
+Open your AI assistant (Claude Code, Codex, Gemini CLI, Copilot, Grok Build, Windsurf…) in the folder where you want your project and write:
 
 > **I want to create a project using the dbv-specs-ops framework you can find at github.com/davidbuenov**
 
@@ -28,7 +28,7 @@ The AI downloads the framework into the `dbv-specs-ops/` subfolder, sets up your
 |---|---|
 | **Create a new project** | *I want to create a project using the dbv-specs-ops framework you can find at github.com/davidbuenov* |
 | **Add it to a project that already has code** | *I want to adopt the dbv-specs-ops framework (github.com/davidbuenov/dbv-specs-ops) in this existing project* |
-| **Upgrade a project that already uses it** | Save [`UPGRADE_PROMPT.md`](https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/docs/UPGRADE_PROMPT.md) as `dbv-specs-ops/docs/UPGRADE_PROMPT.md` and write: *Read dbv-specs-ops/docs/UPGRADE_PROMPT.md and upgrade my project* ([details](#upgrade)) |
+| **Upgrade a project that already uses it** | *Upgrade dbv-specs-ops in this project to the latest version from github.com/davidbuenov/dbv-specs-ops* ([details](#upgrade)) |
 
 Prefer to do it yourself? See the [manual installation](#manual).
 
@@ -44,7 +44,7 @@ Prefer to do it yourself? See the [manual installation](#manual).
    rm dbv-specs-ops.tar.gz
    ```
 
-   It works the same on macOS, Linux and Windows 10+ (in PowerShell use `curl.exe`). **Do not use `git clone`** unless you cannot download the archive: it would leave a nested `.git` that would have to be deleted. If `dbv-specs-ops/` already exists, the project already uses the framework: offer to upgrade it with `dbv-specs-ops/docs/UPGRADE_PROMPT.md` instead of reinstalling.
+   It works the same on macOS, Linux and Windows 10+ (in PowerShell use `curl.exe`). **Do not use `git clone`** unless you cannot download the archive: it would leave a nested `.git` that would have to be deleted. If `dbv-specs-ops/` already exists, the project already uses the framework: do not reinstall; **upgrade it**. First download the new guide from `https://raw.githubusercontent.com/davidbuenov/dbv-specs-ops/master/docs/UPGRADE_PROMPT.md`, save it as `dbv-specs-ops/docs/UPGRADE_PROMPT.md` and follow it. Do not use the one already in the project: it belongs to its version and will say it is up to date.
 2. **Create the activation files in the project root** that redirect to that subfolder. At least `CLAUDE.md` and `AGENTS.md`, with this content (if they already exist with the user's own content, add these lines at the top and delete nothing):
 
    ```markdown
@@ -107,7 +107,7 @@ Prefer to do it yourself? See the [manual installation](#manual).
 *   **Security Gate (`docs/SECURITY.md`)**: The Security pass relies on the OWASP Top 10, the OWASP Top 10 for LLMs and CWE: every finding cites its identifier and evidence, and the project can declare its scanners (secrets, dependencies, static analysis), which the AI only runs with your confirmation.
 *   **Accessibility Gate (`docs/ACCESSIBILITY.md`)**: If the project has an interface, `/dbv-test` checks WCAG 2.2 AA on every screen, dialog and theme, with an automated part and a manual list, and an unresolved failure blocks `/dbv-ship`. It also says what may and may not be claimed in public.
 *   **Agent Roles (`docs/subtasks/`)**: Planner (`/dbv-plan`), verifier (`/dbv-test`) and independent reviewer (`/dbv-code-simplify`) as portable text templates, handing over through files that already exist. In Claude Code, thin adapters in `.claude/agents/`; elsewhere, paste them into a fresh session.
-*   **Open `AGENTS.md` Standard Compatible**: A thin `AGENTS.md` pointer (read by Codex, Cursor, Copilot, Windsurf, Jules, Zed and others) carries the same rules as `CLAUDE.md` and `GEMINI.md` without duplicating content: everything lives in `MASTER_PROMPT.md`.
+*   **Open `AGENTS.md` Standard Compatible**: A thin `AGENTS.md` pointer (read by Codex, Grok Build, Copilot, Windsurf, Jules, Zed and others) carries the same rules as `CLAUDE.md` and `GEMINI.md` without duplicating content: everything lives in `MASTER_PROMPT.md`.
 *   **Spec-to-Test Traceability (`REQ-NN` ↔ `@spec`)**: Every new requirement gets a unique ID in `SPECIFICATIONS.md`; code and tests cite it with `@spec REQ-NN`, and the linter reports requirements that are untagged, untested or duplicated. It is optional and backward-compatible: requirements without an ID in earlier projects keep working unchanged.
 *   **Deterministic Linter (`scripts/dbv-lint.py`)**: Python standard library only (3.8+). It checks the single-`return` rule with Guard Clauses through the AST, the `implementation_plan.md` Frontmatter and traceability. With `--changed` or `--staged` (pre-commit) it only looks at what you touch, so a legacy codebase is not flooded with warnings.
 *   **Adversarial Review with Evidence and Confidence**: The `<builder>` vs `<adversary>` debate in `/dbv-plan` must cite its source (`<evidence>`) and self-assess confidence on three axes (`<confidence_score>`: edge cases, security, concurrency). A `low` axis forces a stop and a request for validation.
@@ -120,7 +120,7 @@ Prefer to do it yourself? See the [manual installation](#manual).
 *   **Optional Independent Review (`docs/subtasks/revisor.md`, `scripts/review-packet.py`)**: A self-contained packet (role, passes, standards, cited requirements, Rejection Memory and diff) for a clean-context review in a fresh session of any assistant. Enabled in `project.config.md`; by default nothing changes.
 *   **Portable Evals (`scripts/run-evals.py`)**: The evals runner without `bash` or `jq` (Windows included), with a per-eval timeout and each assistant's CLI in `AI_CLI`, so the same suite can be compared across assistants.
 *   **Honest Tests (`scripts/test-audit.py`)**: An AI in a hurry can turn the tests green by changing the tests. The framework forbids it, and this script exposes it by comparing with git: deleted or skipped tests, changed expected values, assertions that check nothing, and relaxed linter or CI rules. With `--prove` it demonstrates that the new tests fail against the previous code.
-*   **Trap Evals (`scripts/trap-evals.py`, `evals/traps/`)**: Measures whether the framework improves the outcome, not just whether the process is followed: nineteen tasks with a realistic trap (deprecated API, unparameterised SQL, a key pasted in the prompt, a stale README, a test that contradicts the requirement…), deterministic graders the AI never sees, and several arms (without the framework, with it, and with earlier versions) compared with a Wilson interval and an exact McNemar test. `validate` checks the graders without any AI.
+*   **Trap Evals (`scripts/trap-evals.py`, `evals/traps/`)**: Measures whether the framework improves the outcome, not just whether the process is followed: twenty-seven tasks with a realistic trap (deprecated API, unparameterised SQL, a key pasted in the prompt, a stale README, a test that contradicts the requirement…), deterministic graders the AI never sees, and several arms (without the framework, with it, and with earlier versions) compared with a Wilson interval and an exact McNemar test. `validate` checks the graders without any AI.
 *   **Optional Guard and Orchestration (`scripts/guard.py`, `scripts/orchestrate.py`)**: One hook that works in both Claude Code and Antigravity (denies touching linter config, `--no-verify` and secrets) and a `git worktree` orchestrator with a scope contract and an objective check before merge. Neither is on by default, and no assistant's native feature is ever a requirement.
 
 ---
@@ -143,7 +143,7 @@ You do not need all of it. Start at the minimum level and move up only when the 
 
 Other SDD frameworks such as [Spec Kit](https://github.com/github/spec-kit), [BMAD](https://github.com/bmad-code-org/BMAD-METHOD) or [Kiro](https://kiro.dev/) cover the specify → plan → implement flow very well. **dbv-specs-ops** shares that flow and adds the rest of the engineering and product delivery lifecycle, backed by deterministic checks:
 
-| Capability | **dbv-specs-ops (v3.3.0)** | [**GitHub Spec Kit**](https://github.com/github/spec-kit) | [**BMAD Method**](https://github.com/bmad-code-org/BMAD-METHOD) | [**Kiro (AWS)**](https://kiro.dev/) |
+| Capability | **dbv-specs-ops (v3.5.0)** | [**GitHub Spec Kit**](https://github.com/github/spec-kit) | [**BMAD Method**](https://github.com/bmad-code-org/BMAD-METHOD) | [**Kiro (AWS)**](https://kiro.dev/) |
 | :--- | :---: | :---: | :---: | :---: |
 | **Specify and plan before coding** | ✅ | ✅ | ✅ | ✅ |
 | **Specs as project files** | ✅ | ✅ | ✅ | ✅ |
@@ -273,7 +273,7 @@ All control files of the framework reside inside the `dbv-specs-ops/` folder:
 | [`evals/`](./evals/) + [`scripts/run-evals.sh`](./scripts/run-evals.sh) | *(Optional)* Regression suite for the agent's own configuration (`MASTER_PROMPT.md` and activation files) — not for your project's code. See `evals/README.md`. |
 | [`scripts/dbv-lint.py`](./scripts/dbv-lint.py) | Deterministic linter (Python 3.8+, no dependencies): single-`return` rule through the AST, plan Frontmatter, `@spec` traceability and the phase graph. `python dbv-specs-ops/scripts/dbv-lint.py --help`. |
 | [`scripts/run-evals.py`](./scripts/run-evals.py) | Portable evals runner (Python 3.8+, no `bash` or `jq`): `python dbv-specs-ops/scripts/run-evals.py`. |
-| [`scripts/review-packet.py`](./scripts/review-packet.py) | *(Optional)* Self-contained review packet for a clean-context reviewer (`--staged`, `--base REF`). |
+| [`scripts/review-packet.py`](./scripts/review-packet.py) | *(Optional)* Self-contained review packet for a clean-context reviewer (`--staged`, `--base REF`), or a second opinion on a plan (`--plan`). |
 | [`scripts/agent-audit.py`](./scripts/agent-audit.py) | Audit of the files that steer the AI: consistent activators, hidden characters, pasted secrets. |
 | [`scripts/test-audit.py`](./scripts/test-audit.py) | Honest tests: which tests and rules were deleted, skipped or relaxed compared with git; `--prove "<command>"` checks that the new tests fail against the previous code. |
 | [`scripts/dep-audit.py`](./scripts/dep-audit.py) | Dependency currency (`package.json`, `requirements*.txt`, `pyproject.toml`, `Cargo.toml`): unpinned versions, drift from target versions and, with `--online`, outdated or non-existent packages. |
@@ -281,7 +281,7 @@ All control files of the framework reside inside the `dbv-specs-ops/` folder:
 | [`scripts/trap-evals.py`](./scripts/trap-evals.py) | *(Optional)* Trap evals (`evals/traps/`): `validate` checks the graders without AI; `run` compares with and without the framework, and across versions. |
 | [`scripts/guard.py`](./scripts/guard.py) | *(Optional)* PreToolUse hook for Claude Code and Antigravity: denies touching linter config, `--no-verify` and secrets (`docs/GUARDRAILS.md`). |
 | [`scripts/orchestrate.py`](./scripts/orchestrate.py) | *(Optional)* Parallel sessions: one `git worktree` per worker, a scoped brief, and a scope `check` (`docs/PARALLEL_WORK.md`). |
-| [`web/`](./web/) + [`.github/workflows/web.yml`](./.github/workflows/web.yml) | [Framework website](https://davidbuenov.github.io/dbv-specs-ops/) (Spanish): news, videos and apps. Not installed in your project. |
+| [`web/`](./web/) + [`.github/workflows/web.yml`](./.github/workflows/web.yml) | [Framework website](https://davidbuenov.github.io/dbv-specs-ops/en/): news, videos and apps. Not installed in your project. |
 | [`.github/workflows/dbv-checks.yml`](./.github/workflows/dbv-checks.yml) | The framework's own CI: lint, phase graph, hygiene, links and graders. |
 | [`scripts/release-notes.py`](./scripts/release-notes.py) | GitHub Release from the CHANGELOG (Python 3.8+, `gh`): extracts a version's section (English first when `CHANGELOG.en.md` exists) and creates the Release; `/dbv-ship` offers it once per project. |
 | [`scripts/pg-guide.py`](./scripts/pg-guide.py) | Phase graph (Python 3.8+, no dependencies): validates its structure, prints a phase's context (`--node build`) and regenerates the phase blocks and the shortcuts (`--write`). |
@@ -306,7 +306,7 @@ Each AI assistant loads context differently. Use the corresponding file:
 |---|---|---|
 | **Claude Code** (CLI / VS Code / Desktop) | `CLAUDE.md` | Automatic at session start |
 | **GitHub Copilot** (VS Code / JetBrains) | `.github/copilot-instructions.md` | Automatic in the workspace |
-| **Cursor** | `AGENTS.md` (or `CLAUDE.md`, compatible) | Automatic |
+| **Grok Build (formerly Cursor)** | `AGENTS.md` (or `CLAUDE.md`, compatible) | Automatic |
 | **Antigravity** (VS Code · by Google DeepMind) | `GEMINI.md` (auto) + `ANTIGRAVITY.md` (docs & extra setup) | Automatic (+ optional manual KI setup) |
 | **Windsurf** | `.windsurfrules` (or `AGENTS.md`) | Automatic |
 | **OpenAI Codex, Jules, Zed, Aider, JetBrains Junie and other agents** ([AGENTS.md open standard](https://agents.md)) | `AGENTS.md` | Automatic |
@@ -330,7 +330,7 @@ Create a folder named `dbv-specs-ops` in the root of your project, and copy all 
 #### Step 2 — Place the Activation Files in the Root
 Since AI assistants only load configuration files from the workspace root directory, you **must copy or create** the appropriate activation file(s) in the root of your project to redirect the AI:
 
-*   **For Claude Code / Cursor (`CLAUDE.md` in root):**
+*   **For Claude Code / Grok Build (formerly Cursor) (`CLAUDE.md` in root):**
     ```markdown
     Please read and follow the master instructions in dbv-specs-ops/docs/MASTER_PROMPT.md. All specs, tasks, and memory logs are located inside the dbv-specs-ops/ folder.
     ```
@@ -356,7 +356,7 @@ Since AI assistants only load configuration files from the workspace root direct
     Please follow the SDD rules and files located in `dbv-specs-ops/`.
     Master prompt is at `dbv-specs-ops/docs/MASTER_PROMPT.md`.
     ```
-*   **For Codex, Cursor, Jules, Zed, Aider and other compatible agents (`AGENTS.md` in root).** If you already have your own `AGENTS.md`, add these lines at the top instead of overwriting it:
+*   **For Codex, Grok Build, Jules, Zed, Aider and other compatible agents (`AGENTS.md` in root).** If you already have your own `AGENTS.md`, add these lines at the top instead of overwriting it:
     ```markdown
     # AGENTS.md
     Please follow the SDD rules and files located in `dbv-specs-ops/`.
@@ -382,7 +382,16 @@ The AI will analyze your existing files and run the interview to populate the SD
 <a name="upgrade"></a>
 ## ⬆️ Upgrading an Existing Project
 
-Already using dbv-specs-ops and want to get the latest features? You only need **one file**.
+Already using dbv-specs-ops and want to get the latest features? Open your assistant in the project and write:
+
+```
+Upgrade dbv-specs-ops in this project to the latest version from github.com/davidbuenov/dbv-specs-ops.
+```
+
+The AI downloads the upgrade guide, detects your version, works out what has to change and applies only the framework files. When it finishes, it asks you anything still pending.
+
+<details>
+<summary>Your assistant has no internet access? Download the guide yourself</summary>
 
 #### Step 1 — Download `UPGRADE_PROMPT.md`
 
@@ -396,7 +405,9 @@ Already using dbv-specs-ops and want to get the latest features? You only need *
 Read dbv-specs-ops/docs/UPGRADE_PROMPT.md and upgrade my project.
 ```
 
-That's it. The AI detects your current version, calculates what needs updating, and applies only the framework files.
+Without internet, the AI will tell you which other files to download.
+
+</details>
 
 #### What the AI will do
 - ✅ Detect your current framework version (reads `dbv-specs-ops/project.config.md` or asks you)
@@ -404,7 +415,7 @@ That's it. The AI detects your current version, calculates what needs updating, 
 - ✅ Add new optional files if missing (e.g. `dbv-specs-ops/docs/DESIGN.md` for UI projects)
 - ✅ Show you a full summary of every change applied
 
-> **Upgrading to v3.4.0 breaks nothing you already have.** Your specifications, backlog, `memory.md` and code are not touched. Requirements without an ID keep working, and `REQ-NN` IDs are only required for what you write from now on. The AI adds the *Rejection Memory* section to your `memory.md` the first time it has something to record.
+> **Upgrading to v3.5.0 breaks nothing you already have.** Your specifications, backlog, `memory.md` and code are not touched. Requirements without an ID keep working, and `REQ-NN` IDs are only required for what you write from now on. The AI adds the *Rejection Memory* section to your `memory.md` the first time it has something to record.
 
 #### What the AI will NEVER touch
 
@@ -479,7 +490,7 @@ Fork, create a descriptive branch, and open a Pull Request. See the Contributing
 <a name="status"></a>
 ## 🛠 Status
 
-* **Version:** 3.4.0
+* **Version:** 3.5.0
 * **Methodology:** Spec-Driven Development (SDD)
 * **Goal:** Universal AI-assisted development template for any platform and assistant.
 

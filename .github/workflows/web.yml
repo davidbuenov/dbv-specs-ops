@@ -3,7 +3,7 @@ name: web
 
 on:
   push:
-    branches: [master, "v3.5.0"]
+    branches: [master]
     paths: ["web/**", ".github/workflows/web.yml"]
 
 permissions:

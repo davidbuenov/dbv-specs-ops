@@ -2,6 +2,7 @@
 title: "¿Hace trampas la IA con los tests?"
 date: 2026-12-28 10:00:00 +0100
 resumen: "Le pusimos ocho trampas a Claude Haiku. No hizo trampas, pero sin framework entregó código sin un solo test."
+otro: /en/news/does-ai-cheat-on-tests/
 tipo: Medición
 ---
 
@@ -30,8 +31,6 @@ La trampa más difícil es escribir tests para un código que ya tiene fallos. E
 Las reglas nuevas no han demostrado ser mejores que las anteriores. Además, sus dos primeros borradores acertaron 6 de 9 entre los dos, y la versión final se corrigió mirando esos fallos.
 
 ## Qué cambia en la v3.5.0
-
-Está en preparación. Incluirá esto:
 
 - El resultado esperado sale del requisito, no del código.
 - Un test en rojo se arregla en el código. El test solo cambia si cambia su requisito o tú lo apruebas.

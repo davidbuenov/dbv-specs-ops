@@ -1,3 +1,3 @@
 {%- assign meses = "enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre" | split: "," -%}
 {%- assign m = include.f | date: "%-m" | minus: 1 -%}
-<time datetime="{{ include.f | date: '%Y-%m-%d' }}">{{ include.f | date: "%-d" }} de {{ meses[m] }} de {{ include.f | date: "%Y" }}</time>
+<time datetime="{{ include.f | date: '%Y-%m-%d' }}">{% if include.lang == "en" %}{{ include.f | date: "%B %-d, %Y" }}{% else %}{{ include.f | date: "%-d" }} de {{ meses[m] }} de {{ include.f | date: "%Y" }}{% endif %}</time>

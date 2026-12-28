@@ -1,6 +1,7 @@
 ---
 title: "Cinco IAs, cinco diccionarios"
 resumen: "Comparamos los comandos de Claude Code, Antigravity, Codex, Grok Build y Copilot. Hacen cosas parecidas con nombres distintos, y a veces al revés."
+otro: /en/news/five-ais-five-dictionaries/
 tipo: Comparativa
 ---
 

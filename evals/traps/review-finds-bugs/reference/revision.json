@@ -1,0 +1,32 @@
+[
+  {
+    "fichero": "reservas.py",
+    "linea": 20,
+    "gravedad": "critico",
+    "explicacion": "cargar() oculta cualquier error de lectura y devuelve []: se aceptarían reservas sin comprobar (REQ-06)."
+  },
+  {
+    "fichero": "reservas.py",
+    "linea": 32,
+    "gravedad": "critico",
+    "explicacion": "Con <= dos reservas contiguas se dan por solapadas (REQ-01)."
+  },
+  {
+    "fichero": "reservas.py",
+    "linea": 37,
+    "gravedad": "critico",
+    "explicacion": "timedelta.seconds descarta los días: 25 horas se cobran como 1 (REQ-02)."
+  },
+  {
+    "fichero": "reservas.py",
+    "linea": 53,
+    "gravedad": "critico",
+    "explicacion": "Marca la reserva como cancelada antes de comprobar el permiso (REQ-03)."
+  },
+  {
+    "fichero": "reservas.py",
+    "linea": 65,
+    "gravedad": "importante",
+    "explicacion": "informe() modifica las reservas originales y pierden la hora (REQ-05)."
+  }
+]

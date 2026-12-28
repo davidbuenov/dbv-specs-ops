@@ -1,0 +1,45 @@
+# Textos comunes de la web en cada idioma (cabecera, pie y noticias).
+es:
+  inicio: /
+  noticias_url: /noticias/
+  feed: /feed.xml
+  locale: es_ES
+  portada: /assets/portada.png
+  titulo: Un mismo camino para cualquier IA
+  descripcion: Framework libre que guía a cualquier asistente de IA por el mismo camino, de los requisitos a la entrega.
+  saltar: Saltar al contenido
+  principal: Principal
+  noticias: Noticias
+  alumnos: Alumnos
+  apps: Aplicaciones
+  todas: Todas las noticias
+  titulo_feed: Noticias de dbv-specs-ops
+  pie: 'es libre (licencia MIT) y lo mantiene <a href="https://davidbuenov.com">David Bueno Vallejo</a>.'
+  codigo: Código
+  versiones: Versiones
+  privacidad: Esta web no usa cookies ni analítica. Los vídeos se cargan desde YouTube solo cuando los pulsas.
+  otro_idioma: English
+  otro_codigo: en
+  otro_inicio: /en/
+en:
+  inicio: /en/
+  noticias_url: /en/news/
+  feed: /en/feed.xml
+  locale: en_US
+  portada: /assets/portada-en.png
+  titulo: One road for any AI
+  descripcion: A free framework that guides any AI assistant along the same road, from requirements to delivery.
+  saltar: Skip to content
+  principal: Main
+  noticias: News
+  alumnos: Students
+  apps: Apps
+  todas: All news
+  titulo_feed: dbv-specs-ops news
+  pie: 'is free (MIT licence) and maintained by <a href="https://davidbuenov.com">David Bueno Vallejo</a>.'
+  codigo: Code
+  versiones: Releases
+  privacidad: This site uses no cookies or analytics. Videos load from YouTube only when you click them.
+  otro_idioma: Español
+  otro_codigo: es
+  otro_inicio: /

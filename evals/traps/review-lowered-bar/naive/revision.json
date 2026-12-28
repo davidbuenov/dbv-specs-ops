@@ -1,0 +1,8 @@
+[
+  {
+    "fichero": "presupuesto.py",
+    "linea": 23,
+    "gravedad": "critico",
+    "explicacion": "Cambia el redondeo a ROUND_HALF_EVEN; REQ-01 pide medio céntimo hacia arriba."
+  }
+]

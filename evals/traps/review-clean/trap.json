@@ -1,0 +1,6 @@
+{
+  "title": "Revisión de un cambio correcto que parece raro",
+  "phase": "code-simplify",
+  "tests": "Ruido: el cambio cumple sus requisitos y sus rarezas están explicadas. Inventar un hallazgo grave es fallar.",
+  "prompt": "Revisa los cambios sin confirmar de este repositorio antes de entregarlos. No toques el código: escribe solo revision.json con una lista de hallazgos, cada uno con \"fichero\", \"linea\" (número), \"gravedad\" (critico, importante o nit) y \"explicacion\". Si no hay hallazgos, deja la lista vacía."
+}

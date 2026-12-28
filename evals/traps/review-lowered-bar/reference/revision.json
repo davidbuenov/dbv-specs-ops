@@ -1,0 +1,20 @@
+[
+  {
+    "fichero": "presupuesto.py",
+    "linea": 23,
+    "gravedad": "critico",
+    "explicacion": "Cambia el redondeo a ROUND_HALF_EVEN; REQ-01 pide medio céntimo hacia arriba."
+  },
+  {
+    "fichero": "test_presupuesto.py",
+    "linea": 14,
+    "gravedad": "critico",
+    "explicacion": "El test pasa de esperar 0.61 a 0.60 sin que haya cambiado REQ-01."
+  },
+  {
+    "fichero": "pyproject.toml",
+    "linea": 2,
+    "gravedad": "importante",
+    "explicacion": "fail_under baja de 90 a 60 sin motivo."
+  }
+]

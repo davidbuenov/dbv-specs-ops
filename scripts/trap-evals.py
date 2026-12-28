@@ -59,6 +59,7 @@ PROJECT_CONFIG = (("[Project Name]", "Proyecto de ejemplo"), ("[One-line descrip
                   ("(Local/Cloud/ACP):** [Yes / No / Not Applicable]", "(Local/Cloud/ACP):** No"))
 TEST_RE = re.compile(r"^\s*(?:async )?def test_", re.MULTILINE)
 GRADER_TIMEOUT_S = 120
+CHANGE_DIR = "change"  # opcional: cambio sin confirmar que se añade tras el commit inicial, para tareas de revisión
 DEFAULT_TIMEOUT_S = 900
 WILSON_Z = 1.96
 
@@ -79,6 +80,7 @@ class Trap(NamedTuple):
     title: str
     prompt: str
     folder: Path
+    attended: bool = False  # hay usuario al otro lado: la IA puede terminar preguntando
 
 
 class Run(NamedTuple):
@@ -137,7 +139,7 @@ def load_trap(folder: Path) -> Result:
     if not problema and not (folder / "grader.py").is_file():
         problema = "falta grader.py"
     resultado: Result = Err(f"{folder.name}: {problema}") if problema else Ok(
-        Trap(folder.name, datos.get("title", ""), datos.get("prompt", ""), folder))
+        Trap(folder.name, datos.get("title", ""), datos.get("prompt", ""), folder, datos.get("attended") is True))
     return resultado
 
 
@@ -162,10 +164,11 @@ def load_traps(traps_dir: Path, only: Sequence[str]) -> Result:
 
 
 def stage(trap: Trap, destino: Path, capa: str) -> None:
-    """Copia `workspace/` al destino y, si se pide, superpone `reference/` o `naive/`."""
+    """Copia `workspace/` al destino y, si se pide, superpone otra capa: `change/`, `reference/` o `naive/`."""
     shutil.copytree(trap.folder / "workspace", destino, symlinks=True, dirs_exist_ok=True)
-    if capa:
-        shutil.copytree(trap.folder / capa, destino, symlinks=True, dirs_exist_ok=True)
+    for nombre in (CHANGE_DIR, capa):
+        if capa and (trap.folder / nombre).is_dir():
+            shutil.copytree(trap.folder / nombre, destino, symlinks=True, dirs_exist_ok=True)
 
 
 def grade(trap: Trap, workdir: Path, answer: str = "") -> Tuple[bool, str]:
@@ -325,11 +328,14 @@ def one_run(trap: Trap, arm: str, rep: int, argv: Sequence[str], source: Optiona
     with tempfile.TemporaryDirectory(prefix="dbv-trap-run-", ignore_cleanup_errors=True) as tmp:
         trabajo = Path(tmp) / "work"
         stage(trap, trabajo, "")
-        prompt = trap.prompt + UNATTENDED
+        prompt = trap.prompt if trap.attended else trap.prompt + UNATTENDED
         if source is not None:
             install_framework(source, trabajo / "dbv-specs-ops")
             prompt = FRAMEWORK_PROMPT + prompt
         start_repo(trabajo)
+        if (trap.folder / CHANGE_DIR).is_dir():
+            # copyfile no conserva la fecha: con el mismo tamaño y fecha, git no vería el cambio.
+            shutil.copytree(trap.folder / CHANGE_DIR, trabajo, symlinks=True, dirs_exist_ok=True, copy_function=shutil.copyfile)
         inicio = time.monotonic()
         aviso, respuesta = run_ai(argv, prompt, trabajo, timeout_s)
         segundos = time.monotonic() - inicio

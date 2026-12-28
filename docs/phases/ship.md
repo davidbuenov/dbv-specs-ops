@@ -12,6 +12,7 @@ Actualiza el `README.md` de la raíz del proyecto, completa `dbv-specs-ops/walkt
 - **Documentación de usuario de IA (si aplica):** Si el proyecto integra el subsistema de IA de escritorio (`dbv-specs-ops/docs/AI_DESKTOP_ARCHITECTURE.md`), genera o actualiza `docs/IA.md` y `docs/IA.en.md` a partir de `dbv-specs-ops/docs/templates/IA.template.md` e `IA.en.template.md`, sustituyendo `{{APP_NAME}}` por el nombre visible de la app. La parte común (hasta la marca `<!-- dbv-ia:fin-guia-comun`) es **idéntica en todas las apps** y no se edita a mano; lo propio de la app va debajo. Si el proyecto deriva de `dbv-tauri-starter`, usa su `node scripts/sync-ai.mjs --apply <ruta-app>`, que también comprueba los ficheros canónicos de la IA.
 - **Memory Gate (OBLIGATORIO):** Antes de dar por cerrada la tarea, DEBES imprimir en el chat un bloque XML detallando qué conocimiento persistente has extraído para `dbv-specs-ops/memory.md` (ADRs, lecciones o mapa). Ejemplo:
   `<memory_update_proposal><section>Lecciones</section><entry>El bug X ocurre por Y...</entry></memory_update_proposal>`
+  **Con criterio:** busca antes en `memory.md` por el tema, no solo por las mismas palabras. Si ya hay algo, actualiza esa entrada; si lo nuevo la contradice, corrígela: no dejes las dos. Candidatos: lo que el usuario ha tenido que corregir dos veces y lo que ha costado varios intentos. Un procedimiento con pasos va a la documentación o a un script, y aquí queda el enlace.
   Si no hay ninguna lección o decisión nueva, imprime `<memory_update_proposal>none</memory_update_proposal>` pero justifica brevemente la razón: `<reason>Este ciclo solo fue [tipo de cambio, ej. refactor menor de estilos] sin decisiones arquitectónicas nuevas.</reason>`.
 - **Agent Readiness Verification:** Si es un proyecto web, comprueba que las cabeceras HTTP de red inyecten la cabecera `Link` apuntando al recurso `agent-plugin` (`rel="agent-plugin"`) y al catálogo de APIs de forma correcta.
 - **Gate de publicación en marketplace:** si esta entrega va a publicarse (o actualizarse) en una tienda de apps (Microsoft Store, Mac App Store, catálogos como Uptodown, etc.), ejecuta el checklist de `dbv-specs-ops/docs/MARKETPLACE_PUBLISHING.md` antes de dar la tarea por cerrada — en particular la verificación de assets generados automáticamente.
@@ -20,7 +21,7 @@ Actualiza el `README.md` de la raíz del proyecto, completa `dbv-specs-ops/walkt
   - `start.sh` / `stop.sh` — para macOS / Linux (con `chmod +x` aplicado).
   - Si el proyecto es Python, los scripts deben activar/desactivar el entorno virtual local (`.venv/` o `venv/`) automáticamente.
   - El `README.md` de la raíz debe documentar cómo usar estos scripts.
-  - Si es una aplicación de escritorio nativa (Tauri), una librería o un CLI sin proceso residente, **no generes scripts `stop` artificiales**: documenta en el `README.md` los comandos nativos (`npm run tauri dev`, `cargo tauri build`, etc.). Los proyectos anteriores a v3.0.0 que ya tienen estos scripts pueden conservarlos.
+  - Si es una aplicación de escritorio nativa (Tauri), una librería o un CLI sin proceso residente, **no generes scripts `stop` artificiales**: documenta en el `README.md` los comandos nativos (`npm run tauri dev`, `cargo tauri build`, etc.).
 - **Versionado semántico:** Pregunta al usuario qué tipo de entrega es, con estas opciones claras:
   > *La versión actual es `X.Y.Z`. ¿Qué tipo de cambio fue este?*
   > *[1] Patch (`X.Y.Z+1`) — solo corrección de bugs*
@@ -29,6 +30,7 @@ Actualiza el `README.md` de la raíz del proyecto, completa `dbv-specs-ops/walkt
   > *[4] Sin cambio de versión — solo docs o ajustes menores*
 - **CHANGELOG:** Mueve las entradas del `CHANGELOG.md` de la raíz (el del proyecto, nunca el de `dbv-specs-ops/`) de `[Sin publicar]` a la nueva sección versionada con la fecha actual. Actualiza los enlaces de comparación al final del fichero.
 - **Git** (si el proyecto usa git):
+  - **Mira qué entra en el commit:** `git status --short` y el contenido de cada fichero nuevo, uno por uno; nunca `git add -A` a ciegas. Fuera claves, datos personales, volcados, pruebas sueltas y lo que no sea de este cambio. Di qué has dejado fuera y por qué, y propón añadirlo a `.gitignore`. Si una clave ya está en un commit anterior, avisa de que hay que cambiarla: borrarla no basta.
   - Propone el commit con mensaje en formato Conventional Commits, por ejemplo: `feat: añadir sistema de login (v1.1.0)`.
   - Crea el tag de versión: `git tag vX.Y.Z`.
   - Sugiere el push pero **no lo ejecuta**: `git push origin main --tags`.
@@ -38,7 +40,7 @@ Actualiza el `README.md` de la raíz del proyecto, completa `dbv-specs-ops/walkt
   > *[2] Manual — tras el push, `python dbv-specs-ops/scripts/release-notes.py vX.Y.Z --create` (requiere `gh`)*
   > *[3] No*
 
-  Guarda la respuesta en `project.config.md` (`- GitHub Release: automático | manual | no`) y no vuelvas a preguntar. No instales el workflow sin el sí del usuario ni si el proyecto ya tiene su propio CI de releases (p. ej. apps nativas: `NATIVE_APPS_RELEASE_CI.md`). Las notas salen del CHANGELOG (si existe `CHANGELOG.en.md` junto a él, en inglés primero y el español debajo). Sigue sin ejecutar el push: con «Manual», ofrece el comando para después de subir el tag.
+  Guarda la respuesta en `project.config.md` (`- GitHub Release: automático | manual | no`) y no vuelvas a preguntar. No instales el workflow sin el sí del usuario ni si el proyecto ya tiene su propio CI de releases (p. ej. apps nativas: `NATIVE_APPS_RELEASE_CI.md`). Las notas salen del CHANGELOG (si existe `CHANGELOG.en.md` junto a él, en inglés primero y el español debajo).
 - **Cierre del Release:** si el CI lo crea como borrador, `/dbv-ship` no ha terminado con el push: un borrador no lo ve nadie. Déjalo pendiente en `task.md` y, con el CI acabado y la confirmación del usuario, ejecuta `python dbv-specs-ops/scripts/release-notes.py vX.Y.Z --publish --expect <.ext,.ext>`, que comprueba CI e instaladores y lo deja como *Latest*.
 
 ## Para cerrar la fase
@@ -47,7 +49,8 @@ Termina la fase diciendo esto, con datos y en pocas líneas:
 
 - Críticos pendientes: ninguno.
 - Requisitos demostrados y, si queda alguno sin demostrar, quién lo ha aceptado.
-- Memory Gate impreso.
+- Memory Gate impreso, y entradas actualizadas en vez de repetidas.
+- Ficheros que se han dejado fuera del commit, o «ninguno».
 - Versión y CHANGELOG actualizados; commit y tag propuestos; push **no** ejecutado.
 </phase>
 

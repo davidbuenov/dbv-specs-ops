@@ -8,13 +8,14 @@
 > *Instrucción para la IA: Consulta este archivo al inicio de cada sesión para recuperar el hilo técnico. Actualiza las secciones correspondientes cuando el workflow lo indique (triggers en `/plan`, `/build`, `/test` y gate en `/ship`).*
 
 ## 🎯 Contexto Activo
-- **Estado actual del desarrollo:** v3.4.0 publicada (2026-12-13).
-- **Foco inmediato:** actualizar las apps derivadas a la v3.4.0 y cerrar `dbv-tauri-starter` (`task.md`).
+- **Estado actual del desarrollo:** v3.5.0 preparada en la rama `v3.5.0` (2026-12-28); la publicada es la v3.4.0.
+- **Foco inmediato:** publicar la v3.5.0, actualizar las apps derivadas y cerrar `dbv-tauri-starter` (`task.md`).
 
 ## 🏗️ Log de Decisiones Técnicas (ADR Ligero)
 *Una línea por decisión cerrada; el razonamiento completo está en `memory.archive.md`.*
 
 - **2026-12-12 - v3.3.0, comprobaciones automáticas a partir del análisis de [ECC](https://github.com/affaan-m/ECC):** se adopta lo que se puede comprobar con un script (vigencia, documentación, ficheros de instrucciones, guardarraíl, evals con trampa) y un contrato de portabilidad (`docs/PLATFORMS.md`): una fuente de verdad y adaptadores finos. No se copian su catálogo ni su puerta GateGuard (REJECTED-06 y 07). **Qué obliga a hacer:** toda regla nueva va en una línea en `MASTER_PROMPT.md` con el detalle en su documento, y solo se queda si un eval la justifica; todo acelerador de una plataforma tiene alternativa portable. El CHANGELOG de cada proyecto vive en su raíz. (detalle en memory.archive.md)
+- **2026-12-28 - v3.5.0, instrucciones por fase y revisión medida:** `MASTER_PROMPT.md` es guía e índice y el detalle va en `docs/phases/`. Las fases se piden hablando («fase build») y los atajos son `/dbv-<fase>`, sin alias antiguos. La web vive en `web/` de este repo y se publica con Actions.
 - (2026-10-29) v3.2.0, guía de IA única: plantilla común hasta la marca `dbv-ia:fin-guia-comun`; nunca pasar a un agente un flag sin documentar (detalle en memory.archive.md)
 - (2026-10-16) v3.1.0, grafo de fases: `PROCEDURAL_GRAPH.json` es la única fuente y los comandos se generan; nada de auto-evolución (REJECTED-05) → un grafo completo en cada sesión perjudica (detalle en memory.archive.md)
 - (2026-10-14) v3.0.0, trazabilidad y linter: IDs solo en requisitos nuevos, nunca renumerar; `run-evals` valida el CLI con lista blanca → no romper proyectos existentes (detalle en memory.archive.md)
@@ -48,6 +49,10 @@
 - **Release en borrador** (2026-12-10): `/ship` acaba con `release-notes.py vX.Y.Z --publish`, no con el push.
 - **La medición también se equivoca** (2026-12-12): el primer piloto daba suspensos falsos porque el framework copiado incluía la clave de la prueba, y porque la IA se paraba a pedir una aprobación que nadie podía darle. Lee las respuestas antes de creer el número.
 - **Qué demuestra (y qué no) el benchmark v3.3.0** (2026-12-12, Gemini, Sonnet y Haiku): el framework consigue que la IA deje tests (del 77 al 100 % de las tareas, frente a menos del 10 %), ya desde la v3.0.0. La v3.3.0 es la única sin suspensos con Claude (38/38; v3.2.0 tuvo 5), sobre todo por la regla de secretos en tests; indicio, no prueba (p = 0,06). El grafo de fases no muestra mejora en estas tareas, y la v3.3.0 no es más rápida que la v3.2.0. Con modelos locales 2B–8B falla la edición de ficheros, no el prompt (`docs/BENCHMARKS.md`).
+
+- **Una regla «obligatoria» genera falsas alarmas al revisar** (2026-12-28): el revisor marcaba como Importante cualquier estándar de estilo. La severidad se dice donde el revisor la busca (pase y tabla de `REVIEW.md`), no en un apartado aparte: ponerla solo allí no cambió nada.
+- **Mide el ruido además de la detección** (2026-12-28): Haiku encontraba los cinco fallos con y sin framework; la diferencia estaba en las falsas alarmas.
+- **Un 0 de 8 redondo suele ser culpa de la prueba** (2026-12-28): git no veía un cambio con el mismo tamaño y fecha, y una función «equivalente» no lo era. Lee qué hizo la IA antes de tocar la regla.
 
 ## 🚫 Rejection Memory (Caminos Descartados)
 *Enfoques probados o evaluados y descartados. La IA la lee antes de proponer un enfoque en `/plan`, `/test`, `/code-simplify` y `/maintain` para no repetirlos (en este repo, al planificar cambios del framework). Es evidencia, no una orden: si el contexto cambia, se reabre explicándolo. El número es el máximo + 1 y nunca se reutiliza; una entrada que deja de aplicar se tacha y se anota por qué. Formato: `- **REJECTED-NN** (AAAA-MM-DD) · Ámbito: <dónde aplica> — Intento: <qué se probó> → Motivo: <evidencia del fallo> → En su lugar: <alternativa>`.*

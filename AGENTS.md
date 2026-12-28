@@ -21,6 +21,8 @@ All initialization logic (Bootstrap), state checking (Specs Check), lifecycle (W
 
 **Phases:** if the user writes «fase build» or “build phase” (or spec, plan, test, code-simplify, ship, maintain), read `docs/MASTER_PROMPT.md` and then `docs/phases/build.md`, the file of that phase, before acting.
 
+**Code review:** when reviewing a change or a pull request, follow `docs/REVIEW.md` (passes, severities and how to filter findings).
+
 ---
 
 > 🛠️ SDD Framework created by **[David Bueno Vallejo](https://github.com/davidbuenov)** — free and open source · [dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops)

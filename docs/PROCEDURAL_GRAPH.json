@@ -126,7 +126,7 @@
       "source": "Plan",
       "relation": "PROVIDES_INPUT_FOR",
       "target": "Build",
-      "condition": "El plan ha superado el Architect Review y el usuario lo ha aprobado explícitamente.",
+      "condition": "El plan ha superado el Architect Review, no tiene decisiones pendientes (las asumidas están escritas) y el usuario lo ha aprobado explícitamente.",
       "guidance": "Implementa una porción cada vez. Cabecera de project.config.md en cada fichero nuevo, @spec REQ-NN en las funciones que implementan un requisito y entrada en el CHANGELOG.md de la raíz [Sin publicar]. Si contradices ARCHITECTURE.md, regístralo ya en memory.md.",
       "pitfalls": "Varios return fuera de las Guard Clauses iniciales (un solo return final); excepciones o None donde toca el patrón Result; any en TypeScript; .unwrap()/.expect() en comandos IPC de Rust; todo el React en App.tsx; en Tauri sin bundler, ES modules o una constante isTauri (usa IIFE y runningInTauri)."
     },

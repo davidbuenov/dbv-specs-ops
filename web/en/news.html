@@ -1,0 +1,13 @@
+---
+layout: default
+title: News
+permalink: /en/news/
+otro: /noticias/
+resumen: Comparisons, measurements and analysis of the dbv-specs-ops framework.
+---
+{%- assign noticias = site.news | sort: "date" | reverse %}
+<section class="tramo">
+  <h1>News</h1>
+  <p class="entrada">Comparisons between assistants, measurements of the framework and what we learn along the way.</p>
+  {% include lista-noticias.html posts=noticias limite=200 %}
+</section>

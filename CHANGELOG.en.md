@@ -1,7 +1,7 @@
 # Changelog — dbv-specs-ops (English)
 
 English release notes for this framework. They are the first half of each GitHub Release
-(`scripts/release-notes.py` puts them above the Spanish text). Versions 3.4.0, 3.3.1, 3.3.0, 3.2.0, 3.1.0 and 3.0.0 are
+(`scripts/release-notes.py` puts them above the Spanish text). Versions 3.5.0, 3.4.0, 3.3.1, 3.3.0, 3.2.0, 3.1.0 and 3.0.0 are
 translated in full; earlier ones are condensed. The detailed reference, in Spanish, is
 [CHANGELOG.md](./CHANGELOG.md).
 
@@ -12,19 +12,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [3.5.0] — 2026-12-28
+
+Per-phase instructions, honest tests and a review with fewer false alarms. **The `/spec`, `/plan`… commands become “spec phase” or `/dbv-spec`:** `docs/UPGRADE_PROMPT.md` explains the change. Your specifications and code are not touched.
+
 ### Added
 - **Per-phase instructions** (`docs/phases/*.md`, `docs/BOOTSTRAP.md`, `docs/CODING_STANDARDS.md`): `MASTER_PROMPT.md` keeps the shared rules and the index (from 44 to 14 KB), and the detail of each phase is read on entering it. The text was moved without changing any rule. A 44 KB file may reach some assistants truncated.
 - **Honest tests** (test phase, `docs/REVIEW.md`): the expected result comes from the requirement, not from the code; a red test is fixed in the code, not in the test; a test only changes if its requirement changes or the user approves it. Finishing with a red test and saying so is correct; claiming that everything passes when it does not is not.
 - `scripts/test-audit.py`: compares with git and shows tests that were deleted, skipped or given another expected value, assertions that check nothing, and relaxed linter, coverage or CI rules. `--prove` checks that new tests fail against the previous code.
 - **Evidence per requirement:** each `REQ-NN` closes as *proven*, *insufficient* or *no evidence*, and what is not proven is not delivered unless the user accepts it.
 - In the test phase: start the application and walk through the change, debug with hypotheses and data, and stop to ask after 3 failed fixes.
+- **Finding filter** (`docs/REVIEW.md`): each Critical or Important finding states the case that triggers it, and the reviewer tries to disprove it before reporting. A broken standard with no failure is a Nit, pre-existing issues go apart and “no findings” is valid.
+- **Four lenses when simplifying:** reuse, simplify, efficiency and level of abstraction.
+- `review-packet.py --plan`: packet to ask for a second opinion on a plan in a clean session.
+- `docs/templates/REVIEW.template.md`: summary of our criteria for the native review of Claude Code and Grok Build. `AGENTS.md` and the Copilot instructions point to `docs/REVIEW.md`.
+- **Explore, then ask** (spec phase): what is in the repository is not asked; decisions come with options and a recommendation.
+- **No pending decisions in a plan** (plan phase): what is taken for granted is written down as an assumption. With a complex approved plan, building in a new session is suggested.
+- **What goes into the commit** (ship phase): new files are opened, and keys, data and loose tests are left out.
+- **Memory Gate with criteria:** the existing entry is corrected instead of adding another one that contradicts it.
+- Eight evals about reviewing, simplifying, defining, planning and shipping. A scenario can bring an uncommitted change (`change/`) and let the AI end with a question (`"attended": true`).
 - Eight new trap evals about verification. Graders also receive the AI's final message, and the working folder is a git repository.
-- **Framework website** (`web/`, <https://davidbuenov.github.io/dbv-specs-ops/>, in Spanish): news, student videos and apps. Not installed in projects.
+- **Framework website** (`web/`, <https://davidbuenov.github.io/dbv-specs-ops/en/>, in English and Spanish): news, student videos and apps. Not installed in projects.
 - Each phase ends with a short list of what must be shown to close it.
 - `pg-guide.py --write` / `--check` (phases, commands and skills at once) and `--bundle` (everything in one file, for web chats).
 - `agent-audit.py` fails if a file that `MASTER_PROMPT.md` tells the AI to read is missing, and warns if the prompt grows too much. `dbv-lint.py` warns if old commands remain in the root.
 
 ### Changed
+- **Upgrade with one sentence:** “Upgrade dbv-specs-ops in this project to the latest version from github.com/davidbuenov/dbv-specs-ops”. The AI downloads the new guide instead of following the one already in the project.
 - Review starts with the changes to tests and rules, before the three passes. Relaxing them without a reason is a **Critical** finding.
 - **Phases are requested by typing “fase spec”, “fase plan”…**, which works in any assistant. Shortcuts become `/dbv-<phase>` (`$dbv-<phase>` in Codex) and read the same files. `/plan` and `/ship` clashed with native commands; in Claude Code, `/ship` was not even loaded.
 - `docs/PLATFORMS.md`: Codex, Grok Build (formerly Cursor) and Copilot read the framework's skills, according to their documentation. The portable path is corrected: a bare `/spec` does not reach the AI in some assistants.

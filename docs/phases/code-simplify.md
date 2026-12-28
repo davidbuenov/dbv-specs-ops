@@ -7,6 +7,8 @@ Una vez que el código funcione, refactoriza para reducir la complejidad y mejor
 
 - **Primero, el listón:** antes de los pases, revisa los cambios en tests, linter, CI y reglas («¿Se ha movido el listón?» de `dbv-specs-ops/docs/REVIEW.md`, con `test-audit.py`). Un refactor no cambia valores esperados.
 - **Revisión por pases (obligatoria)**: Sigue los tres pases con severidad de `dbv-specs-ops/docs/REVIEW.md` — **Bugs**, **Seguridad** (incluye siempre: filtración de secretos, dependencias reales frente a *dependency confusion*/*slopsquatting*, sanitización y validación de entradas críticas) y **Cumplimiento** con `SPECIFICATIONS.md`/`implementation_plan.md`/`ARCHITECTURE.md` **y con `<coding_standards>` (`dbv-specs-ops/docs/CODING_STANDARDS.md`)** (revisa función por función: un solo `return` + guard clauses, patrón Result, tipado estricto). Resuelve todo hallazgo **Crítico** antes de continuar; registra lo **Importante** en `CHANGELOG.md`. Si Python 3.8+ está disponible, ejecuta además `python dbv-specs-ops/scripts/dbv-lint.py --changed` (solo lo que has tocado, para no inundar de avisos una base de código heredada): valida por AST la regla de un solo `return`, el Frontmatter de `implementation_plan.md` y la trazabilidad `@spec`. Sus errores son hallazgos de Cumplimiento que se corrigen al simplificar; sus avisos de trazabilidad son informativos.
+- **Filtra antes de informar:** cada Crítico o Importante lleva el caso que lo provoca y aguanta un intento de desmentirlo; un estándar incumplido sin ningún fallo es un Nit («Antes de informar» de `REVIEW.md`). «Sin hallazgos» es válido.
+- **Simplifica con cuatro miradas:** reutilizar, simplificar, eficiencia y nivel de abstracción («Simplificar» de `REVIEW.md`).
 - **Revisión independiente (opcional)**: solo si `project.config.md` declara `Revisión independiente` → `Modo: contexto-limpio`; sigue `dbv-specs-ops/docs/REVIEW.md` § Revisión independiente.
 - **Rejection Trigger:** Si un refactor rompe los tests o empeora una métrica y lo reviertes, regístralo como `REJECTED-NN` en `## 🚫 Rejection Memory` para que ninguna sesión posterior lo repita.
 - **Refinamiento Visual (opcional)**: Si Impeccable está instalado, ofrece aplicar comandos como `/impeccable polish` o `/impeccable harden` para optimizar y asegurar la fidelidad visual y comportamiento robusto de la UI.
@@ -18,6 +20,7 @@ Termina la fase diciendo esto, con datos y en pocas líneas:
 - Avisos de `test-audit.py` y su motivo, o «ninguno».
 - Los tres pases, con el recuento: `Críticos: N · Importantes: N · Nits: N`.
 - Resultado de `dbv-lint.py --changed`, o por qué no se ha ejecutado.
+- Qué se ha simplificado y con qué mirada, o «nada que simplificar».
 - Tests en verde después del refactor.
 </phase>
 

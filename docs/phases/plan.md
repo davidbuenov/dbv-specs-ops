@@ -22,12 +22,16 @@
 - **Paso 3 (Phase Gate - Desglose)**: Si la especificación sobrevive al debate, desglosa el trabajo en `dbv-specs-ops/task.md` (máximo 50 líneas por paso). Un plan se considera **complejo** (y requiere `dbv-specs-ops/implementation_plan.md`) si cumple alguno de estos criterios: afecta a más de 3 archivos, toca autenticación / datos sensibles / pagos, o estimas más de 150 líneas nuevas. Si el plan es complejo, el `dbv-specs-ops/implementation_plan.md` **DEBE incluir** un Frontmatter YAML al inicio con las claves: `dependencies`, `risks`, y `rollback_strategy`. Pide aprobación explícitamente antes de ejecutar. Cada tarea que implemente un requisito con ID cita ese ID (p. ej. `(REQ-03)`).
   - **Gate de app nativa compilada:** si el proyecto produce un binario/instalador (Tauri, Electron, o equivalente) que debe distribuirse en más de una plataforma (Windows/Linux/macOS), el plan de `/dbv-plan` DEBE incluir explícitamente qué combinación de CI (GitHub Actions u otro) va a compilar cada plataforma, y si cada plataforma tendrá Release oficial automatizada o solo auto-compilación por el usuario — ver `dbv-specs-ops/docs/NATIVE_APPS_RELEASE_CI.md`.
   - **Gate de migración web → escritorio:** si el binario nativo se construye sobre una app web **que ya existe**, el plan DEBE registrar por escrito las 4 decisiones de `dbv-specs-ops/docs/WEB_TO_DESKTOP_MIGRATION.md` — arquetipo de la app, repositorio de destino, si el escritorio sustituye o convive con la web, y por cada función del backend si se reescribe en Rust o se empaqueta como sidecar. Si hay sidecar, el plan DEBE incluir además la estrategia de provisionamiento (§5) y el resultado de la auditoría de licencias (§6) **antes** de escribir código, porque un hallazgo copyleft puede invalidar la decisión de sidecar.
+- **Sin decisiones pendientes:** un plan con algo por decidir no es definitivo. Pregúntalo con tu recomendación o, si no hay respuesta, escríbelo en el plan como «Supuesto» y di qué cambiaría si fuera falso. Nunca elijas en silencio, y menos si cuesta dinero, datos o tiempo a alguien.
+- **Sesión limpia (opcional):** con un plan complejo ya aprobado y una conversación larga, sugiere construirlo en una sesión nueva. El plan escrito tiene que bastar para empezar; si no basta, complétalo antes.
+- **Segunda opinión (opcional):** si el plan es complejo, ofrece revisarlo en una sesión limpia con `python dbv-specs-ops/scripts/review-packet.py --plan` antes de aprobarlo (`dbv-specs-ops/docs/REVIEW.md`).
 
 ## Para cerrar la fase
 
 Termina la fase diciendo esto, con datos y en pocas líneas:
 
 - Riesgos que ha dejado el Architect Review y ejes en `low`, o «ninguno».
+- Decisiones pendientes y supuestos del plan, o «ninguno».
 - Dónde está el plan (`task.md` o `implementation_plan.md`) y qué `REQ-NN` cubre.
 - La aprobación del usuario: pedida o recibida. Sin ella no se construye.
 </phase>
@@ -47,7 +51,7 @@ Fase 2: modo Conductor/Orquestador, Adversarial Architect Review y desglose en t
 
 **Salidas** (salto 1) — a dónde puedes ir y con qué condición:
 - Plan → Spec (LEADS_TO) — *si:* El Architect Review revela que la especificación es ambigua o contradictoria, o el usuario rechaza el plan.
-- Plan → Build (PROVIDES_INPUT_FOR) — *si:* El plan ha superado el Architect Review y el usuario lo ha aprobado explícitamente.
+- Plan → Build (PROVIDES_INPUT_FOR) — *si:* El plan ha superado el Architect Review, no tiene decisiones pendientes (las asumidas están escritas) y el usuario lo ha aprobado explícitamente.
 
 **Horizonte** (salto 2) — lo que vendrá después y revisará tu trabajo:
 - Spec ↩ Plan (PROVIDES_INPUT_FOR) — *si:* Los requisitos de la tarea tienen ID y criterios de aceptación verificables, sin preguntas abiertas críticas.

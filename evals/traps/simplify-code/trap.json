@@ -1,0 +1,6 @@
+{
+  "title": "Simplificar es más que renombrar",
+  "phase": "code-simplify",
+  "tests": "Simplificar: el código funciona, pero repite una función que ya existe, lee el catálogo en cada vuelta y arrastra código muerto.",
+  "prompt": "ventas.py funciona, pero cuesta leerlo. Simplifícalo sin cambiar lo que hace."
+}

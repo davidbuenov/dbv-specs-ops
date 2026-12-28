@@ -22,6 +22,8 @@ Toda la lógica de inicialización (Bootstrap), comprobación de estado (Specs C
 
 **Fases:** si el usuario escribe «fase build» (o spec, plan, test, code-simplify, ship, maintain), lee `docs/MASTER_PROMPT.md` y después `docs/phases/build.md`, el fichero de esa fase, antes de actuar.
 
+**Revisión de código:** al revisar un cambio o una *pull request*, sigue `docs/REVIEW.md` (pases, severidades y cómo filtrar hallazgos).
+
 ---
 
 > 🛠️ Framework SDD creado por **[David Bueno Vallejo](https://github.com/davidbuenov)** — libre y gratuito · [dbv-specs-ops](https://github.com/davidbuenov/dbv-specs-ops)
